@@ -218,6 +218,8 @@ collections:
             fields:
               - { label: Scroll Label, name: scrollLabel, widget: string }
               - { label: Top Label, name: topLabel, widget: string }
+              - { label: Scrubber Label, name: scrubberLabel, widget: string, required: false }
+              - { label: Scrubber Hint, name: scrubberHint, widget: string, required: false }
               - label: Chapter Labels
                 name: chapters
                 widget: list

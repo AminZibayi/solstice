@@ -106,6 +106,15 @@ const uiStrings = defineCollection({
   schema: z.looseObject({
     id: z.string().optional(),
     locale: z.enum(['en', 'fa']),
+    sundial: z
+      .looseObject({
+        scrollLabel: z.string(),
+        topLabel: z.string(),
+        scrubberLabel: z.string().optional(),
+        scrubberHint: z.string().optional(),
+        chapters: z.array(z.string()).optional(),
+      })
+      .optional(),
   }),
 });
 

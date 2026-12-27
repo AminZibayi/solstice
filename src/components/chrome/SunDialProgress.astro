@@ -1,152 +1,800 @@
 ---
+import type { Locale } from '@/lib/i18n';
+
 interface Props {
+  locale: Locale;
   scrollLabel: string;
   topLabel: string;
+  backToTopLabel?: string;
+  scrubberLabel?: string;
+  scrubberHint?: string;
   initialPct?: string;
+  initialTone?: 'light' | 'dark';
 }
 
-const { scrollLabel, topLabel, initialPct = '00' } = Astro.props;
+const {
+  locale,
+  scrollLabel,
+  topLabel,
+  backToTopLabel = topLabel,
+  scrubberLabel = scrollLabel,
+  scrubberHint = locale === 'fa'
+    ? 'برای پیمایش بکشید یا از کلیدهای جهت استفاده کنید'
+    : 'Drag or use arrow keys to navigate page',
+  initialPct = locale === 'fa' ? '۰۰' : '00',
+  initialTone = 'light',
+} = Astro.props;
+
+const pctUnit = locale === 'fa' ? '٪' : '%';
+const initialDigits = initialPct.replace(/[%٪]/g, '') || (locale === 'fa' ? '۰۰' : '00');
+const initialValueText = `${initialDigits}${pctUnit}`;
 ---
 
-<!-- Desktop razor-thin vertical edge scroll rail -->
+<!-- Desktop architectural solar meridian rail -->
 <aside
-  data-sundial
-  data-header-tone="dark"
+  data-sundial="desktop"
+  data-sundial-ready="false"
+  data-header-tone={initialTone}
   data-at-top="true"
-  data-footer-near="false"
-  aria-label={scrollLabel}
-  class="edge-rail hidden lg:flex fixed end-5 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-3 select-none"
+  data-at-end="false"
+  data-scrollable="true"
+  data-scrubbing="false"
+  data-has-chapters="false"
+  aria-label={scrubberLabel}
+  class="sundial-root sundial-desktop hidden lg:flex fixed end-5 top-1/2 -translate-y-1/2 z-[35] select-none"
 >
-  <button
-    type="button"
-    data-sundial-top
-    aria-label={topLabel}
-    class="flex flex-col items-center gap-3 cursor-pointer group"
-  >
-    <span
-      data-sundial-pct
-      aria-hidden="true"
-      class="text-[10px] font-medium tabular-nums tracking-[0.12em] opacity-85 group-hover:opacity-100 transition-opacity"
-    >
-      {initialPct}
+  <div class="sundial-capsule">
+    <!-- Tabular percentage readout (visual; AT reads slider aria-valuenow / aria-valuetext) -->
+    <div class="sundial-readout" aria-hidden="true">
+      <span data-sundial-pct class="sundial-pct">
+        <span data-sundial-pct-value>{initialDigits}</span
+        ><span class="sundial-pct-unit">{pctUnit}</span>
+      </span>
+    </div>
+
+    <!-- Rail stage: interactive vertical scrubber + inward-opening chapter/scrub flyout -->
+    <div class="sundial-rail-stage">
+      <div
+        data-sundial-scrubber
+        role="slider"
+        tabindex="0"
+        aria-orientation="vertical"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        aria-valuetext={initialValueText}
+        aria-labelledby="sundial-rail-label"
+        aria-description={scrubberHint}
+        class="sundial-scrubber"
+      >
+        <div data-sundial-track class="sundial-track" aria-hidden="true">
+          <div data-sundial-fill class="sundial-fill"></div>
+        </div>
+        <div data-sundial-ticks class="sundial-ticks" aria-hidden="true"></div>
+        <div data-sundial-orb class="sundial-orb" aria-hidden="true">
+          <span class="sundial-orb-halo"></span>
+          <span class="sundial-orb-core"></span>
+        </div>
+      </div>
+
+      <div data-sundial-tooltip data-visible="false" aria-hidden="true" class="sundial-tooltip">
+        <div class="sundial-tooltip-pill">
+          <span data-sundial-tooltip-chapter class="sundial-tooltip-chapter"></span>
+          <span data-sundial-tooltip-pct class="sundial-tooltip-pct"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rotated architectural label (serves as visible accessible name for slider) -->
+    <span id="sundial-rail-label" class="sundial-label">
+      {scrollLabel}
     </span>
 
-    <span aria-hidden="true" class="relative w-px h-28 bg-current/25 overflow-hidden block">
-      <span
-        data-sundial-thumb
-        class="edge-rail-thumb absolute inset-x-0 top-0 h-1/3 w-px bg-current"
-        style="transform: translateY(0%);"
-      ></span>
-    </span>
+    <span class="sundial-divider" aria-hidden="true"></span>
 
-    <span
-      aria-hidden="true"
-      class="edge-rail-label text-[9px] uppercase tracking-[0.22em] opacity-75 group-hover:opacity-100 transition-opacity [writing-mode:vertical-rl] rotate-180 rtl:tracking-normal rtl:normal-case rtl:rotate-0"
+    <!-- Dedicated upright Back-to-Top action -->
+    <button
+      type="button"
+      data-sundial-top
+      data-ready="false"
+      aria-label={backToTopLabel}
+      class="sundial-top-btn"
     >
-      <span class="rail-scroll-text">{scrollLabel}</span>
-      <span class="rail-top-text">{topLabel} ↑</span>
-    </span>
-  </button>
+      <svg
+        viewBox="0 0 16 16"
+        class="sundial-top-icon"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        aria-hidden="true"
+      >
+        <path d="M8 12.5v-9M4.5 7 8 3.5 11.5 7" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+  </div>
 </aside>
 
-<!-- Mobile compact floating corner progress ring -->
+<!-- Mobile compact floating solar progress dial -->
 <div
-  data-sundial
-  data-header-tone="dark"
+  data-sundial="mobile"
+  data-sundial-ready="false"
+  data-header-tone={initialTone}
   data-at-top="true"
-  data-footer-near="false"
-  class="lg:hidden fixed bottom-4 end-4 z-30"
+  data-at-end="false"
+  data-scrollable="true"
+  class="sundial-root sundial-mobile lg:hidden fixed end-4 z-[35] select-none"
 >
+  <progress
+    data-sundial-progress
+    value="0"
+    max="100"
+    aria-label={scrubberLabel}
+    aria-valuetext={initialValueText}
+    class="sr-only"
+  ></progress>
+
   <button
     type="button"
     data-sundial-top
-    aria-label={topLabel}
-    class="mobile-sundial-ring relative flex items-center justify-center w-11 h-11 rounded-full backdrop-blur-md border shadow-md active:scale-95 transition-transform cursor-pointer"
+    data-ready="false"
+    aria-label={backToTopLabel}
+    class="sundial-mobile-btn"
   >
-    <svg viewBox="0 0 56 56" class="w-10 h-10 -rotate-90" aria-hidden="true">
-      <circle
-        cx="28"
-        cy="28"
-        r="22"
+    <span data-sundial-ring class="sundial-mobile-ring" aria-hidden="true"></span>
+    <span data-sundial-orb class="sundial-mobile-orb" aria-hidden="true">
+      <span class="sundial-mobile-orb-dot"></span>
+    </span>
+    <span class="sundial-mobile-center" aria-hidden="true">
+      <svg
+        viewBox="0 0 12 12"
+        class="sundial-mobile-arrow"
         fill="none"
         stroke="currentColor"
-        stroke-opacity="0.22"
-        stroke-width="2"
-      />
-      <circle
-        data-sundial-arc
-        cx="28"
-        cy="28"
-        r="22"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-dasharray="138.23"
-        stroke-dashoffset="138.23"
-      />
-      <g data-sundial-orb style="transform-origin: 28px 28px;">
-        <circle
-          cx="50"
-          cy="28"
-          r="3"
-          fill="var(--c-blush)"
-          stroke="currentColor"
-          stroke-width="0.75"
-        />
-      </g>
-    </svg>
-    <span
-      data-sundial-pct
-      aria-hidden="true"
-      class="absolute inset-0 flex items-center justify-center text-[10px] font-medium tabular-nums"
-    >
-      {initialPct}
+        stroke-width="1.75"
+        aria-hidden="true"
+      >
+        <path d="M6 9.5v-7M3 5.5 6 2.5l3 3" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span data-sundial-pct class="sundial-mobile-pct">
+        <span data-sundial-pct-value>{initialDigits}</span
+        ><span class="sundial-pct-unit">{pctUnit}</span>
+      </span>
     </span>
   </button>
 </div>
 
 <style>
-.edge-rail {
-  color: #f3f3ec;
-  transition:
-    color 260ms var(--ease-editorial),
-    opacity 260ms var(--ease-editorial);
-}
-.edge-rail[data-header-tone="light"] {
-  color: #17233b;
-  text-shadow: 0 1px 10px rgba(243, 243, 236, 0.92);
-}
-.edge-rail[data-header-tone="dark"] {
-  color: #f3f3ec;
-  text-shadow: 0 1px 10px rgba(20, 5, 14, 0.8);
-}
-.edge-rail[data-footer-near="true"] {
-  opacity: 0;
-  pointer-events: none;
-}
-.edge-rail-thumb {
-  will-change: transform;
-}
-.rail-top-text {
-  display: none;
-}
-.edge-rail[data-at-end="true"] .rail-scroll-text {
-  display: none;
-}
-.edge-rail[data-at-end="true"] .rail-top-text {
-  display: inline;
+/* Semantic Chameleon Glass tokens — ordered by ascending specificity */
+.sundial-root {
+  --sd-bg: rgba(243, 243, 236, 0.9);
+  --sd-border: rgba(23, 35, 59, 0.16);
+  --sd-shadow: 0 8px 24px rgba(23, 35, 59, 0.12);
+  --sd-ink: #17233b;
+  --sd-muted: rgba(23, 35, 59, 0.82);
+  --sd-track: rgba(23, 35, 59, 0.48);
+  --sd-fill: #340c24;
+  --sd-orb-core: #f8bbcb;
+  --sd-orb-ring: #340c24;
+  --sd-accent-bg: #340c24;
+  --sd-accent-fg: #faf9f4;
+  --sd-btn-bg: rgba(23, 35, 59, 0.06);
+  --sd-btn-hover: rgba(23, 35, 59, 0.13);
+  --sd-track-h: 152px;
+  --sd-tip-shift: 6px;
+  color: var(--sd-ink);
+  transition: opacity 220ms var(--ease-editorial);
 }
 
-.mobile-sundial-ring {
-  background-color: rgba(243, 243, 236, 0.85);
-  color: #17233b;
-  border-color: rgba(23, 35, 59, 0.2);
+:global(:root[dir="rtl"]) .sundial-root {
+  --sd-tip-shift: -6px;
 }
-[data-sundial][data-header-tone="dark"] .mobile-sundial-ring,
-:global(:root[data-theme="dusk"]) .mobile-sundial-ring {
-  background-color: rgba(20, 5, 14, 0.72);
-  color: #f3f3ec;
-  border-color: rgba(243, 243, 236, 0.28);
+
+.sundial-root[data-header-tone="dark"] {
+  --sd-bg: rgba(36, 10, 25, 0.84);
+  --sd-border: rgba(250, 249, 244, 0.22);
+  --sd-shadow: 0 10px 28px rgba(10, 2, 7, 0.34);
+  --sd-ink: #faf9f4;
+  --sd-muted: rgba(250, 249, 244, 0.86);
+  --sd-track: rgba(250, 249, 244, 0.42);
+  --sd-fill: #f8bbcb;
+  --sd-orb-core: #f8bbcb;
+  --sd-orb-ring: #faf9f4;
+  --sd-accent-bg: #f8bbcb;
+  --sd-accent-fg: #14050e;
+  --sd-btn-bg: rgba(250, 249, 244, 0.08);
+  --sd-btn-hover: rgba(250, 249, 244, 0.16);
+}
+
+:global(:root[data-theme="dusk"]) .sundial-root {
+  --sd-bg: rgba(36, 10, 25, 0.84);
+  --sd-border: rgba(250, 249, 244, 0.22);
+  --sd-shadow: 0 10px 28px rgba(10, 2, 7, 0.34);
+  --sd-ink: #faf9f4;
+  --sd-muted: rgba(250, 249, 244, 0.86);
+  --sd-track: rgba(250, 249, 244, 0.42);
+  --sd-fill: #f8bbcb;
+  --sd-orb-core: #f8bbcb;
+  --sd-orb-ring: #faf9f4;
+  --sd-accent-bg: #f8bbcb;
+  --sd-accent-fg: #14050e;
+  --sd-btn-bg: rgba(250, 249, 244, 0.08);
+  --sd-btn-hover: rgba(250, 249, 244, 0.16);
+}
+
+.sundial-root[data-scrollable="false"] {
+  display: none;
+}
+
+/* Desktop vertical capsule */
+.sundial-capsule {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  inline-size: 40px;
+  padding-block: 11px 6px;
+  padding-inline: 4px;
+  border-radius: 9999px;
+  background-color: var(--sd-bg);
+  border: 1px solid var(--sd-border);
+  box-shadow: var(--sd-shadow);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  transition:
+    background-color 260ms var(--ease-editorial),
+    border-color 260ms var(--ease-editorial),
+    box-shadow 260ms var(--ease-editorial),
+    color 260ms var(--ease-editorial);
+}
+
+.sundial-readout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 14px;
+  margin-block-end: 2px;
+}
+
+.sundial-pct {
+  display: inline-flex;
+  align-items: baseline;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--sd-ink);
+  transition: color 220ms var(--ease-editorial);
+}
+
+.sundial-pct-unit {
+  font-size: 8.5px;
+  font-weight: 500;
+  margin-inline-start: 0.5px;
+  color: var(--sd-muted);
+}
+
+.sundial-desktop[data-at-end="true"] .sundial-pct,
+.sundial-desktop[data-at-end="true"] .sundial-pct-unit {
+  color: var(--sd-fill);
+}
+
+/* Rail stage & interactive vertical scrubber */
+.sundial-rail-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  padding-block-end: 4px;
+}
+
+.sundial-scrubber {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  inline-size: 32px;
+  min-inline-size: 32px;
+  block-size: var(--sd-track-h);
+  border-radius: 9999px;
+  cursor: pointer;
+  touch-action: pan-x;
+}
+
+.sundial-scrubber:focus-visible {
+  outline: 2px solid var(--sd-ink);
+  outline-offset: 2px;
+}
+
+.sundial-desktop[data-scrubbing="true"] .sundial-scrubber {
+  cursor: grabbing;
+}
+
+.sundial-track {
+  position: relative;
+  inline-size: 2px;
+  block-size: 100%;
+  border-radius: 9999px;
+  background-color: var(--sd-track);
+  overflow: clip;
+  pointer-events: none;
+  transition: background-color 240ms var(--ease-editorial);
+}
+
+/* Exact 0-100% continuous fill — ZERO transition on transform */
+.sundial-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--sd-fill);
+  transform-origin: top center;
+  transform: scaleY(0);
+  will-change: transform;
+  transition: background-color 240ms var(--ease-editorial);
+}
+
+/* Dynamic chapter ticks injected by src/scripts/sundial.ts */
+.sundial-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+[data-sundial-ticks] :global(.sundial-tick) {
+  position: absolute;
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: 6px;
+  block-size: 1px;
+  border-radius: 9999px;
+  background-color: var(--sd-track);
+  opacity: 0.85;
+  transform: translateY(-50%);
+  transition:
+    inline-size 200ms var(--ease-editorial),
+    block-size 200ms var(--ease-editorial),
+    background-color 200ms var(--ease-editorial),
+    opacity 200ms var(--ease-editorial);
+}
+
+[data-sundial-ticks] :global(.sundial-tick[data-state="passed"]) {
+  inline-size: 8px;
+  block-size: 1.5px;
+  background-color: var(--sd-fill);
+  opacity: 0.78;
+}
+
+[data-sundial-ticks] :global(.sundial-tick[data-state="active"]) {
+  inline-size: 12px;
+  block-size: 2px;
+  background-color: var(--sd-fill);
+  opacity: 1;
+}
+
+/* Solar zenith orb — centered at y=0 at p=0; ZERO transition on transform */
+.sundial-orb {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: 10px;
+  block-size: 10px;
+  margin-block-start: -5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.sundial-orb-halo {
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 1px solid var(--sd-fill);
+  opacity: 0;
+  scale: 0.65;
+  transition:
+    opacity 200ms var(--ease-editorial),
+    scale 200ms var(--ease-editorial),
+    border-color 240ms var(--ease-editorial);
+}
+
+.sundial-orb-core {
+  position: relative;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 9999px;
+  background-color: var(--sd-orb-core);
+  border: 1.5px solid var(--sd-orb-ring);
+  transition:
+    scale 180ms var(--ease-editorial),
+    background-color 240ms var(--ease-editorial),
+    border-color 240ms var(--ease-editorial);
+}
+
+.sundial-desktop[data-at-end="true"] .sundial-orb-halo {
+  opacity: 0.6;
+  scale: 1;
+}
+
+.sundial-scrubber:hover .sundial-orb-core,
+.sundial-scrubber:focus-visible .sundial-orb-core,
+.sundial-desktop[data-scrubbing="true"] .sundial-orb-core {
+  scale: 1.25;
+}
+
+.sundial-scrubber:hover .sundial-orb-halo,
+.sundial-scrubber:focus-visible .sundial-orb-halo,
+.sundial-desktop[data-scrubbing="true"] .sundial-orb-halo {
+  opacity: 0.72;
+  scale: 1.18;
+}
+
+/* Inward-opening chapter & scrub preview flyout */
+.sundial-tooltip {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: calc(100% + 14px);
+  block-size: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  z-index: 2;
+  transition:
+    opacity 160ms var(--ease-editorial),
+    visibility 160ms;
+}
+
+.sundial-tooltip[data-visible="true"] {
+  visibility: visible;
+  opacity: 1;
+}
+
+.sundial-tooltip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-inline-size: 230px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background-color: var(--sd-bg);
+  border: 1px solid var(--sd-border);
+  box-shadow: var(--sd-shadow);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  color: var(--sd-ink);
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.sundial-tooltip-chapter {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  color: var(--sd-ink);
+}
+
+.sundial-tooltip-chapter:empty {
+  display: none;
+}
+
+.sundial-tooltip-pct {
+  flex-shrink: 0;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--sd-fill);
+}
+
+/* Rotated editorial label — RTL cursive preserved with letter-spacing: 0 */
+.sundial-label {
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sd-muted);
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  rotate: 180deg;
+  white-space: nowrap;
+  transition: color 240ms var(--ease-editorial);
+}
+
+:global(:root[dir="rtl"]) .sundial-label {
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+  rotate: 0deg;
+}
+
+.sundial-divider {
+  display: block;
+  inline-size: 14px;
+  block-size: 1px;
+  background-color: var(--sd-border);
+}
+
+/* Dedicated upright Back-to-Top button */
+.sundial-top-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 30px;
+  block-size: 30px;
+  min-inline-size: 30px;
+  min-block-size: 30px;
+  border-radius: 9999px;
+  border: 1px solid var(--sd-border);
+  background-color: var(--sd-btn-bg);
+  color: var(--sd-ink);
+  cursor: pointer;
+  transition:
+    background-color 220ms var(--ease-editorial),
+    border-color 220ms var(--ease-editorial),
+    color 220ms var(--ease-editorial),
+    scale 160ms var(--ease-editorial);
+}
+
+.sundial-top-btn:hover {
+  background-color: var(--sd-btn-hover);
+}
+
+.sundial-top-btn:active {
+  scale: 0.94;
+}
+
+.sundial-top-btn:focus-visible {
+  outline: 2px solid var(--sd-ink);
+  outline-offset: 2px;
+}
+
+.sundial-top-icon {
+  inline-size: 14px;
+  block-size: 14px;
+  transition: translate 200ms var(--ease-editorial);
+}
+
+.sundial-desktop[data-at-end="true"] .sundial-top-btn {
+  background-color: var(--sd-accent-bg);
+  border-color: transparent;
+  color: var(--sd-accent-fg);
+}
+
+/* Mobile floating progress dial */
+.sundial-mobile {
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+}
+
+.sundial-mobile-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 48px;
+  block-size: 48px;
+  min-inline-size: 48px;
+  min-block-size: 48px;
+  border-radius: 9999px;
+  background-color: var(--sd-bg);
+  border: 1px solid var(--sd-border);
+  box-shadow: var(--sd-shadow);
+  color: var(--sd-ink);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  cursor: pointer;
+  transition:
+    background-color 260ms var(--ease-editorial),
+    border-color 260ms var(--ease-editorial),
+    color 260ms var(--ease-editorial),
+    scale 160ms var(--ease-editorial);
+}
+
+.sundial-mobile-btn:active {
+  scale: 0.94;
+}
+
+.sundial-mobile-btn:focus-visible {
+  outline: 2px solid var(--sd-ink);
+  outline-offset: 3px;
+}
+
+/* Conic-gradient ring (Modern Web Guidance progress-ring; zero dot at 0%, zero lag) */
+.sundial-mobile-ring {
+  --sd-ring-thickness: 2.5px;
+  --sundial-p: 0;
+  position: absolute;
+  inset: 3px;
+  border-radius: 9999px;
+  background: conic-gradient(var(--sd-fill) calc(var(--sundial-p, 0) * 100%), var(--sd-track) 0);
+  background-clip: border-area;
+  background-origin: border-box;
+  border: var(--sd-ring-thickness) solid transparent;
+  contain: paint;
+  pointer-events: none;
+}
+
+@supports not (background-clip: border-area) {
+  .sundial-mobile-ring {
+    border: 0;
+    -webkit-mask-image: radial-gradient(
+      farthest-side,
+      transparent calc(100% - var(--sd-ring-thickness) - 0.75px),
+      #000 calc(100% - var(--sd-ring-thickness))
+    );
+    mask-image: radial-gradient(
+      farthest-side,
+      transparent calc(100% - var(--sd-ring-thickness) - 0.75px),
+      #000 calc(100% - var(--sd-ring-thickness))
+    );
+  }
+}
+
+/* Orbiting solar dot — pure HTML transform around ring center, zero clipping */
+.sundial-mobile-orb {
+  position: absolute;
+  inset: 3px;
+  border-radius: 9999px;
+  transform-origin: center;
+  transform: rotate(0deg);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.sundial-mobile-orb-dot {
+  position: absolute;
+  inset-block-start: -1.5px;
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: 5.5px;
+  block-size: 5.5px;
+  border-radius: 9999px;
+  background-color: var(--sd-orb-core);
+  border: 1.25px solid var(--sd-orb-ring);
+}
+
+.sundial-mobile-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.sundial-mobile-arrow {
+  inline-size: 9px;
+  block-size: 9px;
+  max-block-size: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    opacity 200ms var(--ease-editorial),
+    max-block-size 200ms var(--ease-editorial),
+    color 200ms var(--ease-editorial);
+}
+
+.sundial-mobile-pct {
+  display: inline-flex;
+  align-items: baseline;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--sd-ink);
+  transition: color 220ms var(--ease-editorial);
+}
+
+.sundial-mobile-btn[data-ready="true"] .sundial-mobile-arrow {
+  max-block-size: 10px;
+  opacity: 0.92;
+}
+
+.sundial-mobile[data-at-end="true"] .sundial-mobile-arrow,
+.sundial-mobile[data-at-end="true"] .sundial-mobile-pct,
+.sundial-mobile[data-at-end="true"] .sundial-pct-unit {
+  color: var(--sd-fill);
+}
+
+/* Motion-opted enhancements & progressive no-JS scroll-driven animation baseline */
+@media (prefers-reduced-motion: no-preference) {
+  .sundial-tooltip-pill {
+    translate: var(--sd-tip-shift, 6px) 0;
+    transition: translate 180ms var(--ease-editorial);
+  }
+
+  .sundial-tooltip[data-visible="true"] .sundial-tooltip-pill {
+    translate: 0 0;
+  }
+
+  .sundial-top-btn:hover .sundial-top-icon {
+    translate: 0 -1.5px;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @keyframes sundial-fill-grow {
+      from {
+        transform: scaleY(0);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+
+    .sundial-desktop:not([data-sundial-ready="true"]) .sundial-fill {
+      animation: sundial-fill-grow auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* Compact desktop viewport height adaptation */
+@media (max-height: 680px) {
+  .sundial-desktop {
+    --sd-track-h: 112px;
+  }
+
+  .sundial-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* Reduced transparency & Forced Colors accessibility */
+@media (prefers-reduced-transparency: reduce) {
+  .sundial-root {
+    --sd-bg: #f3f3ec;
+  }
+
+  .sundial-root[data-header-tone="dark"] {
+    --sd-bg: #240a19;
+  }
+
+  :global(:root[data-theme="dusk"]) .sundial-root {
+    --sd-bg: #240a19;
+  }
+}
+
+@media (forced-colors: active) {
+  .sundial-root {
+    --sd-bg: Canvas;
+    --sd-border: CanvasText;
+    --sd-shadow: none;
+    --sd-ink: CanvasText;
+    --sd-muted: CanvasText;
+    --sd-track: GrayText;
+    --sd-fill: Highlight;
+    --sd-orb-core: Highlight;
+    --sd-orb-ring: CanvasText;
+    --sd-accent-bg: Highlight;
+    --sd-accent-fg: HighlightText;
+    --sd-btn-bg: ButtonFace;
+    --sd-btn-hover: ButtonFace;
+  }
+
+  .sundial-mobile-ring {
+    forced-color-adjust: none;
+  }
 }
 </style>

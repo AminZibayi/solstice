@@ -105,6 +105,11 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html.lenis,
+html.lenis-smooth {
+  scroll-behavior: auto;
+}
+
 body {
   background-color: var(--c-canvas);
   color: var(--c-ink);

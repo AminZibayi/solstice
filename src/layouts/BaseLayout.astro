@@ -23,6 +23,7 @@ interface Props {
   showPreloader?: boolean;
   noindex?: boolean;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  initialSurface?: 'light' | 'dark';
 }
 
 interface BaseUiStrings {
@@ -47,6 +48,8 @@ interface BaseUiStrings {
   sundial: {
     scrollLabel: string;
     topLabel: string;
+    scrubberLabel?: string;
+    scrubberHint?: string;
   };
   footer: {
     studioLabel: string;
@@ -83,7 +86,15 @@ interface BaseUiStrings {
   };
 }
 
-const { locale, title, description, showPreloader = false, noindex = false, jsonLd } = Astro.props;
+const {
+  locale,
+  title,
+  description,
+  showPreloader = false,
+  noindex = false,
+  jsonLd,
+  initialSurface = 'light',
+} = Astro.props;
 
 const siteEntry = await getEntry('siteSettings', 'site');
 const themeEntry = await getEntry('themeSettings', 'theme');
@@ -289,9 +300,14 @@ const structuredData = noindex
     />
 
     <SunDialProgress
+      locale={locale}
       scrollLabel={ui.sundial.scrollLabel}
       topLabel={ui.sundial.topLabel}
+      backToTopLabel={ui.nav.backToTop}
+      scrubberLabel={ui.sundial.scrubberLabel}
+      scrubberHint={ui.sundial.scrubberHint}
       initialPct={formatPercent(0, locale)}
+      initialTone={initialSurface}
     />
 
     <InquiryDialog locale={locale} contactConfig={site.contact} ui={ui} />

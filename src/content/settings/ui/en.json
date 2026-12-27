@@ -22,6 +22,8 @@
   "sundial": {
     "scrollLabel": "Solar progress",
     "topLabel": "Top",
+    "scrubberLabel": "Page scroll progress",
+    "scrubberHint": "Drag or use arrow keys to navigate page",
     "chapters": [
       "Arrival",
       "Geography",

@@ -143,3 +143,17 @@ export function formatPercent(value: number, locale: Locale): string {
   }
   return String(clamped).padStart(2, '0');
 }
+
+export function getPercentSymbol(locale: Locale): string {
+  return locale === 'fa' ? '٪' : '%';
+}
+
+export function formatPercentWithUnit(value: number, locale: Locale): string {
+  return `${formatPercent(value, locale)}${getPercentSymbol(locale)}`;
+}
+
+export function progressToDisplayPercent(progress: number): number {
+  if (!Number.isFinite(progress) || progress <= 0.002) return 0;
+  if (progress >= 0.998) return 100;
+  return Math.min(99, Math.max(1, Math.round(progress * 100)));
+}

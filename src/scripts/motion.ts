@@ -3,7 +3,15 @@ import { CustomEase } from 'gsap/CustomEase';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { initReveals, type RevealHandles } from './reveals';
-import { initTheme } from './theme';
+import { initSunDialController, type SunDialController } from './sundial';
+import {
+  getTheme,
+  initTheme,
+  measureSurfaceRegions,
+  resolveSurfaceTone,
+  type SurfaceRegion,
+  type SurfaceTone,
+} from './theme';
 
 gsap.registerPlugin(ScrollTrigger, CustomEase);
 
@@ -12,140 +20,113 @@ CustomEase.create('loaderEase', '0.76, 0, 0.24, 1');
 CustomEase.create('archEase', '0.22, 1, 0.36, 1');
 CustomEase.create('editorialOut', '0.25, 1, 0.5, 1');
 
+interface HeaderToneController {
+  sync: (scrollY?: number, force?: boolean) => void;
+  refresh: () => void;
+  cleanup: () => void;
+}
+
 let activeLenis: Lenis | null = null;
 let tickerCb: ((time: number, deltaTime: number) => void) | null = null;
 let cleanupReveals: RevealHandles | null = null;
 let cleanupHorizontal: (() => void) | null = null;
+let sunDialController: SunDialController | null = null;
+let headerToneController: HeaderToneController | null = null;
 let globalAbort: AbortController | null = null;
 
-function formatPercent(val: number, isFa: boolean): string {
-  const clamped = Math.max(0, Math.min(100, Math.round(val)));
-  const str = String(clamped).padStart(2, '0');
-  if (!isFa) return str;
-  const faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-  return str.replace(/\d/g, (d) => faDigits[Number(d)] ?? d);
-}
-
 /**
- * Adaptive corner chrome tone detector.
- * - Dusk mode is ALWAYS dark-ground -> `data-header-tone="dark"` (ivory ink #F3F3EC).
- * - Dawn mode inspects the section under the top header band (y = 48px) for `data-surface="light" | "dark"`.
+ * Adaptive corner chrome tone detector for `[data-site-header]`.
+ * Uses cached document-flow `[data-surface]` regions (recomputed on resize / ScrollTrigger refresh)
+ * so scrolling performs zero per-frame `getBoundingClientRect()` reads.
+ * - Dusk mode is ALWAYS dark-ground -> `data-header-tone="dark"` (ivory ink).
+ * - Dawn mode probes the topmost section under the floating header band (y = 48px).
  */
-function initHeaderTone(): () => void {
-  const root = document.documentElement;
-  const targets = Array.from(
-    document.querySelectorAll<HTMLElement>('[data-site-header], [data-sundial]'),
-  );
-  const surfaces = Array.from(document.querySelectorAll<HTMLElement>('[data-surface]'));
+function initHeaderTone(getLenis: () => Lenis | null): HeaderToneController {
+  const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-site-header]'));
+  if (!targets.length) {
+    return {
+      sync() {},
+      refresh() {},
+      cleanup() {},
+    };
+  }
 
-  const getToneAtY = (probeY: number): 'light' | 'dark' => {
-    if (root.dataset.theme === 'dusk') return 'dark';
-    for (let i = surfaces.length - 1; i >= 0; i--) {
-      const rect = surfaces[i].getBoundingClientRect();
-      if (rect.top <= probeY && rect.bottom >= probeY) {
-        return surfaces[i].dataset.surface === 'dark' ? 'dark' : 'light';
-      }
-    }
-    return 'light';
-  };
+  const abort = new AbortController();
+  const { signal } = abort;
+  let regions: SurfaceRegion[] = [];
+  let lastTone: SurfaceTone | '' = '';
+  let lastScrolled: boolean | null = null;
+  let scrollRafId: number | null = null;
+  let measureRafId: number | null = null;
 
-  const update = () => {
-    const scrolled = window.scrollY > 48;
-    const tone = getToneAtY(48);
-    const railTone = getToneAtY(window.innerHeight * 0.5);
+  const sync = (scrollYInput?: number, force = false) => {
+    const scrollY =
+      typeof scrollYInput === 'number' && Number.isFinite(scrollYInput)
+        ? scrollYInput
+        : window.scrollY;
+    const scrolled = scrollY > 48;
+    const tone = resolveSurfaceTone(regions, scrollY + 48, getTheme());
 
-    targets.forEach((el) => {
-      const isRail = el.hasAttribute('data-sundial');
-      el.dataset.headerTone = isRail ? railTone : tone;
-      el.dataset.scrolled = scrolled ? 'true' : 'false';
-    });
-  };
+    if (!force && tone === lastTone && scrolled === lastScrolled) return;
+    lastTone = tone;
+    lastScrolled = scrolled;
 
-  window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update, { passive: true });
-  document.addEventListener('solstice:themechange', update);
-  update();
-
-  return () => {
-    window.removeEventListener('scroll', update);
-    window.removeEventListener('resize', update);
-    document.removeEventListener('solstice:themechange', update);
-  };
-}
-
-/**
- * Razor-thin vertical edge Sun-Dial scroll rail + mobile floating corner ring.
- */
-function initSunDial(): () => void {
-  const els = Array.from(document.querySelectorAll<HTMLElement>('[data-sundial]'));
-  if (!els.length) return () => {};
-
-  const isFa = document.documentElement.lang === 'fa';
-  const circumference = 2 * Math.PI * 22;
-
-  const nodes = els.map((el) => ({
-    el,
-    arc: el.querySelector<SVGCircleElement>('[data-sundial-arc]'),
-    orb: el.querySelector<SVGGElement>('[data-sundial-orb]'),
-    thumb: el.querySelector<HTMLElement>('[data-sundial-thumb]'),
-    pct: el.querySelector<HTMLElement>('[data-sundial-pct]'),
-    topBtn: el.querySelector<HTMLButtonElement>('[data-sundial-top]'),
-  }));
-
-  const footer = document.querySelector<HTMLElement>('[data-site-footer], body > footer');
-
-  const update = () => {
-    const doc = document.documentElement;
-    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-    const scrollY = window.scrollY;
-    const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
-    const pctNum = Math.round(progress * 100);
-    const atEnd = pctNum >= 94;
-    const footerVisible = footer
-      ? footer.getBoundingClientRect().top <= window.innerHeight - 64
-      : false;
-
-    nodes.forEach(({ el, arc, orb, thumb, pct, topBtn }) => {
-      if (arc) {
-        arc.style.strokeDasharray = `${circumference}`;
-        arc.style.strokeDashoffset = `${circumference * (1 - progress)}`;
-      }
-      if (orb) {
-        orb.style.transform = `rotate(${progress * 360}deg)`;
-      }
-      if (thumb) {
-        thumb.style.transform = `translateY(${progress * 100}%)`;
-      }
-      if (pct) {
-        pct.textContent = formatPercent(pctNum, isFa);
-      }
-      el.dataset.atEnd = atEnd ? 'true' : 'false';
-      el.dataset.footerNear = footerVisible ? 'true' : 'false';
-      el.dataset.atTop = scrollY < 100 ? 'true' : 'false';
-      if (topBtn) {
-        topBtn.dataset.ready = pctNum >= 14 ? 'true' : 'false';
-      }
-    });
-  };
-
-  let ticking = false;
-  const onScroll = () => {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(() => {
-        update();
-        ticking = false;
-      });
+    const scrolledStr = scrolled ? 'true' : 'false';
+    for (let i = 0; i < targets.length; i++) {
+      const el = targets[i];
+      if (el.dataset.headerTone !== tone) el.dataset.headerTone = tone;
+      if (el.dataset.scrolled !== scrolledStr) el.dataset.scrolled = scrolledStr;
     }
   };
 
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
-  update();
+  const recompute = () => {
+    if (signal.aborted) return;
+    regions = measureSurfaceRegions();
+    sync(undefined, true);
+  };
 
-  return () => {
-    window.removeEventListener('scroll', onScroll);
-    window.removeEventListener('resize', onScroll);
+  const scheduleMeasure = () => {
+    if (signal.aborted || measureRafId !== null) return;
+    measureRafId = window.requestAnimationFrame(() => {
+      measureRafId = null;
+      recompute();
+    });
+  };
+
+  const onNativeScroll = () => {
+    if (signal.aborted) return;
+    const lenis = getLenis();
+    if (lenis && lenis.isScrolling === 'smooth') return;
+    if (scrollRafId !== null) return;
+    scrollRafId = window.requestAnimationFrame(() => {
+      scrollRafId = null;
+      sync(window.scrollY, false);
+    });
+  };
+
+  window.addEventListener('scroll', onNativeScroll, { passive: true, signal });
+  window.addEventListener('resize', scheduleMeasure, { passive: true, signal });
+  window.addEventListener('pageshow', scheduleMeasure, { signal });
+  document.addEventListener('solstice:themechange', scheduleMeasure, { signal });
+  ScrollTrigger.addEventListener('refresh', scheduleMeasure);
+
+  recompute();
+
+  return {
+    sync,
+    refresh: scheduleMeasure,
+    cleanup() {
+      abort.abort();
+      if (scrollRafId !== null) {
+        window.cancelAnimationFrame(scrollRafId);
+        scrollRafId = null;
+      }
+      if (measureRafId !== null) {
+        window.cancelAnimationFrame(measureRafId);
+        measureRafId = null;
+      }
+      ScrollTrigger.removeEventListener('refresh', scheduleMeasure);
+    },
   };
 }
 
@@ -189,16 +170,16 @@ function initMagneticArcs(reducedMotion: boolean): () => void {
   return () => abort.abort();
 }
 
-function initScrollToTop(): (e: Event) => void {
+function initScrollToTop(reducedMotion: boolean): (e: Event) => void {
   return (event: Event) => {
     const target = event.target as HTMLElement | null;
-    const btn = target?.closest<HTMLElement>('[data-scroll-top], [data-sundial-top]');
+    const btn = target?.closest<HTMLElement>('[data-scroll-top]');
     if (!btn) return;
     event.preventDefault();
-    if (activeLenis) {
+    if (activeLenis && !reducedMotion) {
       activeLenis.scrollTo(0, { duration: 1.1 });
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
     }
   };
 }
@@ -276,6 +257,12 @@ function initInquiryTriggers(signal: AbortSignal): void {
 function teardown(): void {
   globalAbort?.abort();
   globalAbort = null;
+
+  sunDialController?.cleanup();
+  sunDialController = null;
+
+  headerToneController?.cleanup();
+  headerToneController = null;
 
   cleanupHorizontal?.();
   cleanupHorizontal = null;
@@ -455,18 +442,14 @@ export function initMotion(): void {
   globalAbort = new AbortController();
   const { signal } = globalAbort;
 
-  document.addEventListener('click', initScrollToTop(), { signal });
+  document.addEventListener('click', initScrollToTop(reducedMotion), { signal });
   initInquiryTriggers(signal);
 
-  const stopTone = initHeaderTone();
-  const stopSunDial = initSunDial();
   const stopArcs = initMagneticArcs(reducedMotion);
   const stopVideos = initLiveFlowerVideos(reducedMotion);
   const stopClouds = initDeferredClouds();
   initDuskHeroHydration(signal);
   signal.addEventListener('abort', () => {
-    stopTone();
-    stopSunDial();
     stopArcs();
     stopVideos();
     stopClouds();
@@ -486,8 +469,10 @@ export function initMotion(): void {
       autoRaf: false,
     });
 
-    activeLenis.on('scroll', (e: { velocity?: number }) => {
+    activeLenis.on('scroll', (e: Lenis) => {
       ScrollTrigger.update();
+      sunDialController?.syncFromLenis(e.scroll, e.limit);
+      headerToneController?.sync(e.scroll);
       scrollVelocity = typeof e.velocity === 'number' ? Math.max(-40, Math.min(40, e.velocity)) : 0;
     });
 
@@ -528,6 +513,14 @@ export function initMotion(): void {
     }
   }, 600);
 
+  // Mount tone and SunDial controllers AFTER ScrollTrigger pin-spacers are created
+  headerToneController = initHeaderTone(() => activeLenis);
+  sunDialController = initSunDialController({
+    getLenis: () => activeLenis,
+    reducedMotion,
+    onLayoutChange: () => headerToneController?.refresh(),
+  });
+
   // Stop Lenis when a modal dialog opens, resume on close
   const syncLenisWithDialogs = () => {
     const anyOpen = Boolean(document.querySelector('dialog[open]'));
@@ -543,15 +536,44 @@ export function initMotion(): void {
   signal.addEventListener('abort', () => mutationObserver.disconnect());
 
   if (document.fonts?.ready) {
-    document.fonts.ready.then(() => ScrollTrigger.refresh());
+    document.fonts.ready.then(() => {
+      if (signal.aborted) return;
+      ScrollTrigger.refresh();
+      headerToneController?.refresh();
+      sunDialController?.refresh();
+    });
   }
-  window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true, signal });
+  window.addEventListener(
+    'load',
+    () => {
+      if (signal.aborted) return;
+      ScrollTrigger.refresh();
+      headerToneController?.refresh();
+      sunDialController?.refresh();
+    },
+    { once: true, signal },
+  );
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => initMotion(), { once: true });
-} else {
+let initializedBody: HTMLElement | null = null;
+
+function bootMotion(): void {
+  if (initializedBody === document.body) return;
+  initializedBody = document.body;
   initMotion();
 }
 
-document.addEventListener('astro:after-swap', () => initMotion());
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootMotion, { once: true });
+} else {
+  bootMotion();
+}
+
+document.addEventListener('astro:after-swap', () => {
+  initializedBody = document.body;
+  initMotion();
+});
+
+document.addEventListener('astro:page-load', () => {
+  bootMotion();
+});

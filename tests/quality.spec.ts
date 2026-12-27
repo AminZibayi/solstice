@@ -39,6 +39,48 @@ async function dismissPreloader(page: Page): Promise<void> {
     .catch(() => {});
 }
 
+async function openReadyPage(page: Page, routePath: string): Promise<void> {
+  await page.addInitScript(() => {
+    try {
+      sessionStorage.setItem('solstice_preloader_v2', '1');
+    } catch {}
+  });
+  const response = await page.goto(routePath, { waitUntil: 'load' });
+  expect(response?.status()).toBe(200);
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(550);
+}
+
+async function scrollInstantToRatio(page: Page, ratio: number): Promise<void> {
+  await page.evaluate((r) => {
+    const maxScroll = Math.max(
+      0,
+      Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) -
+        (document.documentElement.clientHeight || window.innerHeight),
+    );
+    window.scrollTo({ top: Math.round(maxScroll * r), behavior: 'instant' });
+  }, ratio);
+  await page.waitForTimeout(220);
+}
+
+async function waitForScrollSettled(page: Page, timeoutMs = 2600): Promise<number> {
+  const start = Date.now();
+  let lastY = await page.evaluate(() => window.scrollY);
+  let stableFrames = 0;
+  while (Date.now() - start < timeoutMs) {
+    await page.waitForTimeout(80);
+    const nextY = await page.evaluate(() => window.scrollY);
+    if (Math.abs(nextY - lastY) < 1) {
+      stableFrames++;
+      if (stableFrames >= 3) return nextY;
+    } else {
+      stableFrames = 0;
+      lastY = nextY;
+    }
+  }
+  return lastY;
+}
+
 for (const { path: routePath, dir } of ROUTES) {
   test(`quality, overflow & WCAG 2.2 AA gate: ${routePath}`, async ({ page }) => {
     const pageErrors: string[] = [];
@@ -146,7 +188,7 @@ test('Hero hotspot pin 2 opens without navigating and morphs to close icon on de
   }
 });
 
-test('SunDialProgress stays visible inside #chapter-story and #chapter-facts', async ({
+test('SunDialProgress stays visible inside #chapter-story, #chapter-facts, and footer', async ({
   page,
   isMobile,
 }) => {
@@ -166,4 +208,638 @@ test('SunDialProgress stays visible inside #chapter-story and #chapter-facts', a
   await page.waitForTimeout(350);
   const factsOpacity = await sundial.evaluate((el) => window.getComputedStyle(el).opacity);
   expect(factsOpacity).toBe('1');
+
+  await scrollInstantToRatio(page, 1);
+  const footerOpacity = await sundial.evaluate((el) => window.getComputedStyle(el).opacity);
+  expect(footerOpacity).toBe('1');
+});
+
+test('SunDialProgress tracks 0%-100% accurately across pinned #chapter-story and resize', async ({
+  page,
+  isMobile,
+}) => {
+  await openReadyPage(page, '/solstice/');
+
+  const rootSelector = isMobile ? 'div[data-sundial="mobile"]' : 'aside[data-sundial="desktop"]';
+  const root = page.locator(rootSelector);
+  await expect(root).toHaveAttribute('data-sundial-ready', 'true');
+  await expect(root).toHaveAttribute('data-scrollable', 'true');
+
+  for (const ratio of [0, 0.25, 0.5, 0.75, 1]) {
+    await scrollInstantToRatio(page, ratio);
+
+    const metrics = await page.evaluate(
+      ({ sel, mobile }) => {
+        const el = document.querySelector<HTMLElement>(sel);
+        if (!el) throw new Error(`Missing ${sel}`);
+        const maxScroll = Math.max(
+          1,
+          Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) -
+            (document.documentElement.clientHeight || window.innerHeight),
+        );
+        const expectedRatio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+        const pctVal = el
+          .querySelector<HTMLElement>('[data-sundial-pct-value]')
+          ?.textContent?.trim();
+        const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+        const opacity = window.getComputedStyle(el).opacity;
+
+        if (!mobile) {
+          const scrubber = el.querySelector<HTMLElement>('[data-sundial-scrubber]');
+          const track = el.querySelector<HTMLElement>('[data-sundial-track]');
+          const fill = el.querySelector<HTMLElement>('[data-sundial-fill]');
+          const orb = el.querySelector<HTMLElement>('[data-sundial-orb]');
+          const trackRect = track?.getBoundingClientRect();
+          const fillRect = fill?.getBoundingClientRect();
+          const orbRect = orb?.getBoundingClientRect();
+          return {
+            expectedRatio,
+            pctVal,
+            overflow,
+            opacity,
+            atTop: el.dataset.atTop,
+            atEnd: el.dataset.atEnd,
+            ariaNow: Number(scrubber?.getAttribute('aria-valuenow') ?? '-1'),
+            trackTopDelta: trackRect && fillRect ? fillRect.top - trackRect.top : 99,
+            fillRatio:
+              trackRect && fillRect && trackRect.height > 0
+                ? fillRect.height / trackRect.height
+                : -1,
+            orbRatio:
+              trackRect && orbRect && trackRect.height > 0
+                ? (orbRect.top + orbRect.height / 2 - trackRect.top) / trackRect.height
+                : -1,
+          };
+        }
+
+        const ring = el.querySelector<HTMLElement>('[data-sundial-ring]');
+        const orb = el.querySelector<HTMLElement>('[data-sundial-orb]');
+        const prog = el.querySelector<HTMLProgressElement>('[data-sundial-progress]');
+        const btn = el.querySelector<HTMLElement>('[data-sundial-top]');
+        const btnRect = btn?.getBoundingClientRect();
+        const orbMatch = (orb?.style.transform || '').match(/rotate\(([-\d.]+)deg\)/);
+        return {
+          expectedRatio,
+          pctVal,
+          overflow,
+          opacity,
+          atTop: el.dataset.atTop,
+          atEnd: el.dataset.atEnd,
+          ariaNow: prog ? prog.value : -1,
+          ringP: Number.parseFloat(ring?.style.getPropertyValue('--sundial-p') || '-1'),
+          orbDeg: orbMatch ? Number.parseFloat(orbMatch[1]) : -1,
+          btnWidth: btnRect?.width ?? 0,
+          btnHeight: btnRect?.height ?? 0,
+          btnReady: btn?.dataset.ready,
+        };
+      },
+      { sel: rootSelector, mobile: isMobile },
+    );
+
+    const expectedPct = Math.round(metrics.expectedRatio * 100);
+    expect(metrics.opacity).toBe('1');
+    expect(metrics.overflow).toBe(false);
+    expect(Math.abs(metrics.ariaNow - expectedPct)).toBeLessThanOrEqual(1);
+    expect(Number(metrics.pctVal)).toBe(metrics.ariaNow);
+
+    if (ratio === 0) {
+      expect(metrics.ariaNow).toBe(0);
+      expect(metrics.pctVal).toBe('00');
+      expect(metrics.atTop).toBe('true');
+      expect(metrics.atEnd).toBe('false');
+    } else if (ratio === 1) {
+      expect(metrics.ariaNow).toBe(100);
+      expect(metrics.pctVal).toBe('100');
+      expect(metrics.atEnd).toBe('true');
+    }
+
+    if (!isMobile) {
+      expect(Math.abs(metrics.trackTopDelta as number)).toBeLessThanOrEqual(0.6);
+      expect(Math.abs((metrics.fillRatio as number) - metrics.expectedRatio)).toBeLessThanOrEqual(
+        0.015,
+      );
+      expect(Math.abs((metrics.orbRatio as number) - metrics.expectedRatio)).toBeLessThanOrEqual(
+        0.015,
+      );
+    } else {
+      expect(Math.abs((metrics.ringP as number) - metrics.expectedRatio)).toBeLessThanOrEqual(
+        0.015,
+      );
+      expect(
+        Math.abs((metrics.orbDeg as number) - metrics.expectedRatio * 360),
+      ).toBeLessThanOrEqual(2);
+      expect(metrics.btnWidth).toBeGreaterThanOrEqual(44);
+      expect(metrics.btnHeight).toBeGreaterThanOrEqual(44);
+      if (ratio >= 0.25) {
+        expect(metrics.btnReady).toBe('true');
+      }
+    }
+  }
+
+  // Verify monotonic progress entering, traversing, and exiting pinned #chapter-story
+  const storyRange = await page.evaluate(() => {
+    const story = document.getElementById('chapter-story');
+    const pinTarget = story?.parentElement?.classList.contains('pin-spacer')
+      ? story.parentElement
+      : story;
+    const maxScroll = Math.max(
+      1,
+      Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) -
+        (document.documentElement.clientHeight || window.innerHeight),
+    );
+    const rect = pinTarget?.getBoundingClientRect();
+    const top = rect ? rect.top + window.scrollY : 0;
+    const bottom = rect ? rect.bottom + window.scrollY : 0;
+    return { top, bottom, maxScroll };
+  });
+
+  const pinSamples: number[] = [];
+  for (const frac of [0.05, 0.4, 0.75, 1.08]) {
+    const y = Math.min(
+      storyRange.maxScroll,
+      Math.max(0, storyRange.top + (storyRange.bottom - storyRange.top) * frac),
+    );
+    await page.evaluate((pos) => window.scrollTo({ top: Math.round(pos), behavior: 'instant' }), y);
+    await page.waitForTimeout(180);
+    const val = await page.evaluate(
+      ({ sel, mobile }) => {
+        const el = document.querySelector<HTMLElement>(sel);
+        if (!el) return -1;
+        return mobile
+          ? (el.querySelector<HTMLProgressElement>('[data-sundial-progress]')?.value ?? -1)
+          : Number(
+              el
+                .querySelector<HTMLElement>('[data-sundial-scrubber]')
+                ?.getAttribute('aria-valuenow') ?? '-1',
+            );
+      },
+      { sel: rootSelector, mobile: isMobile },
+    );
+    pinSamples.push(val);
+  }
+  expect(pinSamples[0]).toBeLessThan(pinSamples[1]);
+  expect(pinSamples[1]).toBeLessThan(pinSamples[2]);
+  expect(pinSamples[2]).toBeLessThan(pinSamples[3]);
+
+  // Trigger resize mid-pin and verify viewport resize recalculates maxScroll accurately
+  const resizedViewport = isMobile ? { width: 390, height: 680 } : { width: 1280, height: 720 };
+  await page.setViewportSize(resizedViewport);
+  await page.waitForTimeout(450);
+
+  if (!isMobile) {
+    const tickOrderOk = await page.evaluate(() => {
+      const tops = [
+        ...document.querySelectorAll<HTMLElement>('[data-sundial-ticks] .sundial-tick'),
+      ].map((t) => Number.parseFloat(t.style.top || '0'));
+      return tops.length >= 9 && tops.every((v, i) => i === 0 || v >= tops[i - 1] - 0.01);
+    });
+    expect(tickOrderOk).toBe(true);
+  }
+
+  await scrollInstantToRatio(page, 0.5);
+  const midAfterResize = await page.evaluate(
+    ({ sel, mobile }) => {
+      const el = document.querySelector<HTMLElement>(sel);
+      return mobile
+        ? (el?.querySelector<HTMLProgressElement>('[data-sundial-progress]')?.value ?? -1)
+        : Number(
+            el
+              ?.querySelector<HTMLElement>('[data-sundial-scrubber]')
+              ?.getAttribute('aria-valuenow') ?? '-1',
+          );
+    },
+    { sel: rootSelector, mobile: isMobile },
+  );
+  expect(Math.abs(midAfterResize - 50)).toBeLessThanOrEqual(2);
+
+  await scrollInstantToRatio(page, 1);
+  const endAfterResize = await page.evaluate(
+    ({ sel, mobile }) => {
+      const el = document.querySelector<HTMLElement>(sel);
+      return mobile
+        ? (el?.querySelector<HTMLProgressElement>('[data-sundial-progress]')?.value ?? -1)
+        : Number(
+            el
+              ?.querySelector<HTMLElement>('[data-sundial-scrubber]')
+              ?.getAttribute('aria-valuenow') ?? '-1',
+          );
+    },
+    { sel: rootSelector, mobile: isMobile },
+  );
+  expect(endAfterResize).toBe(100);
+});
+
+test('SunDialProgress has zero conflicting CSS transitions and updates smoothly per rAF frame', async ({
+  page,
+  isMobile,
+}) => {
+  await openReadyPage(page, '/solstice/');
+
+  const transitionCheck = await page.evaluate((mobile) => {
+    const hasNonZeroTransitionOn = (el: Element | null, props: string[]) => {
+      if (!el) return false;
+      const cs = window.getComputedStyle(el);
+      const names = cs.transitionProperty.split(',').map((s) => s.trim());
+      const durs = cs.transitionDuration.split(',').map((s) => Number.parseFloat(s) || 0);
+      return names.some((name, i) => {
+        const dur = durs[i % durs.length] ?? 0;
+        if (dur <= 0) return false;
+        return name === 'all' || props.includes(name);
+      });
+    };
+
+    if (!mobile) {
+      const fill = document.querySelector('aside[data-sundial="desktop"] [data-sundial-fill]');
+      const orb = document.querySelector('aside[data-sundial="desktop"] [data-sundial-orb]');
+      return {
+        fillConflict: hasNonZeroTransitionOn(fill, ['transform', 'height', 'scale']),
+        orbConflict: hasNonZeroTransitionOn(orb, ['transform', 'top', 'translate']),
+      };
+    }
+
+    const ring = document.querySelector('div[data-sundial="mobile"] [data-sundial-ring]');
+    const orb = document.querySelector('div[data-sundial="mobile"] [data-sundial-orb]');
+    return {
+      ringConflict: hasNonZeroTransitionOn(ring, ['--sundial-p', 'background', 'background-image']),
+      orbConflict: hasNonZeroTransitionOn(orb, ['transform', 'rotate']),
+    };
+  }, isMobile);
+
+  expect(Object.values(transitionCheck).every((v) => v === false)).toBe(true);
+
+  if (!isMobile) {
+    // Sample consecutive rAF frames during Lenis wheel scroll to verify monotonic frame-locked sync
+    const framePromise = page.evaluate(
+      () =>
+        new Promise<Array<{ scrollRatio: number; fillScale: number }>>((resolve) => {
+          const fill = document.querySelector<HTMLElement>(
+            'aside[data-sundial="desktop"] [data-sundial-fill]',
+          );
+          const samples: Array<{ scrollRatio: number; fillScale: number }> = [];
+          const start = performance.now();
+          const step = () => {
+            const maxScroll = Math.max(
+              1,
+              Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) -
+                (document.documentElement.clientHeight || window.innerHeight),
+            );
+            const tf = fill?.style.transform || '';
+            const m = tf.match(/scaleY\(([-\d.]+)\)/);
+            samples.push({
+              scrollRatio: window.scrollY / maxScroll,
+              fillScale: m ? Number.parseFloat(m[1]) : 0,
+            });
+            if (performance.now() - start < 750) {
+              requestAnimationFrame(step);
+            } else {
+              resolve(samples);
+            }
+          };
+          requestAnimationFrame(step);
+        }),
+    );
+
+    await page.mouse.move(720, 450);
+    await page.mouse.wheel(0, 520);
+    await page.waitForTimeout(120);
+    await page.mouse.wheel(0, 520);
+    await page.waitForTimeout(120);
+    await page.mouse.wheel(0, 520);
+
+    const samples = await framePromise;
+    const uniqueScales = new Set(samples.map((s) => s.fillScale.toFixed(4)));
+    expect(uniqueScales.size).toBeGreaterThanOrEqual(8);
+
+    // Every sampled frame should remain monotonic and closely locked to scrollRatio
+    for (let i = 1; i < samples.length; i++) {
+      expect(samples[i].fillScale).toBeGreaterThanOrEqual(samples[i - 1].fillScale - 0.001);
+      expect(Math.abs(samples[i].fillScale - samples[i].scrollRatio)).toBeLessThanOrEqual(0.025);
+    }
+  }
+});
+
+test('SunDialProgress desktop scrubbing, chapter ticks, tooltip, keyboard, and back-to-top work', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Desktop vertical scrubber interactions');
+  await openReadyPage(page, '/solstice/');
+
+  const root = page.locator('aside[data-sundial="desktop"]');
+  const scrubber = root.locator('[data-sundial-scrubber]');
+  const tooltip = root.locator('[data-sundial-tooltip]');
+
+  await expect(root).toHaveAttribute('data-has-chapters', 'true');
+  expect(await root.locator('[data-sundial-ticks] .sundial-tick').count()).toBeGreaterThanOrEqual(
+    9,
+  );
+
+  // Hover reveals chapter + percentage tooltip inside viewport; Escape dismisses (WCAG 1.4.13)
+  const box = await scrubber.boundingBox();
+  expect(box).not.toBeNull();
+  const sBox = box as NonNullable<typeof box>;
+
+  await page.mouse.move(sBox.x + sBox.width / 2, sBox.y + sBox.height * 0.42);
+  await expect(tooltip).toHaveAttribute('data-visible', 'true');
+  const tooltipInfo = await page.evaluate(() => {
+    const pill = document.querySelector<HTMLElement>(
+      'aside[data-sundial="desktop"] .sundial-tooltip-pill',
+    );
+    const ch = document
+      .querySelector<HTMLElement>('[data-sundial-tooltip-chapter]')
+      ?.textContent?.trim();
+    const pct = document
+      .querySelector<HTMLElement>('[data-sundial-tooltip-pct]')
+      ?.textContent?.trim();
+    const rect = pill?.getBoundingClientRect();
+    return {
+      ch,
+      pct,
+      inViewport: Boolean(rect && rect.left >= 0 && rect.right <= window.innerWidth),
+    };
+  });
+  expect(tooltipInfo.ch?.length).toBeGreaterThan(0);
+  expect(tooltipInfo.pct).toMatch(/^\d{2,3}%$/);
+  expect(tooltipInfo.inViewport).toBe(true);
+
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toHaveAttribute('data-visible', 'false');
+
+  // Click-to-scrub around 70%
+  await page.mouse.click(sBox.x + sBox.width / 2, sBox.y + sBox.height * 0.7);
+  await waitForScrollSettled(page);
+  const afterClickNow = Number(await scrubber.getAttribute('aria-valuenow'));
+  expect(afterClickNow).toBeGreaterThanOrEqual(62);
+  expect(afterClickNow).toBeLessThanOrEqual(78);
+
+  // Pointer drag scrubbing from ~20% down to ~82%
+  await page.mouse.move(sBox.x + sBox.width / 2, sBox.y + sBox.height * 0.2);
+  await page.mouse.down();
+  await page.mouse.move(sBox.x + sBox.width / 2, sBox.y + sBox.height * 0.5, { steps: 6 });
+  await expect(root).toHaveAttribute('data-scrubbing', 'true');
+  await page.mouse.move(sBox.x + sBox.width / 2, sBox.y + sBox.height * 0.82, { steps: 8 });
+  await page.mouse.up();
+  await expect(root).toHaveAttribute('data-scrubbing', 'false');
+  await page.waitForTimeout(160);
+  const afterDragNow = Number(await scrubber.getAttribute('aria-valuenow'));
+  expect(Math.abs(afterDragNow - 82)).toBeLessThanOrEqual(4);
+
+  // Keyboard navigation on slider: Home -> ArrowDown -> PageDown -> ArrowUp -> End
+  await scrubber.focus();
+  await page.keyboard.press('Home');
+  await waitForScrollSettled(page);
+  expect(Number(await scrubber.getAttribute('aria-valuenow'))).toBe(0);
+
+  await page.keyboard.press('ArrowDown');
+  await waitForScrollSettled(page);
+  const afterArrowDown = Number(await scrubber.getAttribute('aria-valuenow'));
+  expect(afterArrowDown).toBeGreaterThanOrEqual(3);
+  expect(afterArrowDown).toBeLessThanOrEqual(8);
+
+  await page.keyboard.press('PageDown');
+  await waitForScrollSettled(page);
+  const afterPageDown = Number(await scrubber.getAttribute('aria-valuenow'));
+  expect(afterPageDown).toBeGreaterThan(afterArrowDown);
+
+  await page.keyboard.press('End');
+  await waitForScrollSettled(page);
+  expect(Number(await scrubber.getAttribute('aria-valuenow'))).toBe(100);
+
+  // Dedicated Back-to-Top button returns cleanly to 0%
+  await root.locator('[data-sundial-top]').click();
+  await waitForScrollSettled(page);
+  expect(Number(await scrubber.getAttribute('aria-valuenow'))).toBe(0);
+});
+
+test('SunDialProgress mobile dial smart-advances from top and returns to top when scrolled', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Mobile floating dial tap interaction');
+  await openReadyPage(page, '/solstice/');
+
+  const root = page.locator('div[data-sundial="mobile"]');
+  const btn = root.locator('[data-sundial-top]');
+
+  // Tap at 0% advances cleanly into page
+  await btn.tap();
+  const yAfterAdvance = await waitForScrollSettled(page);
+  expect(yAfterAdvance).toBeGreaterThan(200);
+
+  // Scroll to 60%, tap returns to 0%
+  await scrollInstantToRatio(page, 0.6);
+  await expect(btn).toHaveAttribute('data-ready', 'true');
+  await btn.tap();
+  const yAfterTop = await waitForScrollSettled(page);
+  expect(yAfterTop).toBeLessThanOrEqual(5);
+  expect(await root.locator('[data-sundial-pct-value]').textContent()).toBe('00');
+});
+
+test('SunDialProgress falls back gracefully on non-chapter subpages (/projects, /contact)', async ({
+  page,
+  isMobile,
+}) => {
+  for (const route of ['/solstice/projects', '/solstice/contact']) {
+    await openReadyPage(page, route);
+
+    const rootSelector = isMobile ? 'div[data-sundial="mobile"]' : 'aside[data-sundial="desktop"]';
+    const root = page.locator(rootSelector);
+    await expect(root).toHaveAttribute('data-sundial-ready', 'true');
+
+    if (!isMobile) {
+      await expect(root).toHaveAttribute('data-has-chapters', 'false');
+      expect(await root.locator('[data-sundial-ticks] .sundial-tick').count()).toBe(0);
+    }
+
+    await scrollInstantToRatio(page, 0.5);
+    const midVal = await page.evaluate(
+      ({ sel, mobile }) => {
+        const el = document.querySelector<HTMLElement>(sel);
+        return mobile
+          ? (el?.querySelector<HTMLProgressElement>('[data-sundial-progress]')?.value ?? -1)
+          : Number(
+              el
+                ?.querySelector<HTMLElement>('[data-sundial-scrubber]')
+                ?.getAttribute('aria-valuenow') ?? '-1',
+            );
+      },
+      { sel: rootSelector, mobile: isMobile },
+    );
+    expect(Math.abs(midVal - 50)).toBeLessThanOrEqual(2);
+
+    await scrollInstantToRatio(page, 1);
+    const endVal = await page.evaluate(
+      ({ sel, mobile }) => {
+        const el = document.querySelector<HTMLElement>(sel);
+        return mobile
+          ? (el?.querySelector<HTMLProgressElement>('[data-sundial-progress]')?.value ?? -1)
+          : Number(
+              el
+                ?.querySelector<HTMLElement>('[data-sundial-scrubber]')
+                ?.getAttribute('aria-valuenow') ?? '-1',
+            );
+      },
+      { sel: rootSelector, mobile: isMobile },
+    );
+    expect(endVal).toBe(100);
+  }
+});
+
+test('SunDialProgress RTL (/solstice/fa/) mirrors cleanly with Persian numerals and inward tooltip', async ({
+  page,
+  isMobile,
+}) => {
+  await openReadyPage(page, '/solstice/fa/');
+  await scrollInstantToRatio(page, 0.5);
+
+  const rootSelector = isMobile ? 'div[data-sundial="mobile"]' : 'aside[data-sundial="desktop"]';
+  const root = page.locator(rootSelector);
+  const pctText = (await root.locator('[data-sundial-pct]').textContent())?.trim() ?? '';
+  expect(pctText).toMatch(/[۰-۹]{2,3}٪/);
+
+  const geom = await page.evaluate((sel) => {
+    const el = document.querySelector<HTMLElement>(sel);
+    const rect = el?.getBoundingClientRect();
+    return {
+      left: rect?.left ?? 999,
+      right: rect?.right ?? 999,
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+    };
+  }, rootSelector);
+
+  expect(geom.left).toBeLessThan(80);
+  expect(geom.overflow).toBe(false);
+
+  if (!isMobile) {
+    const pctDir = await root
+      .locator('[data-sundial-pct]')
+      .evaluate((el) => window.getComputedStyle(el).direction);
+    expect(pctDir).toBe('ltr');
+
+    const scrubber = root.locator('[data-sundial-scrubber]');
+    const sBox = (await scrubber.boundingBox()) as NonNullable<
+      Awaited<ReturnType<typeof scrubber.boundingBox>>
+    >;
+    await page.mouse.move(sBox.x + sBox.width / 2, sBox.y + sBox.height * 0.5);
+    await expect(root.locator('[data-sundial-tooltip]')).toHaveAttribute('data-visible', 'true');
+
+    const tip = await page.evaluate(() => {
+      const rootRect = document
+        .querySelector<HTMLElement>('aside[data-sundial="desktop"]')
+        ?.getBoundingClientRect();
+      const pillRect = document
+        .querySelector<HTMLElement>('aside[data-sundial="desktop"] .sundial-tooltip-pill')
+        ?.getBoundingClientRect();
+      return {
+        opensInwardRight: Boolean(rootRect && pillRect && pillRect.left >= rootRect.right),
+        fitsViewport: Boolean(pillRect && pillRect.right <= window.innerWidth),
+        overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      };
+    });
+    expect(tip.opensInwardRight).toBe(true);
+    expect(tip.fitsViewport).toBe(true);
+    expect(tip.overflow).toBe(false);
+  } else {
+    const pctDir = await root
+      .locator('[data-sundial-pct]')
+      .evaluate((el) => window.getComputedStyle(el).direction);
+    expect(pctDir).toBe('ltr');
+  }
+});
+
+test('SunDialProgress honors prefers-reduced-motion with exact accuracy and instant jumps', async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openReadyPage(page, '/solstice/');
+
+  await expect(page.locator('#chapter-story')).toHaveAttribute('data-horizontal-mode', 'static');
+
+  const rootSelector = isMobile ? 'div[data-sundial="mobile"]' : 'aside[data-sundial="desktop"]';
+  const root = page.locator(rootSelector);
+
+  await scrollInstantToRatio(page, 0.5);
+  const midVal = await page.evaluate(
+    ({ sel, mobile }) => {
+      const el = document.querySelector<HTMLElement>(sel);
+      return mobile
+        ? (el?.querySelector<HTMLProgressElement>('[data-sundial-progress]')?.value ?? -1)
+        : Number(
+            el
+              ?.querySelector<HTMLElement>('[data-sundial-scrubber]')
+              ?.getAttribute('aria-valuenow') ?? '-1',
+          );
+    },
+    { sel: rootSelector, mobile: isMobile },
+  );
+  expect(Math.abs(midVal - 50)).toBeLessThanOrEqual(1);
+
+  if (!isMobile) {
+    const scrubber = root.locator('[data-sundial-scrubber]');
+    await scrubber.focus();
+    await page.keyboard.press('End');
+    await page.waitForTimeout(150);
+    expect(Number(await scrubber.getAttribute('aria-valuenow'))).toBe(100);
+
+    await root.locator('[data-sundial-top]').click();
+    await page.waitForTimeout(150);
+    expect(Number(await scrubber.getAttribute('aria-valuenow'))).toBe(0);
+  } else {
+    await root.locator('[data-sundial-top]').tap();
+    await page.waitForTimeout(150);
+    expect(await page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(5);
+  }
+});
+
+test('SunDialProgress adapts tone across Dawn chapters and passes WCAG 2.2 AA in Dusk mode', async ({
+  page,
+  isMobile,
+}) => {
+  await openReadyPage(page, '/solstice/');
+  const rootSelector = isMobile ? 'div[data-sundial="mobile"]' : 'aside[data-sundial="desktop"]';
+  const root = page.locator(rootSelector);
+
+  // Dark hero at 0%
+  await expect(root).toHaveAttribute('data-header-tone', 'dark');
+
+  // Light section (#chapter-location)
+  await scrollInstantToRatio(page, 0.15);
+  await expect(root).toHaveAttribute('data-header-tone', 'light');
+
+  // Dark section (#chapter-disciplines)
+  await page.evaluate(() => {
+    const el = document.getElementById('chapter-disciplines');
+    if (el)
+      window.scrollTo({
+        top: el.getBoundingClientRect().top + window.scrollY,
+        behavior: 'instant',
+      });
+  });
+  await page.waitForTimeout(220);
+  await expect(root).toHaveAttribute('data-header-tone', 'dark');
+
+  // Back to light section (#chapter-location) and toggle Dusk -> must immediately switch dark
+  await scrollInstantToRatio(page, 0.15);
+  await expect(root).toHaveAttribute('data-header-tone', 'light');
+
+  await page.locator('[data-theme-toggle]').first().click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dusk');
+  await expect(root).toHaveAttribute('data-header-tone', 'dark');
+
+  if (!isMobile) {
+    const scrubber = root.locator('[data-sundial-scrubber]');
+    const sBox = (await scrubber.boundingBox()) as NonNullable<
+      Awaited<ReturnType<typeof scrubber.boundingBox>>
+    >;
+    await page.mouse.move(sBox.x + sBox.width / 2, sBox.y + sBox.height * 0.42);
+    await expect(root.locator('[data-sundial-tooltip]')).toHaveAttribute('data-visible', 'true');
+  }
+
+  // Automated WCAG 2.2 AA scan on SunDialProgress (including open tooltip on desktop) in Dusk mode
+  const axeSundialDusk = await new AxeBuilder({ page })
+    .include(rootSelector)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+    .analyze();
+  expect(axeSundialDusk.violations).toEqual([]);
 });
