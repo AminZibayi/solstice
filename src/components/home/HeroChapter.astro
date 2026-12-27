@@ -1,0 +1,365 @@
+---
+import { Picture } from 'astro:assets';
+import { resolveImage } from '@/lib/media';
+import { localizePath, getOppositeLocale, switchLocaleUrl, type Locale } from '@/lib/i18n';
+
+interface Hotspot {
+  id: string;
+  x: number;
+  y: number;
+  title: string;
+  text: string;
+}
+
+interface Props {
+  locale: Locale;
+  currentUrl: URL;
+  data: {
+    eyebrow: string;
+    titleLine1: string;
+    titleLine2: string;
+    scriptAccent: string;
+    subtitleStart: string;
+    subtitleEnd: string;
+    dawnLabel: string;
+    duskLabel: string;
+    ctaLabel: string;
+    ctaHref: string;
+    imageDawn: string;
+    imageDusk: string;
+    mobileImageDawn: string;
+    mobileImageDusk: string;
+    hotspots: Hotspot[];
+  };
+}
+
+const { locale, currentUrl, data } = Astro.props;
+
+const imgDawn = resolveImage(data.imageDawn);
+const imgDusk = resolveImage(data.imageDusk);
+const imgMobDawn = resolveImage(data.mobileImageDawn) || imgDawn;
+const imgMobDusk = resolveImage(data.mobileImageDusk) || imgDusk;
+const otherLocale = getOppositeLocale(locale);
+const localeHref = switchLocaleUrl(currentUrl, otherLocale);
+---
+
+<section
+  id="chapter-hero"
+  data-chapter-label={data.eyebrow}
+  data-hero-surface="hero"
+  class="hero-chapter relative w-full min-h-[100svh] flex flex-col justify-between overflow-x-clip overflow-y-hidden bg-[var(--c-plum)] text-[#FAF9F4]"
+>
+  <!-- Background Dawn/Dusk Photography Layers -->
+  <div class="absolute inset-0 z-0" aria-hidden="true">
+    <!-- Desktop Dawn -->
+    {
+      imgDawn && (
+        <div class="hero-layer hero-layer--dawn hidden md:block absolute inset-0">
+          <Picture
+            src={imgDawn}
+            alt=""
+            formats={['webp']}
+            fallbackFormat="webp"
+            widths={[1024, 1440, 1920]}
+            sizes="100vw"
+            loading="eager"
+            fetchpriority="high"
+            class="w-full h-full object-cover object-center"
+          />
+        </div>
+      )
+    }
+    <!-- Desktop Dusk -->
+    {
+      imgDusk && (
+        <div class="hero-layer hero-layer--dusk hidden md:block absolute inset-0">
+          <Picture
+            src={imgDusk}
+            alt=""
+            formats={['webp']}
+            fallbackFormat="webp"
+            widths={[1024, 1440, 1920]}
+            sizes="100vw"
+            loading="eager"
+            class="w-full h-full object-cover object-center"
+          />
+        </div>
+      )
+    }
+    <!-- Mobile Dawn -->
+    {
+      imgMobDawn && (
+        <div class="hero-layer hero-layer--dawn md:hidden absolute inset-0">
+          <Picture
+            src={imgMobDawn}
+            alt=""
+            formats={['webp']}
+            fallbackFormat="webp"
+            widths={[480, 780, 1080]}
+            sizes="100vw"
+            loading="eager"
+            fetchpriority="high"
+            class="w-full h-full object-cover object-center"
+          />
+        </div>
+      )
+    }
+    <!-- Mobile Dusk -->
+    {
+      imgMobDusk && (
+        <div class="hero-layer hero-layer--dusk md:hidden absolute inset-0">
+          <Picture
+            src={imgMobDusk}
+            alt=""
+            formats={['webp']}
+            fallbackFormat="webp"
+            widths={[480, 780, 1080]}
+            sizes="100vw"
+            loading="eager"
+            class="w-full h-full object-cover object-center"
+          />
+        </div>
+      )
+    }
+
+    <!-- Editorial contrast scrim (preserves luminous sky while guaranteeing crisp >=4.5:1 text) -->
+    <div class="hero-scrim absolute inset-0 pointer-events-none"></div>
+  </div>
+
+  <!-- Interactive Architectural Hotspots -->
+  <div class="absolute inset-0 z-20 pointer-events-none">
+    {
+      data.hotspots.map((pin, idx) => (
+        <div
+          class="hero-hotspot-pin absolute pointer-events-auto"
+          style={`--pin-x: ${pin.x}%; --pin-y: ${pin.y}%;`}
+        >
+          <button
+            type="button"
+            popovertarget={`hotspot-${pin.id}`}
+            aria-label={pin.title}
+            data-hotspot-trigger
+            class="group relative flex items-center justify-center w-11 h-11 rounded-full cursor-pointer focus-visible:outline-white"
+          >
+            <span class="absolute inset-1.5 rounded-full bg-[#FAF9F4]/25 backdrop-blur-sm border border-[#FAF9F4]/70 transition-transform duration-300 group-hover:scale-110"></span>
+            <span class="relative flex items-center justify-center w-6 h-6 rounded-full bg-[var(--c-plum)] text-[#FAF9F4] text-[10px] font-medium shadow-md">
+              {locale === 'fa' ? ['۱', '۲', '۳'][idx] ?? idx + 1 : idx + 1}
+            </span>
+          </button>
+
+          <div
+            id={`hotspot-${pin.id}`}
+            popover="auto"
+            data-hotspot-popover
+            class="hotspot-card w-[min(86vw,300px)] rounded-2xl bg-[var(--c-surface)] text-[var(--c-ink)] border border-[var(--c-line)] p-5 shadow-2xl"
+          >
+            <div class="flex items-start justify-between gap-3 mb-2">
+              <p class="font-display text-lg leading-snug text-[var(--c-ink)]">{pin.title}</p>
+              <button
+                type="button"
+                popovertarget={`hotspot-${pin.id}`}
+                popovertargetaction="hide"
+                aria-label={locale === 'fa' ? 'بستن' : 'Close'}
+                class="w-7 h-7 rounded-full border border-[var(--c-line)] inline-flex items-center justify-center text-[var(--c-ink)] hover:bg-[var(--c-plum)] hover:text-[var(--c-on-plum)] transition-colors cursor-pointer shrink-0"
+              >
+                <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed text-[var(--c-muted)]">{pin.text}</p>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <!-- Top spacer below fixed header -->
+  <div class="relative z-10 h-24 sm:h-28 shrink-0"></div>
+
+  <!-- Centered Display Heading (calm upper negative space on mobile) -->
+  <div class="relative z-10 mx-auto max-w-[1200px] px-5 sm:px-8 text-center pt-2 sm:pt-4 pointer-events-none">
+    <p
+      data-reveal
+      class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#17233B]/45 backdrop-blur-md border border-[#FAF9F4]/25 text-[11px] uppercase tracking-[0.2em] text-[#FAF9F4] mb-5 rtl:tracking-normal rtl:normal-case"
+    >
+      <span class="w-1.5 h-1.5 rounded-full bg-[var(--c-blush)]"></span>
+      <span>{data.eyebrow}</span>
+    </p>
+
+    <h1 class="font-display text-[clamp(2.75rem,8vw,6.8rem)] leading-[1.02] text-[#FAF9F4] drop-shadow-sm rtl:leading-[1.28]">
+      <span data-split="words" data-split-immediate="true" class="block">
+        {data.titleLine1}
+      </span>
+      <span data-split="words" data-split-immediate="true" class="block">
+        {data.titleLine2}
+      </span>
+    </h1>
+
+    <p
+      data-reveal
+      data-reveal-delay="0.2"
+      class="font-accent text-[clamp(1.75rem,4vw,3.1rem)] text-[var(--c-blush)] py-2 leading-[1.4] mt-1 drop-shadow-sm"
+    >
+      {data.scriptAccent}
+    </p>
+  </div>
+
+  <!-- Bottom Action Bar: Inline Dawn/Dusk Switch + Subtitle + CTA + Mobile Locale -->
+  <div class="relative z-20 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 pb-24 sm:pb-12 pt-16 sm:pt-20 mt-auto">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div class="max-w-lg space-y-4">
+        <p class="text-sm sm:text-base text-[#FAF9F4]/95 leading-relaxed drop-shadow-sm">
+          {data.subtitleStart} {data.subtitleEnd}
+        </p>
+
+        <!-- Inline Dawn / Dusk Segmented Switch + Locale Pill -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div
+            role="group"
+            aria-label={`${data.dawnLabel} / ${data.duskLabel}`}
+            class="inline-flex items-center p-1 rounded-full bg-[#14050E]/55 backdrop-blur-md border border-[#FAF9F4]/25"
+          >
+            <button
+              type="button"
+              data-set-theme="dawn"
+              aria-pressed="true"
+              class="hero-theme-btn px-4 py-2 min-h-[38px] rounded-full text-xs font-medium transition-colors cursor-pointer"
+            >
+              {data.dawnLabel}
+            </button>
+            <button
+              type="button"
+              data-set-theme="dusk"
+              aria-pressed="false"
+              class="hero-theme-btn px-4 py-2 min-h-[38px] rounded-full text-xs font-medium transition-colors cursor-pointer"
+            >
+              {data.duskLabel}
+            </button>
+          </div>
+
+          <a
+            href={localeHref}
+            hreflang={otherLocale}
+            class="sm:hidden inline-flex items-center justify-center px-4 min-h-[44px] rounded-full bg-[#14050E]/55 backdrop-blur-md border border-[#FAF9F4]/25 text-xs font-medium text-[#FAF9F4]"
+          >
+            {otherLocale === 'fa' ? 'نسخه فارسی' : 'English'}
+          </a>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <a
+          href={localizePath(data.ctaHref, locale)}
+          class="inline-flex items-center gap-3 px-7 py-4 min-h-[48px] rounded-full bg-[#FAF9F4] text-[#17233B] text-sm font-medium hover:bg-[var(--c-blush)] hover:text-[#14050E] transition-colors shadow-lg"
+        >
+          <span>{data.ctaLabel}</span>
+          <svg viewBox="0 0 16 16" class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-layer {
+    transition: opacity 750ms var(--ease-editorial);
+  }
+  :global(:root[data-theme='dawn']) .hero-layer--dawn,
+  :global(:root:not([data-theme])) .hero-layer--dawn {
+    opacity: 1;
+  }
+  :global(:root[data-theme='dawn']) .hero-layer--dusk,
+  :global(:root:not([data-theme])) .hero-layer--dusk {
+    opacity: 0;
+  }
+  :global(:root[data-theme='dusk']) .hero-layer--dawn {
+    opacity: 0;
+  }
+  :global(:root[data-theme='dusk']) .hero-layer--dusk {
+    opacity: 1;
+  }
+
+  .hero-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(20, 5, 14, 0.42) 0%,
+      rgba(20, 5, 14, 0.28) 38%,
+      rgba(20, 5, 14, 0.14) 62%,
+      rgba(20, 5, 14, 0.66) 100%
+    );
+  }
+
+  .hero-theme-btn {
+    color: #faf9f4;
+    background-color: transparent;
+  }
+  :global(:root[data-theme='dawn']) .hero-theme-btn[data-set-theme='dawn'],
+  :global(:root:not([data-theme])) .hero-theme-btn[data-set-theme='dawn'],
+  :global(:root[data-theme='dusk']) .hero-theme-btn[data-set-theme='dusk'] {
+    background-color: #faf9f4;
+    color: #17233b;
+  }
+
+  .hero-hotspot-pin {
+    left: var(--pin-x);
+    top: var(--pin-y);
+    transform: translate(-50%, -50%);
+  }
+
+  @media (max-width: 767px) {
+    .hero-hotspot-pin {
+      left: clamp(14%, var(--pin-x), 86%);
+      top: clamp(43%, calc(var(--pin-y) * 0.75), 56%);
+    }
+  }
+
+  .hotspot-card {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+  }
+  .hotspot-card:not(:popover-open) {
+    display: none;
+  }
+  @supports not selector(:popover-open) {
+    [popover]:not(.\:popover-open) {
+      display: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const positionPopover = (pop, trigger) => {
+      const rect = trigger.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const cardW = Math.min(vw * 0.86, 300);
+      const cardH = pop.offsetHeight || 140;
+
+      let left = rect.left + rect.width / 2 - cardW / 2;
+      left = Math.max(16, Math.min(vw - cardW - 16, left));
+
+      let top = rect.bottom + 12;
+      if (top + cardH > vh - 80) {
+        top = Math.max(88, rect.top - cardH - 12);
+      }
+
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+    };
+
+    document.querySelectorAll('[data-hotspot-popover]').forEach((pop) => {
+      pop.addEventListener('toggle', (e) => {
+        if (e.newState !== 'open') return;
+        const trigger = document.querySelector(`[popovertarget="${pop.id}"]`);
+        if (trigger) {
+          requestAnimationFrame(() => positionPopover(pop, trigger));
+        }
+      });
+    });
+  })();
+</script>

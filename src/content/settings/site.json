@@ -1,0 +1,89 @@
+{
+  "brand": {
+    "en": {
+      "name": "Solstice",
+      "fullName": "Solstice Architects",
+      "tagline": "Contemporary Architecture & Timeless Sanctuary"
+    },
+    "fa": {
+      "name": "سولستیس",
+      "fullName": "گروه معماری سولستیس",
+      "tagline": "معماری معاصر و آرامش ماندگار"
+    }
+  },
+  "monogram": "S",
+  "foundedYear": 2016,
+  "region": {
+    "en": "Tehran · Lavasan · Caspian",
+    "fa": "تهران · لواسان · خزر"
+  },
+  "email": "studio@solstice-arch.example",
+  "phone": "+98 (21) 8840 9210",
+  "whatsapp": "https://wa.me/989120000000",
+  "officeAddress": {
+    "en": "No. 14, Arghavan Alley, Fereshteh St, Tehran, Iran",
+    "fa": "تهران، فرشته، کوچه ارغوان، پلاک ۱۴، طبقه چهارم"
+  },
+  "coordinates": {
+    "lat": 35.792,
+    "lng": 51.425
+  },
+  "license": {
+    "en": "Grade 1 Architectural Practice · Tehran",
+    "fa": "پایه یک معماری · سازمان نظام مهندسی تهران"
+  },
+  "developer": {
+    "en": "Solstice Design & Build Group",
+    "fa": "گروه طراحی و ساخت سولستیس"
+  },
+  "socials": [
+    {
+      "label": "Instagram",
+      "href": "https://instagram.com/solstice.architects.example"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://linkedin.com/company/solstice-architects-example"
+    },
+    {
+      "label": "Pinterest",
+      "href": "https://pinterest.com/solsticearchitectsexample"
+    },
+    {
+      "label": "YouTube",
+      "href": "https://youtube.com/@solsticearchitectsexample"
+    }
+  ],
+  "legal": [
+    {
+      "label": {
+        "en": "Privacy Policy",
+        "fa": "حریم خصوصی"
+      },
+      "href": "/contact#privacy"
+    },
+    {
+      "label": {
+        "en": "Terms of Practice",
+        "fa": "شرایط استفاده"
+      },
+      "href": "/contact#terms"
+    }
+  ],
+  "contact": {
+    "formProvider": "generic",
+    "formEndpoint": "",
+    "accessKey": "",
+    "demoMode": true
+  },
+  "seoDefaults": {
+    "en": {
+      "title": "Solstice Architects — Contemporary Iranian Architecture & Sanctuary",
+      "description": "An architectural practice in Tehran crafting travertine and brick residences, central howz courtyards, and serene Alborz and Caspian retreats shaped by daylight."
+    },
+    "fa": {
+      "title": "گروه معماری سولستیس — معماری معاصر ایران و آرامش ماندگار",
+      "description": "استودیو معماری مستقر در تهران؛ طراح عمارت‌های حیاط‌مرکزی، ویلاهای کوهپایه البرز و فضاهای مسکونی معاصر با زبان آجر، تراورتن، آب و نور."
+    }
+  }
+}

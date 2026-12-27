@@ -1,0 +1,102 @@
+---
+import InquiryForm from './InquiryForm.astro';
+import type { Locale } from '@/lib/i18n';
+import type { InquiryFormConfig } from '@/lib/form';
+
+interface Props {
+  locale: Locale;
+  contactConfig: InquiryFormConfig;
+  ui: {
+    nav: { close: string };
+    form: {
+      title: string;
+      subtitle: string;
+      name: string;
+      email: string;
+      phone: string;
+      projectType: string;
+      budget: string;
+      message: string;
+      submit: string;
+      sending: string;
+      required: string;
+      invalidEmail: string;
+      privacyNote: string;
+      successTitle: string;
+      successDemo: string;
+      successLive: string;
+      errorTitle: string;
+      unitAttached: string;
+      options: {
+        projectType?: Record<string, string>;
+        budget?: Record<string, string>;
+        [key: string]: Record<string, string> | string | undefined;
+      };
+    };
+  };
+}
+
+const { locale, contactConfig, ui } = Astro.props;
+---
+
+<dialog
+  id="inquiry-dialog"
+  closedby="any"
+  aria-labelledby="inquiry-dialog-title"
+  class="inquiry-dialog m-auto w-[min(94vw,680px)] max-h-[90dvh] overflow-y-auto rounded-[1.75rem] p-6 sm:p-9 shadow-2xl"
+>
+  <div class="flex items-start justify-between gap-4 border-b border-[var(--c-line)] pb-5 mb-6">
+    <div class="space-y-1.5">
+      <h1 id="inquiry-dialog-title" class="font-display text-2xl sm:text-3xl text-[var(--c-ink)]">
+        {ui.form.title}
+      </h1>
+      <p class="text-sm text-[var(--c-muted)] max-w-md">{ui.form.subtitle}</p>
+    </div>
+
+    <form method="dialog">
+      <button
+        type="submit"
+        aria-label={ui.nav.close}
+        class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-[var(--c-line)] text-[var(--c-ink)] hover:bg-[var(--c-plum)] hover:text-[var(--c-on-plum)] hover:border-[var(--c-plum)] transition-colors cursor-pointer shrink-0"
+      >
+        <svg viewBox="0 0 16 16" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke-linecap="round" />
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <InquiryForm
+    locale={locale}
+    formId="modal-inquiry-form"
+    contactConfig={contactConfig}
+    compact={true}
+    ui={ui}
+  />
+</dialog>
+
+<script is:inline>
+  (() => {
+    const dialog = document.getElementById('inquiry-dialog');
+    if (!dialog) return;
+
+    // Fallback light dismiss for browsers without closedby attribute (e.g., Safari)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = outside(e);
+      });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && outside(e)) dialog.close();
+      });
+    }
+
+    dialog.addEventListener('close', () => {
+      dialog.returnValue = '';
+    });
+  })();
+</script>

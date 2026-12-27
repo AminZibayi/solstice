@@ -1,0 +1,271 @@
+---
+import { formatNumber, type Locale } from '@/lib/i18n';
+
+interface FilterOption {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  locale: Locale;
+  ui: {
+    filters: {
+      all: string;
+      typology: string;
+      status: string;
+      location: string;
+      bedrooms: string;
+      sort: string;
+      sortNewest: string;
+      sortAreaDesc: string;
+      sortAreaAsc: string;
+      reset: string;
+      resultsCount: string;
+    };
+  };
+  typologies: FilterOption[];
+  statuses: FilterOption[];
+  locations: string[];
+  bedroomOptions: number[];
+  totalCount: number;
+}
+
+const {
+  locale,
+  ui,
+  typologies,
+  statuses,
+  locations,
+  bedroomOptions,
+  totalCount,
+} = Astro.props;
+
+const countTemplateOne =
+  (ui.filters as { resultsCountOne?: string }).resultsCountOne ||
+  ui.filters.resultsCount.replace(/\bworks\b/i, 'work');
+
+const initialCountLabel = (totalCount === 1 ? countTemplateOne : ui.filters.resultsCount).replace(
+  '{count}',
+  formatNumber(totalCount, locale)
+);
+---
+
+<section
+  class="border-y border-line bg-surface/80 backdrop-blur-md"
+  aria-label={ui.filters.typology}
+  data-project-filters
+  data-locale={locale}
+  data-count-template={ui.filters.resultsCount}
+  data-count-template-one={countTemplateOne}
+>
+  <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+    <!-- Typology Quick Pills (single scrollable row on mobile, zero overflow) -->
+    <div class="flex items-center justify-between gap-4">
+      <div
+        class="no-scrollbar flex flex-1 items-center gap-2 overflow-x-auto pb-1"
+        role="group"
+        aria-label={ui.filters.typology}
+      >
+        <button
+          type="button"
+          class="filter-pill min-h-[44px] shrink-0 rounded-full border border-line px-4 text-sm font-medium transition-colors duration-200 aria-pressed:border-plum aria-pressed:bg-plum aria-pressed:text-on-plum"
+          data-filter-typology-pill=""
+          aria-pressed="true"
+        >
+          {ui.filters.all}
+        </button>
+        {typologies.map((item) => (
+          <button
+            type="button"
+            class="filter-pill min-h-[44px] shrink-0 rounded-full border border-line px-4 text-sm font-medium text-ink transition-colors duration-200 hover:border-ink/40 aria-pressed:border-plum aria-pressed:bg-plum aria-pressed:text-on-plum"
+            data-filter-typology-pill={item.value}
+            aria-pressed="false"
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <!-- Mobile toggle for secondary filters -->
+      <button
+        type="button"
+        class="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-line bg-canvas px-4 text-sm font-medium text-ink md:hidden"
+        aria-expanded="false"
+        aria-controls="secondary-filters-panel"
+        data-filters-toggle
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4" aria-hidden="true">
+          <path d="M4 6h16M7 12h10M10 18h4" stroke-linecap="round" />
+        </svg>
+        <span class="sr-only">{ui.filters.sort}</span>
+        <span data-active-filter-badge class="hidden h-5 min-w-5 items-center justify-center rounded-full bg-plum px-1.5 text-[11px] font-semibold text-on-plum tabular-nums"></span>
+      </button>
+    </div>
+
+    <!-- Secondary Filter Controls -->
+    <div
+      id="secondary-filters-panel"
+      class="mt-4 hidden flex-col gap-3 border-t border-line pt-4 md:flex md:flex-row md:flex-wrap md:items-end md:justify-between"
+      data-filters-panel
+    >
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:flex md:flex-1 md:flex-wrap md:items-end">
+        <div class="flex flex-col gap-1.5 md:min-w-[155px]">
+          <label for="filter-typology" class="text-xs font-medium text-muted">
+            {ui.filters.typology}
+          </label>
+          <div class="relative">
+            <select
+              id="filter-typology"
+              name="type"
+              data-filter-select="type"
+              class="min-h-[44px] w-full appearance-none rounded-full border border-line bg-canvas ps-4 pe-10 text-sm text-ink transition-colors hover:border-ink/40 focus-visible:border-plum"
+            >
+              <option value="">{ui.filters.all}</option>
+              {typologies.map((t) => (
+                <option value={t.value}>{t.label}</option>
+              ))}
+            </select>
+            <svg class="pointer-events-none absolute top-1/2 end-3.5 h-4 w-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5 md:min-w-[145px]">
+          <label for="filter-status" class="text-xs font-medium text-muted">
+            {ui.filters.status}
+          </label>
+          <div class="relative">
+            <select
+              id="filter-status"
+              name="status"
+              data-filter-select="status"
+              class="min-h-[44px] w-full appearance-none rounded-full border border-line bg-canvas ps-4 pe-10 text-sm text-ink transition-colors hover:border-ink/40 focus-visible:border-plum"
+            >
+              <option value="">{ui.filters.all}</option>
+              {statuses.map((s) => (
+                <option value={s.value}>{s.label}</option>
+              ))}
+            </select>
+            <svg class="pointer-events-none absolute top-1/2 end-3.5 h-4 w-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5 md:min-w-[155px]">
+          <label for="filter-location" class="text-xs font-medium text-muted">
+            {ui.filters.location}
+          </label>
+          <div class="relative">
+            <select
+              id="filter-location"
+              name="location"
+              data-filter-select="location"
+              class="min-h-[44px] w-full appearance-none rounded-full border border-line bg-canvas ps-4 pe-10 text-sm text-ink transition-colors hover:border-ink/40 focus-visible:border-plum"
+            >
+              <option value="">{ui.filters.all}</option>
+              {locations.map((loc) => (
+                <option value={loc}>{loc}</option>
+              ))}
+            </select>
+            <svg class="pointer-events-none absolute top-1/2 end-3.5 h-4 w-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5 md:min-w-[130px]">
+          <label for="filter-bedrooms" class="text-xs font-medium text-muted">
+            {ui.filters.bedrooms}
+          </label>
+          <div class="relative">
+            <select
+              id="filter-bedrooms"
+              name="bed"
+              data-filter-select="bed"
+              class="min-h-[44px] w-full appearance-none rounded-full border border-line bg-canvas ps-4 pe-10 text-sm text-ink transition-colors hover:border-ink/40 focus-visible:border-plum"
+            >
+              <option value="">{ui.filters.all}</option>
+              {bedroomOptions.map((bed) => (
+                <option value={String(bed)}>
+                  {formatNumber(bed, locale)}+
+                </option>
+              ))}
+            </select>
+            <svg class="pointer-events-none absolute top-1/2 end-3.5 h-4 w-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5 md:min-w-[165px]">
+          <label for="filter-sort" class="text-xs font-medium text-muted">
+            {ui.filters.sort}
+          </label>
+          <div class="relative">
+            <select
+              id="filter-sort"
+              name="sort"
+              data-filter-select="sort"
+              class="min-h-[44px] w-full appearance-none rounded-full border border-line bg-canvas ps-4 pe-10 text-sm text-ink transition-colors hover:border-ink/40 focus-visible:border-plum"
+            >
+              <option value="newest">{ui.filters.sortNewest}</option>
+              <option value="area-desc">{ui.filters.sortAreaDesc}</option>
+              <option value="area-asc">{ui.filters.sortAreaAsc}</option>
+            </select>
+            <svg class="pointer-events-none absolute top-1/2 end-3.5 h-4 w-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-4 pt-1 md:justify-end">
+        <button
+          type="button"
+          class="hidden min-h-[44px] items-center gap-1.5 rounded-full border border-line px-4 text-sm font-medium text-ink transition-colors hover:border-plum hover:bg-plum hover:text-on-plum"
+          data-filter-reset
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4" aria-hidden="true">
+            <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7M4 4v4.7h4.7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>{ui.filters.reset}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Result Count (always visible) -->
+    <div class="mt-3 flex items-center justify-between gap-3 text-xs text-muted">
+      <p
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        class="tabular-nums font-medium text-ink"
+        data-filter-count
+      >
+        {initialCountLabel}
+      </p>
+      <button
+        type="button"
+        class="hidden min-h-[36px] items-center gap-1 text-xs font-medium text-ink underline underline-offset-4 hover:text-muted md:hidden"
+        data-filter-reset-inline
+      >
+        {ui.filters.reset}
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .filter-pill[aria-pressed='false'] {
+    background-color: var(--c-canvas);
+    color: var(--c-ink);
+  }
+</style>

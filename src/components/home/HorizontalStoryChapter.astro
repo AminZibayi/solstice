@@ -1,0 +1,187 @@
+---
+import { Picture } from 'astro:assets';
+import { resolveImage } from '@/lib/media';
+import { localizePath, type Locale } from '@/lib/i18n';
+
+interface Beat {
+  index: string;
+  eyebrow: string;
+  title: string;
+  scriptWord?: string;
+  body: string;
+  image?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+interface Distance {
+  place: string;
+  time: string;
+  note: string;
+}
+
+interface Props {
+  locale: Locale;
+  data: {
+    chapterLabel: string;
+    beats: Beat[];
+    distances: Distance[];
+  };
+}
+
+const { locale, data } = Astro.props;
+const totalLabel = locale === 'fa' ? '۰۴' : `0${data.beats.length}`;
+const startLabel = locale === 'fa' ? '۰۱' : '01';
+---
+
+<section
+  id="chapter-story"
+  data-chapter-label={data.chapterLabel}
+  data-horizontal-chapter
+  data-total-beats={String(data.beats.length)}
+  class="bg-[var(--c-sky-soft)] text-[var(--c-ink)] overflow-x-clip"
+>
+  <!-- Pinned Horizontal Track (works smoothly on BOTH mobile 390px+ and desktop) -->
+  <div
+    data-horizontal-pin
+    class="relative min-h-[100svh] flex flex-col justify-between pt-20 sm:pt-24 pb-10 sm:pb-12"
+  >
+    <!-- Top Progress Header -->
+    <div class="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4 shrink-0">
+      <p class="text-xs uppercase tracking-[0.2em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
+        {data.chapterLabel}
+      </p>
+      <div class="flex items-center gap-3 text-xs tabular-nums">
+        <span data-horizontal-index class="font-medium text-[var(--c-ink)]">{startLabel}</span>
+        <span class="w-16 sm:w-24 h-px bg-[var(--c-line)] relative overflow-hidden">
+          <span
+            data-horizontal-progress
+            class="absolute inset-0 bg-[var(--c-ink)] origin-start"
+            style="transform: scaleX(0.2);"
+          ></span>
+        </span>
+        <span class="text-[var(--c-muted)]">{totalLabel}</span>
+      </div>
+    </div>
+
+    <!-- Horizontal Viewport -->
+    <div data-horizontal-viewport class="w-full overflow-hidden my-auto py-6 sm:py-8">
+      <div
+        data-horizontal-track
+        class="horizontal-track flex flex-nowrap items-stretch gap-5 sm:gap-8 px-5 sm:px-8 lg:px-12 w-max"
+      >
+        {
+          data.beats.map((beat) => {
+            const img = beat.image ? resolveImage(beat.image) : undefined;
+            return (
+              <article class="horizontal-card w-[86vw] sm:w-[70vw] lg:w-[46vw] max-w-[680px] shrink-0 rounded-[1.75rem] bg-[var(--c-surface)] border border-[var(--c-line)] overflow-hidden flex flex-col shadow-sm">
+                {img && (
+                  <div class="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-[var(--c-sky)]">
+                    <Picture
+                      src={img}
+                      alt={beat.title}
+                      formats={['webp']}
+                      fallbackFormat="webp"
+                      widths={[480, 760, 1080]}
+                      sizes="(max-width: 640px) 86vw, (max-width: 1024px) 70vw, 46vw"
+                      class="w-full h-full object-cover object-center"
+                    />
+                  </div>
+                )}
+
+                <div class:list={['p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-5 flex-1', !img && 'py-10 sm:py-14 justify-center']}>
+                  <div class="space-y-3">
+                    <div class="flex items-center gap-3 text-xs uppercase tracking-[0.18em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
+                      <span class="font-medium text-[var(--c-ink)] tabular-nums">{beat.index}</span>
+                      <span class="w-6 h-px bg-[var(--c-line)]"></span>
+                      <span>{beat.eyebrow}</span>
+                    </div>
+
+                    <h3 class="font-display text-2xl sm:text-3xl lg:text-[2.2rem] leading-[1.14] text-[var(--c-ink)] rtl:leading-[1.35]">
+                      {beat.title}
+                    </h3>
+
+                    {beat.scriptWord && (
+                      <p class="font-accent text-2xl sm:text-3xl text-[var(--c-plum)] py-1 leading-[1.4] dusk-blush">
+                        {beat.scriptWord}
+                      </p>
+                    )}
+
+                    <p class="text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
+                      {beat.body}
+                    </p>
+                  </div>
+
+                  {beat.ctaLabel && beat.ctaHref && (
+                    <div class="pt-2">
+                      <a
+                        href={localizePath(beat.ctaHref, locale)}
+                        class="inline-flex items-center gap-2.5 px-6 py-3 min-h-[44px] rounded-full bg-[var(--c-plum)] text-[var(--c-on-plum)] text-xs font-medium uppercase tracking-[0.1em] hover:opacity-90 transition-opacity rtl:tracking-normal rtl:normal-case"
+                      >
+                        <span>{beat.ctaLabel}</span>
+                        <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                          <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+
+    <!-- Bottom spacer for mobile floating sundial pill clearance -->
+    <div class="h-10 sm:h-4 shrink-0"></div>
+  </div>
+
+  <!-- Proximity & Distance Timeline (zero right-edge clipping on mobile) -->
+  <div class="border-t border-[var(--c-line)] bg-[var(--c-canvas)] py-16 sm:py-20">
+    <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+      <div
+        data-reveal-group
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6"
+      >
+        {
+          data.distances.map((dist) => (
+            <div
+              data-reveal-item
+              class="flex items-baseline justify-between gap-4 border-b border-[var(--c-line)] pb-4 min-w-0"
+            >
+              <div class="space-y-1 min-w-0">
+                <p class="font-display text-xl text-[var(--c-ink)] truncate">{dist.place}</p>
+                <p class="text-xs text-[var(--c-muted)] leading-relaxed">{dist.note}</p>
+              </div>
+              <span class="shrink-0 text-sm font-medium tabular-nums text-[var(--c-ink)] bg-[var(--c-sky-soft)] px-3 py-1 rounded-full">
+                {dist.time}
+              </span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  :global(:root[data-theme='dusk']) .dusk-blush {
+    color: var(--c-blush);
+  }
+  .origin-start {
+    transform-origin: left center;
+  }
+  :global(:root[dir='rtl']) .origin-start {
+    transform-origin: right center;
+  }
+
+  /* Reduced motion fallback: cleanly scrollable horizontal strip */
+  [data-horizontal-chapter][data-horizontal-mode='static'] [data-horizontal-viewport] {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  [data-horizontal-chapter][data-horizontal-mode='static'] .horizontal-card {
+    scroll-snap-align: center;
+  }
+</style>

@@ -1,0 +1,105 @@
+---
+import type { Locale } from '@/lib/i18n';
+
+interface FactItem {
+  title: string;
+  summary: string;
+  detail: string;
+}
+
+interface Props {
+  locale: Locale;
+  data: {
+    eyebrow: string;
+    headline: string;
+    items: FactItem[];
+  };
+}
+
+const { data } = Astro.props;
+---
+
+<section
+  id="chapter-facts"
+  data-chapter-label={data.eyebrow}
+  aria-labelledby="facts-heading"
+  class="bg-[var(--c-canvas)] text-[var(--c-ink)] py-20 sm:py-28 lg:py-32"
+>
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+      <div class="lg:col-span-4 space-y-3">
+        <p class="text-xs uppercase tracking-[0.2em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
+          {data.eyebrow}
+        </p>
+        <h2
+          id="facts-heading"
+          data-split="lines"
+          class="font-display text-[clamp(2rem,4vw,3.1rem)] leading-[1.1] text-[var(--c-ink)] rtl:leading-[1.35]"
+        >
+          {data.headline}
+        </h2>
+      </div>
+
+      <div class="lg:col-span-8 divide-y divide-[var(--c-line)] border-y border-[var(--c-line)]">
+        {
+          data.items.map((item, idx) => (
+            <details class="fact-item group" open={idx === 0}>
+              <summary class="fact-summary flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-6 py-6 min-h-[64px] cursor-pointer list-none">
+                <span class="flex items-center gap-3.5 text-start">
+                  <svg
+                    viewBox="0 0 16 16"
+                    class="fact-marker w-4 h-4 shrink-0 text-[var(--c-ink)] transition-transform duration-300"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 3v10M3 8h10" stroke-linecap="round" />
+                  </svg>
+                  <span class="font-display text-2xl sm:text-[1.7rem] text-[var(--c-ink)]">
+                    {item.title}
+                  </span>
+                </span>
+                <span class="text-xs sm:text-sm text-[var(--c-muted)] sm:text-end ps-7 sm:ps-0">
+                  {item.summary}
+                </span>
+              </summary>
+              <div class="fact-content pb-6 ps-7 sm:ps-8 text-sm sm:text-base text-[var(--c-muted)] leading-relaxed max-w-2xl">
+                {item.detail}
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fact-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .fact-item[open] .fact-marker {
+    transform: rotate(45deg);
+  }
+
+  .fact-item::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+
+  .fact-item:not([open])::details-content {
+    block-size: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fact-item::details-content {
+      transition: block-size, content-visibility, display;
+      transition-duration: 320ms;
+      transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+      transition-behavior: allow-discrete;
+    }
+  }
+</style>

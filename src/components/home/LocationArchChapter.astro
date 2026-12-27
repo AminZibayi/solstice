@@ -1,0 +1,191 @@
+---
+import { Picture } from 'astro:assets';
+import { resolveImage } from '@/lib/media';
+import type { Locale } from '@/lib/i18n';
+
+interface Slide {
+  image: string;
+  caption: string;
+  meta: string;
+}
+
+interface Props {
+  locale: Locale;
+  data: {
+    arcText: string;
+    regionTop: string;
+    regionBottom: string;
+    eyebrow: string;
+    headline: string;
+    body: string;
+    slides: Slide[];
+    quote: string;
+    quoteAuthor: string;
+    quoteRole: string;
+  };
+}
+
+const { locale, data } = Astro.props;
+const slidesWithImg = data.slides.map((s) => ({
+  ...s,
+  resolved: resolveImage(s.image),
+}));
+---
+
+<section
+  id="chapter-location"
+  data-chapter-label={data.eyebrow}
+  data-location-arch
+  class="relative bg-[var(--c-canvas)] text-[var(--c-ink)] py-20 sm:py-28 lg:py-36 overflow-x-clip"
+>
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+    <!-- Top eyebrow + coordinates -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--c-line)] pb-6 mb-12 sm:mb-16">
+      <div class="space-y-2">
+        <p class="text-xs uppercase tracking-[0.2em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
+          {data.eyebrow}
+        </p>
+        <h2
+          data-split="lines"
+          class="font-display text-[clamp(2rem,4.6vw,3.75rem)] leading-[1.08] max-w-2xl text-[var(--c-ink)] rtl:leading-[1.32]"
+        >
+          {data.headline}
+        </h2>
+      </div>
+      <div class="text-xs sm:text-sm text-[var(--c-muted)] sm:text-end space-y-0.5 shrink-0">
+        <p class="font-medium text-[var(--c-ink)]">{data.regionTop}</p>
+        <p>{data.regionBottom}</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <!-- Monumental Arched Reveal Gallery -->
+      <div class="lg:col-span-7">
+        <div
+          data-arch-reveal
+          class="relative aspect-[4/5] sm:aspect-[4/3] w-full bg-[var(--c-sky-soft)] arch-top overflow-hidden"
+        >
+          {
+            slidesWithImg.map((slide, idx) => (
+              <figure
+                data-location-slide={String(idx)}
+                data-active={idx === 0 ? 'true' : 'false'}
+                class="location-slide absolute inset-0 m-0 transition-opacity duration-700"
+              >
+                {slide.resolved && (
+                  <Picture
+                    src={slide.resolved}
+                    alt={slide.caption}
+                    formats={['webp']}
+                    fallbackFormat="webp"
+                    widths={[640, 960, 1280]}
+                    sizes="(max-width: 1024px) 100vw, 58vw"
+                    class="w-full h-full object-cover object-center"
+                  />
+                )}
+              </figure>
+            ))
+          }
+        </div>
+
+        <!-- Slide Switcher Controls & Caption -->
+        <div class="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1 max-w-md" aria-live="polite">
+            <p data-location-meta class="text-xs uppercase tracking-[0.16em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
+              {data.slides[0]?.meta}
+            </p>
+            <p data-location-caption class="text-sm text-[var(--c-ink)] leading-relaxed">
+              {data.slides[0]?.caption}
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0" role="tablist" aria-label={data.eyebrow}>
+            {
+              data.slides.map((slide, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  data-location-tab={String(idx)}
+                  data-meta={slide.meta}
+                  data-caption={slide.caption}
+                  class="location-tab min-w-[44px] min-h-[44px] rounded-full border border-[var(--c-line)] text-xs font-medium tabular-nums transition-colors cursor-pointer"
+                >
+                  {locale === 'fa' ? ['۰۱', '۰۲', '۰۳'][idx] ?? idx + 1 : `0${idx + 1}`}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Right editorial body + Pull Quote -->
+      <div class="lg:col-span-5 space-y-10">
+        <p class="text-xs uppercase tracking-[0.18em] text-[var(--c-muted)] border-s-2 border-[var(--c-plum)] ps-4 rtl:tracking-normal rtl:normal-case">
+          {data.arcText}
+        </p>
+
+        <p data-reveal class="text-base sm:text-lg text-[var(--c-muted)] leading-[1.75] rtl:leading-[1.9]">
+          {data.body}
+        </p>
+
+        <blockquote
+          data-reveal
+          data-reveal-delay="0.1"
+          class="rounded-[1.5rem] bg-[var(--c-sky-soft)] border border-[var(--c-line)] p-7 sm:p-9 space-y-5"
+        >
+          <p class="font-display text-xl sm:text-2xl leading-[1.35] text-[var(--c-ink)] rtl:leading-[1.6]">
+            “{data.quote}”
+          </p>
+          <footer class="text-xs sm:text-sm space-y-0.5 border-t border-[var(--c-line)] pt-4">
+            <p class="font-medium text-[var(--c-ink)]">{data.quoteAuthor}</p>
+            <p class="text-[var(--c-muted)]">{data.quoteRole}</p>
+          </footer>
+        </blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .location-slide {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .location-slide[data-active='true'] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .location-tab {
+    color: var(--c-ink);
+    background-color: transparent;
+  }
+  .location-tab[aria-selected='true'] {
+    background-color: var(--c-plum);
+    color: var(--c-on-plum);
+    border-color: var(--c-plum);
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll('[data-location-arch]').forEach((section) => {
+      const tabs = section.querySelectorAll('[data-location-tab]');
+      const slides = section.querySelectorAll('[data-location-slide]');
+      const metaEl = section.querySelector('[data-location-meta]');
+      const capEl = section.querySelector('[data-location-caption]');
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const idx = tab.dataset.locationTab;
+          tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+          slides.forEach((s) => {
+            s.dataset.active = s.dataset.locationSlide === idx ? 'true' : 'false';
+          });
+          if (metaEl && tab.dataset.meta) metaEl.textContent = tab.dataset.meta;
+          if (capEl && tab.dataset.caption) capEl.textContent = tab.dataset.caption;
+        });
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="sp-title sp-desc">
+  <title id="sp-title">Sky Penthouse Duplex — Architectural Floor Plan</title>
+  <desc id="sp-desc">Precision-drafted duplex floor plan of the Sky Penthouse showing lower private living quarters and upper Baharkhab rooftop pergola terrace with plunge pool and panoramic lounge.</desc>
+  <defs>
+    <pattern id="plungeHatch" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="9" stroke="#17233B" stroke-width="0.6" stroke-opacity="0.24" />
+    </pattern>
+    <pattern id="timberLouvers" width="12" height="12" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="12" stroke="#6E4E34" stroke-width="1.35" stroke-opacity="0.34" />
+    </pattern>
+    <pattern id="deckPaving" width="18" height="18" patternUnits="userSpaceOnUse">
+      <path d="M 18 0 L 0 0 0 18" fill="none" stroke="#475267" stroke-width="0.35" stroke-opacity="0.2" />
+    </pattern>
+    <marker id="dimTick3" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <line x1="2" y1="8" x2="8" y2="2" stroke="#475267" stroke-width="1.1" />
+    </marker>
+    <style>
+      .wall-fill { fill: #17233B; stroke: #17233B; stroke-width: 0.45; }
+      .grid-line { stroke: #475267; stroke-width: 0.4; stroke-opacity: 0.3; stroke-dasharray: 5 4 1.5 4; }
+      .dim-line { stroke: #475267; stroke-width: 0.7; fill: none; }
+      .furn { stroke: #475267; stroke-width: 0.85; fill: #FAF9F4; fill-opacity: 0.7; }
+      .label-num { font-family: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-size: 8.5px; font-weight: 600; fill: #340C24; letter-spacing: 0.14em; }
+      .label-name { font-family: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-size: 9.8px; font-weight: 500; fill: #17233B; letter-spacing: 0.1em; }
+      .label-area { font-family: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-size: 8px; fill: #475267; letter-spacing: 0.08em; }
+      .dim-txt { font-family: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-size: 8.2px; fill: #475267; letter-spacing: 0.06em; }
+      .title-sm { font-family: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-size: 9px; fill: #475267; letter-spacing: 0.18em; }
+      .title-lg { font-family: 'Bodoni Moda', Georgia, serif; font-size: 19px; fill: #17233B; letter-spacing: 0.03em; }
+      .plate-sub { font-family: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-size: 10px; font-weight: 600; fill: #17233B; letter-spacing: 0.18em; }
+    </style>
+  </defs>
+
+  <!-- Sheet Frame -->
+  <rect x="0" y="0" width="1200" height="800" fill="#FAF9F4" />
+  <rect x="20" y="20" width="1160" height="760" fill="none" stroke="#17233B" stroke-width="0.9" stroke-opacity="0.28" />
+  <rect x="25" y="25" width="1150" height="750" fill="none" stroke="#17233B" stroke-width="0.4" stroke-opacity="0.18" />
+
+  <!-- Center Duplex Split Rule -->
+  <line x1="600" y1="68" x2="600" y2="660" stroke="#17233B" stroke-width="0.65" stroke-opacity="0.28" stroke-dasharray="4 4" />
+
+  <!-- Plate Headers -->
+  <text x="322" y="76" text-anchor="middle" class="plate-sub">LEVEL 01 — PRIVATE LIVING (310 m²)</text>
+  <text x="878" y="76" text-anchor="middle" class="plate-sub">LEVEL 02 — BAHARKHAB ROOFTOP (230 m²)</text>
+
+  <!-- ==================== LEFT PLATE: LOWER LIVING ==================== -->
+  <g id="level-lower">
+    <!-- Grid & Dimensions -->
+    <line x1="90" y1="104" x2="554" y2="104" class="dim-line" marker-start="url(#dimTick3)" marker-end="url(#dimTick3)" />
+    <text x="322" y="99" text-anchor="middle" class="dim-txt">18.40 m</text>
+    <line x1="68" y1="130" x2="68" y2="626" class="dim-line" marker-start="url(#dimTick3)" marker-end="url(#dimTick3)" />
+    <text x="61" y="378" text-anchor="middle" transform="rotate(-90 61 378)" class="dim-txt">16.80 m</text>
+
+    <!-- Floor Plate -->
+    <rect x="90" y="130" width="464" height="496" fill="#F3F1E8" />
+    <!-- Balcony Loggia on South Edge -->
+    <rect x="90" y="538" width="464" height="88" fill="#EDE8DC" fill-opacity="0.7" />
+    <rect x="90" y="538" width="464" height="88" fill="url(#deckPaving)" />
+
+    <!-- Lift & Stair Core (North-Center) -->
+    <rect x="266" y="138" width="54" height="58" fill="#FAF9F4" stroke="#17233B" stroke-width="1.1" />
+    <line x1="266" y1="138" x2="320" y2="196" stroke="#475267" stroke-width="0.65" />
+    <line x1="320" y1="138" x2="266" y2="196" stroke="#475267" stroke-width="0.65" />
+    <text x="293" y="170" text-anchor="middle" class="label-area">LIFT</text>
+
+    <rect x="324" y="138" width="90" height="58" fill="#FAF9F4" stroke="#17233B" stroke-width="1.1" />
+    <g stroke="#475267" stroke-width="0.6">
+      <line x1="336" y1="138" x2="336" y2="196" />
+      <line x1="348" y1="138" x2="348" y2="196" />
+      <line x1="360" y1="138" x2="360" y2="196" />
+      <line x1="372" y1="138" x2="372" y2="196" />
+      <line x1="384" y1="138" x2="384" y2="196" />
+      <line x1="396" y1="138" x2="396" y2="196" />
+    </g>
+    <line x1="330" y1="167" x2="408" y2="167" stroke="#340C24" stroke-width="0.9" />
+    <polyline points="402,162 408,167 402,172" fill="none" stroke="#340C24" stroke-width="0.9" />
+    <text x="369" y="210" text-anchor="middle" class="label-area">UP TO ROOF</text>
+
+    <!-- Furniture Lower -->
+    <rect x="120" y="346" width="118" height="30" class="furn" />
+    <rect x="120" y="382" width="30" height="62" class="furn" />
+    <rect x="168" y="394" width="58" height="32" class="furn" />
+    <!-- Dining -->
+    <rect x="126" y="220" width="98" height="34" class="furn" />
+    <!-- Kitchen Island -->
+    <rect x="108" y="144" width="122" height="22" class="furn" />
+    <!-- Master Bed -->
+    <rect x="458" y="386" width="76" height="68" class="furn" />
+    <rect x="512" y="394" width="16" height="24" class="furn" />
+    <rect x="512" y="424" width="16" height="24" class="furn" />
+    <!-- Master Tub -->
+    <rect x="480" y="246" width="54" height="24" rx="12" class="furn" />
+    <!-- Guest Suite Bed -->
+    <rect x="466" y="144" width="68" height="58" class="furn" />
+
+    <!-- Outer Structural Walls Lower -->
+    <rect x="86" y="126" width="472" height="10" class="wall-fill" />
+    <rect x="86" y="126" width="10" height="504" class="wall-fill" />
+    <rect x="548" y="126" width="10" height="504" class="wall-fill" />
+    <!-- South glazed parapet -->
+    <line x1="86" y1="626" x2="558" y2="626" stroke="#17233B" stroke-width="1.6" />
+    <!-- Sliding Glass line to loggia -->
+    <rect x="86" y="534" width="62" height="9" class="wall-fill" />
+    <rect x="312" y="534" width="48" height="9" class="wall-fill" />
+    <rect x="492" y="534" width="66" height="9" class="wall-fill" />
+    <line x1="148" y1="538" x2="312" y2="538" stroke="#17233B" stroke-width="0.9" />
+    <line x1="360" y1="538" x2="492" y2="538" stroke="#17233B" stroke-width="0.9" />
+
+    <!-- Interior Partitions Lower -->
+    <rect x="320" y="220" width="9" height="114" class="wall-fill" />
+    <rect x="320" y="370" width="9" height="164" class="wall-fill" />
+    <rect x="329" y="220" width="90" height="8" class="wall-fill" />
+    <rect x="456" y="220" width="92" height="8" class="wall-fill" />
+    <rect x="329" y="330" width="96" height="8" class="wall-fill" />
+    <rect x="462" y="330" width="86" height="8" class="wall-fill" />
+    <rect x="424" y="136" width="8" height="84" class="wall-fill" />
+
+    <!-- Door Swings -->
+    <g stroke="#340C24" stroke-width="0.75" fill="none" stroke-opacity="0.7">
+      <line x1="325" y1="334" x2="361" y2="334" stroke="#17233B" stroke-width="1" />
+      <path d="M 361 334 A 36 36 0 0 1 325 370" stroke-dasharray="2 2" />
+      <line x1="425" y1="334" x2="425" y2="370" stroke="#17233B" stroke-width="1" />
+      <path d="M 425 370 A 36 36 0 0 0 461 334" stroke-dasharray="2 2" />
+    </g>
+
+    <!-- Labels Lower -->
+    <g text-anchor="middle">
+      <text x="206" y="468" class="label-num">01</text>
+      <text x="206" y="482" class="label-name">PANORAMIC LOUNGE</text>
+      <text x="206" y="494" class="label-area">68 m²</text>
+
+      <text x="206" y="280" class="label-num">02</text>
+      <text x="206" y="294" class="label-name">DINING &amp; KITCHEN</text>
+      <text x="206" y="306" class="label-area">52 m²</text>
+
+      <text x="412" y="476" class="label-num">03</text>
+      <text x="412" y="490" class="label-name">MASTER SUITE</text>
+      <text x="412" y="502" class="label-area">56 m²</text>
+
+      <text x="412" y="284" class="label-num">04</text>
+      <text x="412" y="298" class="label-name">DRESSING / BATH</text>
+      <text x="412" y="310" class="label-area">38 m²</text>
+
+      <text x="490" y="208" class="label-num">05</text>
+      <text x="490" y="220" class="label-name">GUEST</text>
+
+      <text x="322" y="582" class="label-num">06</text>
+      <text x="322" y="596" class="label-name">PRIVATE LOGGIA</text>
+      <text x="322" y="608" class="label-area">44 m²</text>
+    </g>
+  </g>
+
+  <!-- ==================== RIGHT PLATE: UPPER BAHARKHAB ROOFTOP ==================== -->
+  <g id="level-upper">
+    <line x1="646" y1="104" x2="1110" y2="104" class="dim-line" marker-start="url(#dimTick3)" marker-end="url(#dimTick3)" />
+    <text x="878" y="99" text-anchor="middle" class="dim-txt">18.40 m</text>
+    <line x1="1132" y1="130" x2="1132" y2="626" class="dim-line" marker-start="url(#dimTick3)" marker-end="url(#dimTick3)" />
+    <text x="1142" y="378" text-anchor="middle" transform="rotate(90 1142 378)" class="dim-txt">16.80 m</text>
+
+    <!-- Rooftop Travertine Deck -->
+    <rect x="646" y="130" width="464" height="496" fill="#EEEAD9" fill-opacity="0.62" />
+    <rect x="646" y="130" width="464" height="496" fill="url(#deckPaving)" />
+
+    <!-- Baharkhab Timber Pergola Louver Zone -->
+    <rect x="668" y="246" width="236" height="196" fill="#D5C2A9" fill-opacity="0.22" stroke="#6E4E34" stroke-width="0.9" stroke-dasharray="4 3" />
+    <rect x="668" y="246" width="236" height="196" fill="url(#timberLouvers)" />
+    <!-- Structural Pergola Timber Beams -->
+    <line x1="668" y1="246" x2="904" y2="246" stroke="#17233B" stroke-width="1.3" />
+    <line x1="668" y1="442" x2="904" y2="442" stroke="#17233B" stroke-width="1.3" />
+
+    <!-- Horizon Plunge Pool -->
+    <rect x="706" y="492" width="320" height="98" fill="#B5CEDB" fill-opacity="0.56" stroke="#17233B" stroke-width="1.3" />
+    <rect x="706" y="492" width="320" height="98" fill="url(#plungeHatch)" />
+    <rect x="701" y="487" width="330" height="108" fill="none" stroke="#340C24" stroke-width="0.6" stroke-opacity="0.55" />
+    <!-- Pool Entry Steps -->
+    <line x1="718" y1="492" x2="718" y2="532" stroke="#17233B" stroke-width="0.7" stroke-opacity="0.55" />
+    <line x1="728" y1="492" x2="728" y2="532" stroke="#17233B" stroke-width="0.7" stroke-opacity="0.55" />
+    <!-- Subtle ripples -->
+    <line x1="776" y1="528" x2="848" y2="528" stroke="#17233B" stroke-width="0.45" stroke-opacity="0.35" />
+    <line x1="896" y1="556" x2="968" y2="556" stroke="#17233B" stroke-width="0.45" stroke-opacity="0.35" />
+
+    <!-- Enclosed Stair Landing & Pantry Pavilion -->
+    <rect x="822" y="138" width="270" height="96" fill="#F3F1E8" />
+    <!-- Lift Shaft aligned with Level 01 -->
+    <rect x="822" y="138" width="54" height="58" fill="#FAF9F4" stroke="#17233B" stroke-width="1.1" />
+    <line x1="822" y1="138" x2="876" y2="196" stroke="#475267" stroke-width="0.65" />
+    <line x1="876" y1="138" x2="822" y2="196" stroke="#475267" stroke-width="0.65" />
+    <text x="849" y="170" text-anchor="middle" class="label-area">LIFT</text>
+    <!-- Stair Landing -->
+    <rect x="880" y="138" width="90" height="58" fill="#FAF9F4" stroke="#17233B" stroke-width="1.1" />
+    <g stroke="#475267" stroke-width="0.6">
+      <line x1="892" y1="138" x2="892" y2="196" />
+      <line x1="904" y1="138" x2="904" y2="196" />
+      <line x1="916" y1="138" x2="916" y2="196" />
+      <line x1="928" y1="138" x2="928" y2="196" />
+      <line x1="940" y1="138" x2="940" y2="196" />
+      <line x1="952" y1="138" x2="952" y2="196" />
+    </g>
+    <text x="925" y="210" text-anchor="middle" class="label-area">DOWN ↓</text>
+    <!-- Pantry Bar Counter -->
+    <rect x="988" y="150" width="94" height="22" class="furn" />
+    <circle cx="1010" cy="161" r="4" fill="none" stroke="#475267" stroke-width="0.7" />
+
+    <!-- Monolithic Stone Dining Table under Pergola -->
+    <rect x="712" y="302" width="136" height="44" class="furn" />
+    <g class="furn">
+      <rect x="722" y="294" width="16" height="6" />
+      <rect x="748" y="294" width="16" height="6" />
+      <rect x="774" y="294" width="16" height="6" />
+      <rect x="800" y="294" width="16" height="6" />
+      <rect x="722" y="348" width="16" height="6" />
+      <rect x="748" y="348" width="16" height="6" />
+      <rect x="774" y="348" width="16" height="6" />
+      <rect x="800" y="348" width="16" height="6" />
+    </g>
+
+    <!-- Panoramic Lounge Seating & Fire Table -->
+    <rect x="942" y="280" width="126" height="30" class="furn" />
+    <rect x="1038" y="316" width="30" height="86" class="furn" />
+    <circle cx="972" cy="356" r="16" fill="none" stroke="#340C24" stroke-width="0.9" />
+    <circle cx="972" cy="356" r="6" fill="none" stroke="#340C24" stroke-width="0.5" stroke-dasharray="2 2" />
+
+    <!-- Potted Olive & Fig Trees around Parapet -->
+    <g stroke="#3E5A47" stroke-width="0.75" fill="none" stroke-opacity="0.65">
+      <circle cx="678" cy="176" r="18" stroke-dasharray="3 2" />
+      <circle cx="678" cy="176" r="2.5" fill="#3E5A47" />
+      <circle cx="748" cy="168" r="14" stroke-dasharray="3 2" />
+      <circle cx="748" cy="168" r="2.2" fill="#3E5A47" />
+      <circle cx="676" cy="542" r="15" stroke-dasharray="3 2" />
+      <circle cx="676" cy="542" r="2.2" fill="#3E5A47" />
+      <circle cx="1076" cy="542" r="15" stroke-dasharray="3 2" />
+      <circle cx="1076" cy="542" r="2.2" fill="#3E5A47" />
+      <circle cx="1076" cy="442" r="12" stroke-dasharray="3 2" />
+      <circle cx="1076" cy="442" r="2" fill="#3E5A47" />
+    </g>
+
+    <!-- Brick Parapet Walls Upper -->
+    <rect x="642" y="126" width="472" height="10" class="wall-fill" />
+    <rect x="642" y="126" width="10" height="504" class="wall-fill" />
+    <rect x="1104" y="126" width="10" height="504" class="wall-fill" />
+    <rect x="642" y="620" width="472" height="10" class="wall-fill" />
+    <!-- Pavilion enclosure wall -->
+    <rect x="816" y="136" width="8" height="98" class="wall-fill" />
+    <rect x="816" y="230" width="150" height="8" class="wall-fill" />
+    <rect x="1026" y="230" width="78" height="8" class="wall-fill" />
+
+    <!-- Labels Upper -->
+    <g text-anchor="middle">
+      <text x="786" y="388" class="label-num">07</text>
+      <text x="786" y="402" class="label-name">BAHARKHAB PERGOLA</text>
+      <text x="786" y="414" class="label-area">64 m²</text>
+
+      <text x="996" y="408" class="label-num">08</text>
+      <text x="996" y="422" class="label-name">SUNSET LOUNGE</text>
+      <text x="996" y="434" class="label-area">58 m²</text>
+
+      <text x="866" y="534" class="label-num">09</text>
+      <text x="866" y="548" class="label-name">PLUNGE POOL</text>
+      <text x="866" y="560" class="label-area">42 m²</text>
+
+      <text x="1034" y="198" class="label-num">10</text>
+      <text x="1034" y="210" class="label-name">PANTRY</text>
+    </g>
+  </g>
+
+  <!-- Sheet Footer -->
+  <g id="sheet-footer">
+    <line x1="48" y1="686" x2="1152" y2="686" stroke="#17233B" stroke-width="0.9" stroke-opacity="0.35" />
+    <text x="52" y="712" class="title-sm">SOLSTICE ARCHITECTS · PLAN 03 / ROOFTOP DUPLEX</text>
+    <text x="52" y="738" class="title-lg">Sky Penthouse Duplex</text>
+    <text x="52" y="756" class="dim-txt">GFA 540 m² · BAHARKHAB PERGOLA · PLUNGE POOL · TEHRAN</text>
+
+    <g transform="translate(510,722)">
+      <text x="0" y="-10" class="title-sm">SCALE 1:150</text>
+      <rect x="0" y="0" width="45" height="6" fill="#17233B" />
+      <rect x="45" y="0" width="45" height="6" fill="none" stroke="#17233B" stroke-width="0.9" />
+      <rect x="90" y="0" width="90" height="6" fill="#17233B" />
+      <line x1="0" y1="6" x2="0" y2="12" stroke="#17233B" stroke-width="0.8" />
+      <line x1="45" y1="6" x2="45" y2="12" stroke="#17233B" stroke-width="0.8" />
+      <line x1="90" y1="6" x2="90" y2="12" stroke="#17233B" stroke-width="0.8" />
+      <line x1="180" y1="6" x2="180" y2="12" stroke="#17233B" stroke-width="0.8" />
+      <text x="0" y="23" text-anchor="middle" class="dim-txt">0</text>
+      <text x="45" y="23" text-anchor="middle" class="dim-txt">2 m</text>
+      <text x="90" y="23" text-anchor="middle" class="dim-txt">4 m</text>
+      <text x="180" y="23" text-anchor="middle" class="dim-txt">8 m</text>
+    </g>
+
+    <g transform="translate(1108,728)">
+      <circle cx="0" cy="0" r="24" fill="none" stroke="#17233B" stroke-width="0.8" stroke-opacity="0.65" />
+      <circle cx="0" cy="0" r="20" fill="none" stroke="#475267" stroke-width="0.4" stroke-dasharray="2 2" />
+      <polygon points="0,-18 -5,4 0,0" fill="#340C24" />
+      <polygon points="0,-18 5,4 0,0" fill="#17233B" />
+      <line x1="0" y1="-28" x2="0" y2="24" stroke="#17233B" stroke-width="0.5" stroke-opacity="0.45" />
+      <line x1="-24" y1="0" x2="24" y2="0" stroke="#17233B" stroke-width="0.5" stroke-opacity="0.45" />
+      <text x="0" y="-31" text-anchor="middle" class="label-num">N</text>
+    </g>
+  </g>
+</svg>

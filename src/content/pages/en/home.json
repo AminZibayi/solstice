@@ -1,0 +1,319 @@
+{
+  "locale": "en",
+  "page": "home",
+  "seo": {
+    "title": "Solstice Architects — Contemporary Iranian Architecture & Sanctuary",
+    "description": "Sunlit travertine and buff brick residences, central howz courtyards, and serene Alborz mountain and Caspian retreats designed from dawn through dusk."
+  },
+  "hero": {
+    "eyebrow": "Tehran · Lavasan · Caspian",
+    "titleLine1": "Light Carved",
+    "titleLine2": "Into Earth",
+    "scriptAccent": "from dawn to dusk",
+    "subtitleStart": "Contemporary Iranian residences composed in honed travertine, buff brick arches,",
+    "subtitleEnd": "and quiet central reflecting courtyards shaped for timeless sanctuary.",
+    "dawnLabel": "Dawn",
+    "duskLabel": "Dusk",
+    "ctaLabel": "Explore Works",
+    "ctaHref": "/projects",
+    "imageDawn": "hero-dawn.png",
+    "imageDusk": "hero-dusk.png",
+    "mobileImageDawn": "hero-mobile-dawn.png",
+    "mobileImageDusk": "hero-mobile-dusk.png",
+    "hotspots": [
+      {
+        "id": "iwan-vault",
+        "x": 28,
+        "y": 46,
+        "title": "Deep Shaded Iwan",
+        "text": "A monumental travertine arch tempered to cut high-altitude midday glare while inviting winter morning sun deep into the main salon."
+      },
+      {
+        "id": "howz-mirror",
+        "x": 52,
+        "y": 58,
+        "title": "Central Howz Mirror",
+        "text": "Hand-dressed turquoise and basalt basin that cools incoming mountain breezes by up to 4°C across the threshold."
+      },
+      {
+        "id": "brick-screen",
+        "x": 76,
+        "y": 42,
+        "title": "Pierced Brickwork Screen",
+        "text": "Hand-laid Kazakh buff brick geometry filters western twilight into soft latticed warmth across walnut interior walls."
+      }
+    ]
+  },
+  "locationArch": {
+    "arcText": "Alborz Foothills · Central Plateau · Caspian Mist",
+    "regionTop": "35.8° N · Tehran & Lavasan",
+    "regionBottom": "Elevation 1,680 m above sea",
+    "eyebrow": "01 — Geography & Horizon",
+    "headline": "Rooted in the contours of the Iranian landscape.",
+    "body": "Every commission begins by reading wind corridors, orchard boundaries, and the angle of the solstice sun. Whether terraced into the limestone folds of Lavasan, veiled inside Kashan's earthen walls, or open to the humid pines of Mazandaran, our architecture borrows its stillness from the ground beneath it.",
+    "slides": [
+      {
+        "image": "courtyard-arch.png",
+        "caption": "Stacked lime-plaster and buff brick arcades cradling a calm olive courtyard in Lavasan.",
+        "meta": "Lavasan · 1,720 m"
+      },
+      {
+        "image": "terrace-horizon.png",
+        "caption": "Cantilevered honed travertine terrace opening unobstructed toward the Alborz ridge at twilight.",
+        "meta": "Zafaraniyeh · Foothill Axis"
+      },
+      {
+        "image": "rooftop-baharkhab.png",
+        "caption": "A contemporary Baharkhab pergola poised for evening air and long horizon views.",
+        "meta": "Tehran · Rooftop Level"
+      }
+    ],
+    "quote": "A house should never shout against a mountain; it should hold silence long enough for the light to speak.",
+    "quoteAuthor": "Kianoush Farhadi",
+    "quoteRole": "Founding Principal, Solstice Architects"
+  },
+  "horizontalStory": {
+    "chapterLabel": "02 — The Passage of Light",
+    "beats": [
+      {
+        "index": "01",
+        "eyebrow": "Threshold",
+        "title": "Arrival through shadow and stillness",
+        "scriptWord": "hashti",
+        "body": "Inspired by the traditional Iranian vestibule, each residence slows the city at the gate. A shaded passage turns gently before releasing you into sky, water, and scented citrus."
+      },
+      {
+        "index": "02",
+        "eyebrow": "Midday",
+        "title": "Vaulted masonry that breathes with the season",
+        "body": "Deep double-wythe brick walls, lime-plaster vaults, and cross-ventilated courtyard axes maintain natural calm through dry July afternoons without mechanical noise.",
+        "image": "interior-living.png"
+      },
+      {
+        "index": "03",
+        "eyebrow": "Golden Hour",
+        "title": "Walnut joinery warmed by western sun",
+        "scriptWord": "quietude",
+        "body": "As the sun descends behind Kordan's ridges, recessed openings cast crisp geometric arcs across oiled walnut cabinetry and raw cream travertine floors.",
+        "image": "interior-suite.png"
+      },
+      {
+        "index": "04",
+        "eyebrow": "Blue Hour",
+        "title": "Reflected sanctuary after dusk",
+        "body": "Warm low-glare cove light grazes stone vaults, turning the central howz into a quiet mirror of plum sky and timber lanterns.",
+        "image": "wellness-twilight.png",
+        "ctaLabel": "Read All Works",
+        "ctaHref": "/projects"
+      }
+    ],
+    "distances": [
+      {
+        "place": "Fereshteh Studio",
+        "time": "0 min",
+        "note": "Private briefing room & material library"
+      },
+      {
+        "place": "Darband Trailhead",
+        "time": "12 min",
+        "note": "Tochal foothills & morning ridge light"
+      },
+      {
+        "place": "Lavasan Valley",
+        "time": "25 min",
+        "note": "Orchard estates & alpine reflecting villas"
+      },
+      {
+        "place": "Mehrabad Airport",
+        "time": "35 min",
+        "note": "Domestic flights to Yazd, Kashan & Shiraz"
+      },
+      {
+        "place": "Kordan Gardens",
+        "time": "55 min",
+        "note": "Walnut groves & seasonal weekend retreats"
+      },
+      {
+        "place": "IKA International",
+        "time": "60 min",
+        "note": "Direct global access via southern corridor"
+      }
+    ]
+  },
+  "typologyShowcase": {
+    "eyebrow": "03 — Spatial Typologies",
+    "headline": "Three living archetypes, tailored to land and climate.",
+    "items": [
+      {
+        "id": "courtyard-villa",
+        "title": "Courtyard Villas",
+        "subtitle": "Inward-looking garden estates wrapped around central howz pools and deep shaded iwans.",
+        "areaRange": "520 – 740 m²",
+        "bedroomsLabel": "3 – 4 Suites",
+        "image": "courtyard-arch.png",
+        "href": "/projects?type=courtyard-villa",
+        "ctaLabel": "View Courtyard Villas"
+      },
+      {
+        "id": "residential-block",
+        "title": "Residential Blocks",
+        "subtitle": "Low-density boutique apartments carved with deep loggias, privacy screens, and private lift lobbies.",
+        "areaRange": "980 – 2,100 m²",
+        "bedroomsLabel": "2 – 3 Suites",
+        "image": "hero-dusk.png",
+        "href": "/projects?type=residential-block",
+        "ctaLabel": "View Residential Blocks"
+      },
+      {
+        "id": "penthouse-duplex",
+        "title": "Penthouse Duplexes",
+        "subtitle": "Elevated sky sanctuaries featuring timber-louvered Baharkhab terraces and alpine plunge pools.",
+        "areaRange": "420 – 560 m²",
+        "bedroomsLabel": "2 – 4 Suites",
+        "image": "rooftop-baharkhab.png",
+        "href": "/projects?type=penthouse-duplex",
+        "ctaLabel": "View Penthouses"
+      }
+    ]
+  },
+  "disciplines": {
+    "eyebrow": "04 — Practice Disciplines",
+    "headline": "One integrated studio from raw earth to brass pull.",
+    "ctaLabel": "Explore Floor Plans",
+    "items": [
+      {
+        "id": "architecture",
+        "title": "Architecture",
+        "quote": "Structure, proportion, and daylight conceived as a single indivisible gesture.",
+        "detail": "From feasibility and massing studies to municipal permitting and on-site structural supervision, every arch radius and window reveal is authored in-house.",
+        "image": "hero-dawn.png",
+        "metricLabel": "Built Portfolio",
+        "metricValue": "42,000 m²"
+      },
+      {
+        "id": "landscape",
+        "title": "Courtyard Landscape",
+        "quote": "Native pomegranate, olive, and cypress woven beside quiet basalt water planes.",
+        "detail": "Our microclimate gardens preserve mature orchard trees, capture winter snowmelt into cisterns, and frame seasonal views from every ground-level room.",
+        "image": "courtyard-arch.png",
+        "metricLabel": "Native Planting",
+        "metricValue": "85%"
+      },
+      {
+        "id": "interiors",
+        "title": "Interior Craft",
+        "quote": "Hand-troweled lime plaster, smoked Iranian walnut, and honed Takab travertine.",
+        "detail": "We detail custom kitchens, monolithic stone basins, bronze hardware, and built-in millwork alongside master artisans from Tehran, Isfahan, and Yazd.",
+        "image": "interior-living.png",
+        "metricLabel": "Artisan Workshops",
+        "metricValue": "18 Partners"
+      },
+      {
+        "id": "wellness",
+        "title": "Wellness & Pools",
+        "quote": "Vaulted indoor-outdoor lap pools inspired by the hush of historic bathhouses.",
+        "detail": "Carefully dehumidified stone colonnades combine cold plunge basins, cedar dry saunas, hammam steam chambers, and skylight shafts open to snow or rain.",
+        "image": "wellness-twilight.png",
+        "metricLabel": "Thermal Efficiency",
+        "metricValue": "A+ Envelope"
+      },
+      {
+        "id": "passive",
+        "title": "Passive Climate",
+        "quote": "Centuries-old thermal wisdom refined through modern daylight and airflow modeling.",
+        "detail": "We test every orientation with solar geometry simulations, insulated masonry cavities, operable clerestories, and geothermal ground loops.",
+        "image": "terrace-horizon.png",
+        "metricLabel": "Cooling Load Reduction",
+        "metricValue": "−42%"
+      }
+    ]
+  },
+  "materialityArch": {
+    "kineticTitle": "Tactile Honesty",
+    "kineticScript": "stone, brick & silence",
+    "body": "We select materials that gather dignity with decades of Iranian sun, frost, and touch. No synthetic veneers — only solid quarry stone, kiln-fired local clay, mineral lime plaster, and naturally oiled timber.",
+    "primaryImage": "interior-suite.png",
+    "secondaryImage": "courtyard-arch.png",
+    "upgradesTitle": "Signature Craft Selections",
+    "upgrades": [
+      {
+        "title": "Hand-Cut Buff Brick Screens",
+        "desc": "Custom-fired clay modules laid in breathable perforated bonds to soften harsh afternoon glare."
+      },
+      {
+        "title": "Honed Takab & Hajiabad Travertine",
+        "desc": "Unfilled vein-cut slabs selected directly at the quarry for cohesive tonal warmth indoors and out."
+      },
+      {
+        "title": "Kiln-Dried Walnut Millwork",
+        "desc": "Quarter-sawn solid timber doors, library shelving, and louvered shutters finished in matte beeswax oil."
+      }
+    ],
+    "specsTitle": "Material Specification Index",
+    "specs": [
+      {
+        "label": "Envelope Masonry",
+        "value": "450 mm double-wythe insulated brick & stone"
+      },
+      {
+        "label": "Interior Plaster",
+        "value": "3-coat breathable mineral lime & marble dust"
+      },
+      {
+        "label": "Glazing System",
+        "value": "Slim thermally broken bronze-anodized triple glass"
+      },
+      {
+        "label": "Lighting Temperature",
+        "value": "2400K – 2700K recessed low-glare architectural LED"
+      }
+    ],
+    "ctaLabel": "Request Material Sample Box"
+  },
+  "architectureSplit": {
+    "displayWord": "PROPORTION",
+    "eyebrow": "05 — Studio Monograph",
+    "headline": "Architecture disciplined by craft, guided by light.",
+    "creditLine1": "Principal Lead: Kianoush Farhadi",
+    "creditLine2": "Landscape & Material Director: Taraneh Modiri",
+    "body": "Founded in Tehran in 2016, Solstice operates intentionally as a small atelier accepting fewer than six commissions each year. This rhythm lets our partners draw every junction personally, walk quarries with clients, and remain on site from first excavation to the evening lamps are first switched on.",
+    "image": "interior-living.png",
+    "ctaLabel": "Start a Conversation"
+  },
+  "facts": {
+    "eyebrow": "06 — Practice Dossier",
+    "headline": "Quiet rigor behind every curved wall.",
+    "items": [
+      {
+        "title": "Principal Practice",
+        "summary": "28 architects, engineers & craft coordinators in Fereshteh",
+        "detail": "Structured across four integrated pods: concept architecture, structural & MEP coordination, interior millwork detailing, and full-time site supervision."
+      },
+      {
+        "title": "Licensing & Codes",
+        "summary": "Grade 1 Practice · Seismic & Passive Envelope Certified",
+        "detail": "Fully registered with the Tehran Engineering Organization, delivering high-ductility moment-resisting frames engineered to Iranian 2800 seismic standards and European thermal benchmarks."
+      },
+      {
+        "title": "Awards & Recognition",
+        "summary": "14 national & international architectural distinctions",
+        "detail": "Recognized by the Memar Award shortlist, A+Awards Finalist for Residential Courtyard Design, and featured in international architectural monographs on contemporary Middle Eastern masonry."
+      },
+      {
+        "title": "Founded & Delivery",
+        "summary": "Established 2016 · 19 completed residences & pavilions",
+        "detail": "From turnkey private estates in Lavasan and Kordan to boutique multi-family buildings in northern Tehran, every project is tracked through bi-weekly digital and site dossiers."
+      }
+    ]
+  },
+  "rooftopCta": {
+    "eyebrow": "07 — Twilight Consultation",
+    "headline": "Begin your sanctuary",
+    "scriptWord": "in quiet light",
+    "body": "Visit our material library in Fereshteh or schedule a private video briefing to review available residences, architectural floor plans, or new site commissions.",
+    "image": "rooftop-baharkhab.png",
+    "primaryCta": "Book Private Consultation",
+    "primaryHref": "/contact",
+    "secondaryCta": "Explore Floor Plans"
+  }
+}

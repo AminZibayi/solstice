@@ -1,0 +1,52 @@
+{
+  "locale": "en",
+  "page": "contact",
+  "seo": {
+    "title": "Contact & Private Consultations — Solstice Architects",
+    "description": "Schedule a private consultation at our Fereshteh studio in Tehran or request dossiers for available residences and new commissions."
+  },
+  "eyebrow": "Tehran Atelier",
+  "title": "Begin a Quiet Dialogue",
+  "subtitle": "Whether you hold a hillside parcel in Lavasan, wish to inspect a residence dossier, or seek a private briefing at our material library, we welcome your note.",
+  "scriptAccent": "private briefings",
+  "studioHours": [
+    {
+      "days": "Saturday – Wednesday",
+      "hours": "09:30 – 18:30 IRST"
+    },
+    {
+      "days": "Thursday",
+      "hours": "By private appointment only"
+    },
+    {
+      "days": "Friday",
+      "hours": "Closed"
+    }
+  ],
+  "mapLandmarks": [
+    {
+      "label": "Solstice Studio · Arghavan Alley",
+      "note": "No. 14, 4th Floor"
+    },
+    {
+      "label": "Fereshteh Main Axis",
+      "note": "2 min walk"
+    },
+    {
+      "label": "Modarres / Valiasr Corridor",
+      "note": "6 min drive"
+    },
+    {
+      "label": "Tochal Foothills",
+      "note": "12 min north"
+    }
+  ],
+  "whatsappCta": {
+    "label": "Message Studio on WhatsApp",
+    "note": "Direct desk for scheduling site visits and dossier links."
+  },
+  "legalSections": {
+    "privacy": "We retain inquiry data solely to respond to architectural consultations and never sell or share contact records.",
+    "terms": "Drawings, photographs, and area schedules on this monograph remain the intellectual property of Solstice Architects."
+  }
+}

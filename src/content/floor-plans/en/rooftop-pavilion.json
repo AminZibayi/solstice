@@ -1,0 +1,44 @@
+{
+  "locale": "en",
+  "planId": "rooftop-pavilion",
+  "title": "Sky Penthouse Duplex",
+  "subtitle": "Upper Baharkhab rooftop pavilion pairing louvered timber shade, an alpine plunge pool, and a quiet twilight lounge.",
+  "levelLabel": "Level 07 · Rooftop Baharkhab",
+  "totalArea": 490,
+  "svgPath": "/plans/sky-penthouse.svg",
+  "compassDeg": 0,
+  "scaleLabel": "1 : 100",
+  "rooms": [
+    { "code": "P-01", "name": "Lower Living Duplex Atrium", "area": 112 },
+    { "code": "P-02", "name": "Sculptural Limestone Stair", "area": 22 },
+    { "code": "P-03", "name": "Baharkhab Timber Pergola", "area": 88 },
+    { "code": "P-04", "name": "Twilight Plunge Pool", "area": 44 },
+    { "code": "P-05", "name": "Panoramic Sky Lounge", "area": 76 },
+    { "code": "P-06", "name": "Primary Sanctuary Suite", "area": 64 },
+    { "code": "P-07", "name": "Guest & Atelier Suites (×2)", "area": 58 },
+    { "code": "P-08", "name": "Outdoor Stone Kitchen & Firepit", "area": 26 }
+  ],
+  "hotspots": [
+    {
+      "x": 54,
+      "y": 32,
+      "label": "Baharkhab Pergola",
+      "projectSlug": "baharkhab-sky-duplex",
+      "detail": "Warm cedar and walnut louvers temper high-altitude afternoon sun across the dining table."
+    },
+    {
+      "x": 76,
+      "y": 54,
+      "label": "Horizon Plunge Pool",
+      "projectSlug": "damavand-horizon-penthouse",
+      "detail": "Heated dark-basalt edge pool tuned for dusk reflections facing Mount Damavand."
+    },
+    {
+      "x": 28,
+      "y": 64,
+      "label": "Twilight Sky Lounge",
+      "projectSlug": "elahiye-twilight-penthouse",
+      "detail": "Corner glazing vanishes into wall pockets for uninterrupted mountain breeze."
+    }
+  ]
+}

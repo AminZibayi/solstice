@@ -1,0 +1,119 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import FloorPlanViewer from '@/components/plans/FloorPlanViewer.astro';
+import { localizePath, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const pageEntry = await getEntry('pages', `${locale}/floor-plans`);
+const uiEntry = await getEntry('uiStrings', locale);
+const planEntries = await getCollection('floorPlans', ({ data }) => data.locale === locale);
+
+const pageData = pageEntry!.data as unknown as {
+  seo: { title: string; description: string };
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  scriptAccent?: string;
+};
+const ui = uiEntry!.data as any;
+
+const ORDER = ['ground-courtyard', 'terrace-level', 'rooftop-pavilion'];
+const plans = planEntries
+  .map((e) => e.data)
+  .sort((a, b) => {
+    const ai = ORDER.indexOf(a.planId);
+    const bi = ORDER.indexOf(b.planId);
+    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+  });
+
+const ctaTitle =
+  locale === 'fa'
+    ? 'نیاز به نقشه اجرایی یا بررسی زمین خود دارید؟'
+    : 'Seeking full CAD packages or a bespoke site study?';
+const ctaDesc =
+  locale === 'fa'
+    ? 'نقشه‌های فاز یک و دو، تحلیل تابش آفتاب و برنامه فضایی اختصاصی برای هر ملک پس از جلسه معارفه ارائه می‌شود.'
+    : 'Complete permit drawings, solar daylighting studies, and tailored program layouts are prepared following a private briefing.';
+---
+
+<BaseLayout
+  locale={locale}
+  title={pageData.seo.title}
+  description={pageData.seo.description}
+>
+  <!-- Editorial Floor Plans Header -->
+  <section class="relative bg-sky-soft/55 pt-28 pb-12 sm:pt-36 sm:pb-16">
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-line" aria-hidden="true"></div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <p class="mb-4 text-xs font-medium uppercase tracking-[0.2em] text-muted rtl:normal-case">
+            {pageData.eyebrow}
+          </p>
+          <h1 class="font-display text-start text-[clamp(2.65rem,6vw,5rem)] font-normal text-ink">
+            {pageData.title}
+          </h1>
+          {pageData.scriptAccent && (
+            <p class="font-accent mt-1 py-2 text-[clamp(1.75rem,3.6vw,2.6rem)] themed-accent">
+              {pageData.scriptAccent}
+            </p>
+          )}
+        </div>
+        <div class="lg:col-span-4 lg:pb-3">
+          <p class="text-start text-base text-muted sm:text-[1.0625rem]">
+            {pageData.subtitle}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Explorer -->
+  <section class="bg-canvas py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <FloorPlanViewer locale={locale} ui={ui} plans={plans} />
+    </div>
+  </section>
+
+  <!-- Quiet Dossier CTA Band -->
+  <section class="border-t border-line bg-surface py-14 sm:py-18">
+    <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
+      <div class="max-w-2xl text-start">
+        <h2 class="font-display text-2xl text-ink sm:text-3xl">{ctaTitle}</h2>
+        <p class="mt-2 text-sm text-muted sm:text-base">{ctaDesc}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          data-open-inquiry
+          data-project-id="PLANS"
+          data-project-title={pageData.title}
+          class="inline-flex min-h-[48px] items-center justify-center rounded-full bg-plum px-6 text-sm font-medium text-on-plum transition-opacity hover:opacity-90"
+        >
+          {ui.nav.bookConsultation}
+        </button>
+        <a
+          href={localizePath('/projects', locale)}
+          class="inline-flex min-h-[48px] items-center justify-center rounded-full border border-line bg-canvas px-6 text-sm font-medium text-ink transition-colors hover:border-ink/40"
+        >
+          {ui.project.backToProjects}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .themed-accent {
+    color: var(--c-plum);
+  }
+  :global(:root[data-theme='dusk']) .themed-accent {
+    color: var(--c-blush);
+  }
+</style>

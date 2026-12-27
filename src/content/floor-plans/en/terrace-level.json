@@ -1,0 +1,44 @@
+{
+  "locale": "en",
+  "planId": "terrace-level",
+  "title": "Terrace Residence Level",
+  "subtitle": "Wide cantilevered horizon terrace anchoring a boutique full-floor apartment with private lift lobby and sunlit study.",
+  "levelLabel": "Level 03 · Horizon Floor",
+  "totalArea": 365,
+  "svgPath": "/plans/terrace-residence.svg",
+  "compassDeg": 4,
+  "scaleLabel": "1 : 100",
+  "rooms": [
+    { "code": "T-01", "name": "Private Lift Vestibule", "area": 18 },
+    { "code": "T-02", "name": "Cantilevered Horizon Terrace", "area": 72 },
+    { "code": "T-03", "name": "Grand Salon & Hearth", "area": 86 },
+    { "code": "T-04", "name": "Dining Loggia & Island Kitchen", "area": 52 },
+    { "code": "T-05", "name": "Quiet Study & Archive", "area": 24 },
+    { "code": "T-06", "name": "Primary Suite", "area": 48 },
+    { "code": "T-07", "name": "Guest Suite North", "area": 34 },
+    { "code": "T-08", "name": "Service Core & Pantry", "area": 31 }
+  ],
+  "hotspots": [
+    {
+      "x": 52,
+      "y": 78,
+      "label": "Cantilevered Terrace",
+      "projectSlug": "zafaraniyeh-terrace-block",
+      "detail": "Deep honed travertine overhang designed for Zafaraniyeh Terrace Block."
+    },
+    {
+      "x": 32,
+      "y": 42,
+      "label": "Grand Salon",
+      "projectSlug": "fereshteh-arch-residence",
+      "detail": "Framed by acoustic walnut paneling and soft western light screens."
+    },
+    {
+      "x": 74,
+      "y": 38,
+      "label": "Foothill Suite",
+      "projectSlug": "niazabad-garden-suites",
+      "detail": "Cross-ventilated corner suite inspired by our Caspian mist residences."
+    }
+  ]
+}

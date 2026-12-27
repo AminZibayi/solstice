@@ -1,0 +1,122 @@
+---
+import { Picture } from 'astro:assets';
+import { resolveImage } from '@/lib/media';
+import { localizePath, type Locale } from '@/lib/i18n';
+
+interface TypologyItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  areaRange: string;
+  bedroomsLabel: string;
+  image: string;
+  href: string;
+  ctaLabel: string;
+}
+
+interface Props {
+  locale: Locale;
+  data: {
+    eyebrow: string;
+    headline: string;
+    items: TypologyItem[];
+  };
+}
+
+const { locale, data } = Astro.props;
+---
+
+<section
+  id="chapter-typologies"
+  data-chapter-label={data.eyebrow}
+  class="bg-[var(--c-canvas)] text-[var(--c-ink)] py-20 sm:py-28 lg:py-32"
+>
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 sm:mb-16">
+      <div class="space-y-2.5 max-w-2xl">
+        <p class="text-xs uppercase tracking-[0.2em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
+          {data.eyebrow}
+        </p>
+        <h2
+          data-split="lines"
+          class="font-display text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.08] text-[var(--c-ink)] rtl:leading-[1.32]"
+        >
+          {data.headline}
+        </h2>
+      </div>
+    </div>
+
+    <div data-reveal-group class="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-9">
+      {
+        data.items.map((item, idx) => {
+          const img = resolveImage(item.image);
+          return (
+            <article
+              data-reveal-item
+              class="group flex flex-col bg-[var(--c-surface)] border border-[var(--c-line)] rounded-t-[999px] rounded-b-[1.5rem] overflow-hidden transition-transform duration-500 hover:-translate-y-1"
+            >
+              <a
+                href={localizePath(item.href, locale)}
+                class="block relative aspect-[4/5] w-full overflow-hidden bg-[var(--c-sky-soft)]"
+              >
+                {img && (
+                  <Picture
+                    src={img}
+                    alt={item.title}
+                    formats={['webp']}
+                    fallbackFormat="webp"
+                    widths={[480, 720, 960]}
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                  />
+                )}
+                <span class="sr-only">{item.ctaLabel}</span>
+              </a>
+
+              <div class="p-6 sm:p-7 flex flex-col gap-4 flex-1">
+                <div class="flex items-center justify-between gap-2 text-xs text-[var(--c-muted)]">
+                  <span class="tabular-nums font-medium text-[var(--c-ink)]">
+                    {locale === 'fa' ? ['۰۱', '۰۲', '۰۳'][idx] ?? idx + 1 : `0${idx + 1}`}
+                  </span>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full bg-[var(--c-sky-soft)] text-[var(--c-ink)] text-[11px]">
+                      {item.areaRange}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  <h3 class="font-display text-2xl sm:text-[1.75rem] text-[var(--c-ink)]">
+                    {item.title}
+                  </h3>
+                  <p class="text-sm text-[var(--c-muted)] leading-relaxed">
+                    {item.subtitle}
+                  </p>
+                </div>
+
+                <div class="mt-auto pt-4 border-t border-[var(--c-line)] flex items-center justify-between gap-3">
+                  <span class="text-xs text-[var(--c-muted)]">{item.bedroomsLabel}</span>
+                  <a
+                    href={localizePath(item.href, locale)}
+                    class="inline-flex items-center gap-2 text-xs font-medium text-[var(--c-ink)] hover:text-[var(--c-plum)] transition-colors min-h-[40px] dusk-link"
+                  >
+                    <span>{item.ctaLabel}</span>
+                    <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 rtl:rotate-180 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  :global(:root[data-theme='dusk']) .dusk-link:hover {
+    color: var(--c-blush);
+  }
+</style>

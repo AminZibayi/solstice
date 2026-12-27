@@ -1,0 +1,46 @@
+{
+  "locale": "en",
+  "planId": "ground-courtyard",
+  "title": "Ground Courtyard Villa",
+  "subtitle": "Inward-oriented single-level plinth wrapping a turquoise howz pool, shaded iwan, and three private garden suites.",
+  "levelLabel": "Level 00 · Ground & Howz",
+  "totalArea": 680,
+  "svgPath": "/plans/courtyard-villa.svg",
+  "compassDeg": 12,
+  "scaleLabel": "1 : 100",
+  "rooms": [
+    { "code": "G-01", "name": "Hashti Entry Vestibule", "area": 24 },
+    { "code": "G-02", "name": "Central Reflecting Courtyard (Howz)", "area": 148 },
+    { "code": "G-03", "name": "Deep Shaded Iwan Terrace", "area": 62 },
+    { "code": "G-04", "name": "Double-Height Living Hall", "area": 118 },
+    { "code": "G-05", "name": "Dining & Walnut Show Kitchen", "area": 68 },
+    { "code": "G-06", "name": "Gallery Corridor", "area": 36 },
+    { "code": "G-07", "name": "Primary Suite & Dressing Court", "area": 74 },
+    { "code": "G-08", "name": "Garden Suite East", "area": 48 },
+    { "code": "G-09", "name": "Garden Suite West", "area": 46 },
+    { "code": "G-10", "name": "Service Kitchen, Laundry & Plant", "area": 56 }
+  ],
+  "hotspots": [
+    {
+      "x": 50,
+      "y": 48,
+      "label": "Central Howz & Iwan",
+      "projectSlug": "bagh-howz-villa",
+      "detail": "Featured at Bagh Howz Villa in Lavasan — shaded masonry arches framing a cooling basalt basin."
+    },
+    {
+      "x": 28,
+      "y": 35,
+      "label": "Gallery Arcade",
+      "projectSlug": "kashan-courtyard-house",
+      "detail": "Echoes the pierced buff-brick circulation loop of Kashan Courtyard House."
+    },
+    {
+      "x": 74,
+      "y": 62,
+      "label": "Orchard Living Wing",
+      "projectSlug": "kordan-orchard-villa",
+      "detail": "Full-height bronze pocket doors extend the living hall directly beneath mature walnut trees."
+    }
+  ]
+}

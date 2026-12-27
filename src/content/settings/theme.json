@@ -1,0 +1,28 @@
+{
+  "dawn": {
+    "canvas": "#F3F3EC",
+    "sky": "#B5CEDB",
+    "skySoft": "#DCE6EC",
+    "plum": "#340C24",
+    "surface": "#FAF9F4",
+    "ink": "#17233B",
+    "muted": "#475267",
+    "blush": "#F8BBCB"
+  },
+  "dusk": {
+    "canvas": "#240A19",
+    "sky": "#162235",
+    "skySoft": "#1E2C42",
+    "plum": "#14050E",
+    "surface": "#311124",
+    "ink": "#F3F3EC",
+    "muted": "#D2C5CB",
+    "blush": "#F8BBCB"
+  },
+  "preloader": {
+    "enabled": true,
+    "durationMs": 520,
+    "skippable": true
+  },
+  "enableArchMotifs": true
+}

@@ -1,0 +1,636 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProjectCard from '@/components/projects/ProjectCard.astro';
+import {
+  formatArea,
+  formatNumber,
+  formatYear,
+  localizePath,
+  type Locale,
+} from '@/lib/i18n';
+import { resolveImage } from '@/lib/media';
+import { getSimilarProjects } from '@/lib/projects';
+
+interface Props {
+  locale: Locale;
+  entry: CollectionEntry<'projects'>;
+}
+
+const { locale, entry } = Astro.props;
+const project = entry.data;
+const { Content } = await render(entry);
+
+const uiEntry = await getEntry('uiStrings', locale);
+const ui = uiEntry!.data as any;
+
+const allEntries = await getCollection('projects', ({ data }) => data.locale === locale);
+const similar = getSimilarProjects(
+  project,
+  allEntries.map((e) => e.data),
+  3
+);
+
+const heroImg = resolveImage(project.heroImage);
+
+// Unique gallery images resolved cleanly
+const galleryKeys = Array.from(
+  new Set([project.heroImage, ...(project.gallery || [])])
+);
+const galleryItems = galleryKeys
+  .map((key) => ({ key, image: resolveImage(key) }))
+  .filter((item): item is { key: string; image: NonNullable<ReturnType<typeof resolveImage>> } =>
+    Boolean(item.image)
+  );
+
+const overviewLabel = locale === 'fa' ? 'معرفی و روایت' : 'Overview';
+const closeLabel = ui.nav?.close || (locale === 'fa' ? 'بستن' : 'Close');
+const prevLabel = locale === 'fa' ? 'نگاره قبلی' : 'Previous plate';
+const nextLabel = locale === 'fa' ? 'نگاره بعدی' : 'Next plate';
+
+const floorPlanHref = project.floorPlanId
+  ? localizePath(`/floor-plans?plan=${encodeURIComponent(project.floorPlanId)}`, locale)
+  : localizePath('/floor-plans', locale);
+
+const quickSpecs: { label: string; value: string }[] = [
+  { label: ui.project.area, value: formatArea(project.area, locale) },
+  ...(project.terraceArea
+    ? [{ label: ui.project.terrace, value: formatArea(project.terraceArea, locale) }]
+    : []),
+  ...(project.gardenArea
+    ? [{ label: ui.project.garden, value: formatArea(project.gardenArea, locale) }]
+    : []),
+  ...(project.bedrooms !== undefined && project.bedrooms > 0
+    ? [{ label: ui.project.bedrooms, value: formatNumber(project.bedrooms, locale) }]
+    : []),
+  { label: ui.project.floors, value: formatNumber(project.floors, locale) },
+  { label: ui.project.year, value: formatYear(project.year, locale) },
+  { label: ui.project.location, value: project.location },
+  ...(project.client ? [{ label: ui.project.client, value: project.client }] : []),
+  { label: ui.project.status, value: project.statusLabel },
+];
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${project.title} (${project.code}) — ${locale === 'fa' ? 'گروه معماری سولستیس' : 'Solstice Architects'}`}
+  description={project.summary}
+>
+  <article class="bg-canvas pt-24 pb-16 sm:pt-28 sm:pb-24">
+    <!-- Breadcrumb Bar -->
+    <div class="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-muted sm:text-sm">
+        <a
+          href={localizePath('/', locale)}
+          class="transition-colors hover:text-ink"
+        >
+          {ui.project.breadcrumbHome}
+        </a>
+        <span aria-hidden="true" class="inline-flex text-muted/70">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" class="h-3.5 w-3.5 rtl:rotate-180">
+            <path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <a
+          href={localizePath('/projects', locale)}
+          class="transition-colors hover:text-ink"
+        >
+          {ui.project.breadcrumbProjects}
+        </a>
+        <span aria-hidden="true" class="inline-flex text-muted/70">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" class="h-3.5 w-3.5 rtl:rotate-180">
+            <path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span aria-current="page" class="font-medium text-ink tabular-nums">
+          {project.code}
+        </span>
+      </nav>
+    </div>
+
+    <!-- Hero Title & Framed Plate -->
+    <header class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-6 pb-8 lg:grid-cols-12 lg:items-end lg:pb-10">
+        <div class="lg:col-span-8">
+          <div class="mb-4 flex flex-wrap items-center gap-3 text-xs">
+            <span class="rounded-full bg-plum px-3.5 py-1 font-medium text-on-plum">
+              {project.statusLabel}
+            </span>
+            <span class="font-medium text-ink tabular-nums">{project.code}</span>
+            <span class="h-1 w-1 rounded-full bg-line" aria-hidden="true"></span>
+            <span class="text-muted">{project.typologyLabel}</span>
+            <span class="h-1 w-1 rounded-full bg-line" aria-hidden="true"></span>
+            <span class="text-muted">{project.location}</span>
+          </div>
+          <h1 class="font-display text-start text-[clamp(2.25rem,5.4vw,4.5rem)] font-normal text-ink">
+            {project.title}
+          </h1>
+          <p class="mt-4 max-w-2xl text-start text-base text-muted sm:text-lg">
+            {project.subtitle}
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 lg:col-span-4 lg:justify-end">
+          <button
+            type="button"
+            data-open-inquiry
+            data-project-id={project.code}
+            data-project-title={project.title}
+            class="inline-flex min-h-[48px] items-center justify-center rounded-full bg-plum px-6 text-sm font-medium text-on-plum transition-opacity hover:opacity-90"
+          >
+            {ui.project.requestDossier}
+          </button>
+          <a
+            href={floorPlanHref}
+            class="inline-flex min-h-[48px] items-center justify-center rounded-full border border-line bg-surface px-5 text-sm font-medium text-ink transition-colors hover:border-ink/40"
+          >
+            {ui.project.viewFloorPlan}
+          </a>
+        </div>
+      </div>
+
+      <!-- Full-bleed Arch-accented Hero Image -->
+      <div class="border border-line bg-sky-soft/45 p-3 pb-0 sm:p-5 sm:pb-0">
+        <div class="arch-top-sm relative aspect-[16/10] w-full overflow-hidden bg-sky-soft sm:aspect-[16/9]">
+          {heroImg ? (
+            <Picture
+              src={heroImg}
+              alt={project.title}
+              formats={['webp']}
+              fallbackFormat="webp"
+              widths={[640, 1024, 1440, 1920]}
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              loading="eager"
+              fetchpriority="high"
+              decoding="sync"
+              class="h-full w-full object-cover"
+            />
+          ) : (
+            <div class="flex h-full w-full items-center justify-center text-muted">
+              <span class="font-display text-4xl text-ink/40">{project.code}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Detail Split: Content Tabs + Sticky Spec Sidebar -->
+    <div class="mx-auto mt-10 max-w-7xl px-4 sm:mt-14 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+        <!-- Mobile Compact Spec Strip -->
+        <div class="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4 lg:hidden">
+          {quickSpecs.slice(0, 4).map((spec) => (
+            <div class="bg-surface px-4 py-3.5 text-start">
+              <p class="text-[11px] text-muted">{spec.label}</p>
+              <p class="mt-1 font-medium text-ink tabular-nums text-sm">{spec.value}</p>
+            </div>
+          ))}
+        </div>
+
+        <!-- Primary Narrative & Tabs Column -->
+        <div class="lg:col-span-8" data-detail-tabs>
+          <!-- Accessible Tablist -->
+          <div
+            class="no-scrollbar flex gap-1 overflow-x-auto border-b border-line"
+            role="tablist"
+            aria-label={project.title}
+          >
+            <button
+              type="button"
+              role="tab"
+              id="tab-overview"
+              data-detail-tab="overview"
+              aria-selected="true"
+              tabindex={0}
+              class="detail-tab relative min-h-[48px] shrink-0 px-5 text-sm font-medium text-ink transition-colors"
+            >
+              {overviewLabel}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-specs"
+              data-detail-tab="specs"
+              aria-selected="false"
+              tabindex={-1}
+              class="detail-tab relative min-h-[48px] shrink-0 px-5 text-sm font-medium text-muted transition-colors hover:text-ink"
+            >
+              {ui.project.specs}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-highlights"
+              data-detail-tab="highlights"
+              aria-selected="false"
+              tabindex={-1}
+              class="detail-tab relative min-h-[48px] shrink-0 px-5 text-sm font-medium text-muted transition-colors hover:text-ink"
+            >
+              {ui.project.highlights}
+            </button>
+          </div>
+
+          <!-- Panel: Overview -->
+          <div
+            role="tabpanel"
+            id="panel-overview"
+            aria-labelledby="tab-overview"
+            data-detail-panel="overview"
+            tabindex={0}
+            class="pt-8"
+          >
+            <p class="mb-6 border-s-2 themed-border-accent ps-5 font-display text-xl text-ink sm:text-2xl">
+              {project.summary}
+            </p>
+            <div class="prose-editorial space-y-5 text-start text-base text-muted sm:text-[1.0625rem]">
+              <Content />
+            </div>
+          </div>
+
+          <!-- Panel: Technical Specs -->
+          <div
+            role="tabpanel"
+            id="panel-specs"
+            aria-labelledby="tab-specs"
+            data-detail-panel="specs"
+            hidden
+            class="pt-8"
+          >
+            <dl class="divide-y divide-line border border-line bg-surface">
+              {quickSpecs.map((item) => (
+                <div class="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-3 sm:gap-4">
+                  <dt class="text-xs font-medium text-muted sm:text-sm">{item.label}</dt>
+                  <dd class="text-start font-medium text-ink tabular-nums sm:col-span-2">{item.value}</dd>
+                </div>
+              ))}
+              {project.specs.map((spec) => (
+                <div class="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-3 sm:gap-4">
+                  <dt class="text-xs font-medium text-muted sm:text-sm">{spec.label}</dt>
+                  <dd class="text-start font-medium text-ink sm:col-span-2">{spec.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <!-- Panel: Highlights -->
+          <div
+            role="tabpanel"
+            id="panel-highlights"
+            aria-labelledby="tab-highlights"
+            data-detail-panel="highlights"
+            hidden
+            class="pt-8"
+          >
+            <ul class="space-y-4">
+              {project.highlights.map((highlight, idx) => (
+                <li class="flex items-start gap-4 border border-line bg-surface p-5 text-start">
+                  <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-soft font-display text-sm text-ink tabular-nums">
+                    {formatNumber(idx + 1, locale)}
+                  </span>
+                  <span class="pt-1 text-base text-ink">{highlight}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <!-- Selected Plates Gallery with Interactive Lightbox -->
+          {galleryItems.length > 0 && (
+            <section class="mt-14" aria-labelledby="gallery-heading" data-gallery-root>
+              <div class="mb-5 flex items-end justify-between gap-4 border-b border-line pb-3">
+                <h2 id="gallery-heading" class="font-display text-2xl text-ink sm:text-3xl">
+                  {ui.project.gallery}
+                </h2>
+                <span class="text-xs text-muted tabular-nums">
+                  {formatNumber(galleryItems.length, locale)}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {galleryItems.map((item, idx) => (
+                  <button
+                    type="button"
+                    data-lightbox-open={String(idx)}
+                    aria-label={`${ui.project.gallery} ${formatNumber(idx + 1, locale)} — ${project.title}`}
+                    class="group relative aspect-[4/3] overflow-hidden border border-line bg-sky-soft text-start focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    <Picture
+                      src={item.image}
+                      alt={`${project.title} — ${formatNumber(idx + 1, locale)}`}
+                      formats={['webp']}
+              fallbackFormat="webp"
+                      widths={[480, 800]}
+                      sizes="(max-width: 640px) 100vw, 40vw"
+                      loading="lazy"
+                      class="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.04]"
+                    />
+                    <span class="pointer-events-none absolute bottom-3 end-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-[#14050E]/75 text-[#F3F3EC] backdrop-blur-sm transition-transform duration-300 group-hover:scale-105">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4" aria-hidden="true">
+                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <!-- Native Top-Layer Gallery Lightbox Dialog -->
+              <dialog
+                closedby="any"
+                data-gallery-lightbox
+                aria-label={`${project.title} — ${ui.project.gallery}`}
+                class="lightbox-dialog m-auto max-h-[92svh] w-[min(94vw,1120px)] overflow-hidden bg-plum p-0 text-on-plum shadow-2xl"
+              >
+                <div class="flex items-center justify-between gap-4 border-b border-white/15 px-5 py-3.5">
+                  <div class="flex min-w-0 items-center gap-3 text-sm">
+                    <span class="font-display truncate text-base">{project.title}</span>
+                    <span class="text-white/70 tabular-nums" data-lightbox-counter>
+                      {formatNumber(1, locale)} / {formatNumber(galleryItems.length, locale)}
+                    </span>
+                  </div>
+                  <form method="dialog">
+                    <button
+                      type="submit"
+                      aria-label={closeLabel}
+                      class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-on-plum transition-colors hover:bg-white/15"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+                      </svg>
+                    </button>
+                  </form>
+                </div>
+
+                <div class="relative flex items-center justify-center bg-[#14050E] p-4 sm:p-6">
+                  {galleryItems.map((item, idx) => (
+                    <figure
+                      data-lightbox-slide={String(idx)}
+                      hidden={idx !== 0}
+                      class="flex w-full items-center justify-center"
+                    >
+                      <Picture
+                        src={item.image}
+                        alt={`${project.title} — ${formatNumber(idx + 1, locale)}`}
+                        formats={['webp']}
+              fallbackFormat="webp"
+                        widths={[800, 1280]}
+                        sizes="90vw"
+                        loading="lazy"
+                        class="max-h-[70svh] w-auto object-contain"
+                      />
+                    </figure>
+                  ))}
+
+                  {galleryItems.length > 1 && (
+                    <div class="pointer-events-none absolute inset-x-3 top-1/2 flex -translate-y-1/2 items-center justify-between sm:inset-x-5">
+                      <button
+                        type="button"
+                        data-lightbox-prev
+                        aria-label={prevLabel}
+                        class="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#14050E]/80 text-[#F3F3EC] backdrop-blur-sm transition-colors hover:bg-white/20"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5 rtl:rotate-180" aria-hidden="true">
+                          <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        data-lightbox-next
+                        aria-label={nextLabel}
+                        class="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#14050E]/80 text-[#F3F3EC] backdrop-blur-sm transition-colors hover:bg-white/20"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5 rtl:rotate-180" aria-hidden="true">
+                          <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </dialog>
+            </section>
+          )}
+        </div>
+
+        <!-- Sticky Specification Sidebar -->
+        <aside class="lg:sticky lg:top-24 lg:col-span-4">
+          <div class="border border-line bg-surface p-6 sm:p-7">
+            <div class="mb-5 flex items-center justify-between border-b border-line pb-4">
+              <span class="font-display text-xl text-ink">{project.code}</span>
+              <span class="rounded-full border border-line bg-canvas px-3 py-1 text-xs font-medium text-ink">
+                {project.typologyLabel}
+              </span>
+            </div>
+
+            <dl class="divide-y divide-line text-sm">
+              {quickSpecs.map((spec) => (
+                <div class="flex items-baseline justify-between gap-4 py-3">
+                  <dt class="text-muted">{spec.label}</dt>
+                  <dd class="text-end font-medium text-ink tabular-nums">{spec.value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div class="mt-6 flex flex-col gap-3">
+              <button
+                type="button"
+                data-open-inquiry
+                data-project-id={project.code}
+                data-project-title={project.title}
+                class="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-plum px-5 text-sm font-medium text-on-plum transition-opacity hover:opacity-90"
+              >
+                {ui.project.requestDossier}
+              </button>
+              <a
+                href={floorPlanHref}
+                class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-line bg-canvas px-5 text-sm font-medium text-ink transition-colors hover:border-ink/40"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="1" />
+                  <path d="M9 4v16M9 12h12" />
+                </svg>
+                <span>{ui.project.viewFloorPlan}</span>
+              </a>
+            </div>
+
+            <p class="mt-5 text-start text-xs text-muted">
+              {ui.project.brochureNote}
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Similar Projects (Strictly excludes current project) -->
+    {similar.length > 0 && (
+      <section class="mt-20 border-t border-line bg-sky-soft/40 py-16 sm:mt-24 sm:py-20">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <h2 class="font-display text-[clamp(1.875rem,3.5vw,2.75rem)] font-normal text-ink">
+              {ui.project.similarTitle}
+            </h2>
+            <a
+              href={localizePath('/projects', locale)}
+              class="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-ink underline underline-offset-4 transition-colors hover:text-muted"
+            >
+              <span>{ui.project.backToProjects}</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 rtl:rotate-180" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+            {similar.map((item) => (
+              <ProjectCard project={item} locale={locale} ui={ui} compact />
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .detail-tab[aria-selected='true'] {
+    color: var(--c-ink);
+  }
+  .detail-tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    border-block-end: 2.5px solid var(--c-plum);
+  }
+  :global(:root[data-theme='dusk']) .detail-tab[aria-selected='true']::after {
+    border-block-end-color: var(--c-blush);
+  }
+
+  .themed-border-accent {
+    border-color: var(--c-plum);
+  }
+  :global(:root[data-theme='dusk']) .themed-border-accent {
+    border-color: var(--c-blush);
+  }
+
+  .prose-editorial :global(p) {
+    line-height: var(--lh-body);
+  }
+</style>
+
+<script>
+  import { formatNumber } from '@/lib/i18n';
+
+  function initProjectDetail() {
+    // Accessible Tabs (RTL-aware keyboard arrows)
+    document.querySelectorAll<HTMLElement>('[data-detail-tabs]').forEach((root) => {
+      if (root.dataset.tabsInit === 'true') return;
+      root.dataset.tabsInit = 'true';
+
+      const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-detail-tab]'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-detail-panel]'));
+      const isRtl = document.documentElement.dir === 'rtl';
+
+      const selectTab = (key: string, focus = false) => {
+        tabs.forEach((tab) => {
+          const match = tab.dataset.detailTab === key;
+          tab.setAttribute('aria-selected', match ? 'true' : 'false');
+          tab.tabIndex = match ? 0 : -1;
+          if (match && focus) tab.focus();
+        });
+        panels.forEach((panel) => {
+          const match = panel.dataset.detailPanel === key;
+          panel.hidden = !match;
+          if (match) panel.tabIndex = 0;
+          else panel.removeAttribute('tabindex');
+        });
+      };
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => {
+          if (tab.dataset.detailTab) selectTab(tab.dataset.detailTab);
+        });
+        tab.addEventListener('keydown', (e) => {
+          const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+          const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+          let target = -1;
+          if (e.key === nextKey) target = (idx + 1) % tabs.length;
+          else if (e.key === prevKey) target = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') target = 0;
+          else if (e.key === 'End') target = tabs.length - 1;
+          if (target >= 0) {
+            e.preventDefault();
+            const key = tabs[target].dataset.detailTab;
+            if (key) selectTab(key, true);
+          }
+        });
+      });
+    });
+
+    // Interactive Gallery Lightbox (<dialog closedby="any"> + Safari fallback)
+    document.querySelectorAll<HTMLElement>('[data-gallery-root]').forEach((root) => {
+      if (root.dataset.lbInit === 'true') return;
+      root.dataset.lbInit = 'true';
+
+      const dialog = root.querySelector<HTMLDialogElement>('[data-gallery-lightbox]');
+      if (!dialog) return;
+
+      const locale = document.documentElement.lang === 'fa' ? 'fa' : 'en';
+      const slides = Array.from(dialog.querySelectorAll<HTMLElement>('[data-lightbox-slide]'));
+      const counter = dialog.querySelector<HTMLElement>('[data-lightbox-counter]');
+      const prevBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
+      const nextBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-next]');
+      let current = 0;
+
+      const showSlide = (idx: number) => {
+        current = (idx + slides.length) % slides.length;
+        slides.forEach((s, i) => {
+          s.hidden = i !== current;
+        });
+        if (counter) {
+          counter.textContent = `${formatNumber(current + 1, locale)} / ${formatNumber(slides.length, locale)}`;
+        }
+      };
+
+      root.querySelectorAll<HTMLButtonElement>('[data-lightbox-open]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.lightboxOpen || '0');
+          showSlide(idx);
+          dialog.showModal();
+        });
+      });
+
+      prevBtn?.addEventListener('click', () => showSlide(current - 1));
+      nextBtn?.addEventListener('click', () => showSlide(current + 1));
+
+      dialog.addEventListener('keydown', (e) => {
+        if (slides.length <= 1) return;
+        const isRtl = document.documentElement.dir === 'rtl';
+        if (e.key === 'ArrowRight') showSlide(isRtl ? current - 1 : current + 1);
+        else if (e.key === 'ArrowLeft') showSlide(isRtl ? current + 1 : current - 1);
+      });
+
+      // Fallback for browsers without <dialog closedby="any"> support (e.g., Safari)
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        dialog.addEventListener('click', (event) => {
+          if (event.target !== dialog) return;
+          const rect = dialog.getBoundingClientRect();
+          const inside =
+            rect.top <= event.clientY &&
+            event.clientY <= rect.top + rect.height &&
+            rect.left <= event.clientX &&
+            event.clientX <= rect.left + rect.width;
+          if (!inside) dialog.close();
+        });
+      }
+    });
+  }
+
+  initProjectDetail();
+  document.addEventListener('astro:page-load', initProjectDetail);
+</script>

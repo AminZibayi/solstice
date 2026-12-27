@@ -1,0 +1,147 @@
+---
+import { Picture } from 'astro:assets';
+import { resolveImage } from '@/lib/media';
+import type { Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  data: {
+    kineticTitle: string;
+    kineticScript: string;
+    body: string;
+    primaryImage: string;
+    secondaryImage: string;
+    upgradesTitle: string;
+    upgrades: Array<{ title: string; desc: string }>;
+    specsTitle: string;
+    specs: Array<{ label: string; value: string }>;
+    ctaLabel: string;
+  };
+}
+
+const { locale, data } = Astro.props;
+const primary = resolveImage(data.primaryImage);
+const secondary = resolveImage(data.secondaryImage);
+---
+
+<section
+  id="chapter-materiality"
+  data-chapter-label={data.kineticTitle}
+  class="bg-[var(--c-surface)] text-[var(--c-ink)] py-20 sm:py-28 lg:py-36 overflow-x-clip border-y border-[var(--c-line)]"
+>
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+    <!-- Kinetic Display Title -->
+    <div class="text-center mb-12 sm:mb-20 space-y-2">
+      <h2
+        data-kinetic-title
+        class="font-display text-[clamp(2.5rem,7.2vw,6.2rem)] leading-[1.02] text-[var(--c-ink)] rtl:leading-[1.28]"
+      >
+        {data.kineticTitle}
+      </h2>
+      <p class="font-accent text-[clamp(1.75rem,3.6vw,2.8rem)] text-[var(--c-plum)] py-2 leading-[1.4] dusk-blush">
+        {data.kineticScript}
+      </p>
+      <p data-reveal class="mx-auto max-w-2xl text-sm sm:text-base text-[var(--c-muted)] leading-relaxed pt-2">
+        {data.body}
+      </p>
+    </div>
+
+    <!-- Twin Arched Images + Craft Selections -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div class="lg:col-span-6 grid grid-cols-12 gap-4 sm:gap-6 items-end">
+        <div class="col-span-8 arch-top aspect-[4/5] bg-[var(--c-sky-soft)] overflow-hidden">
+          {primary && (
+            <div data-parallax="5" class="w-full h-[112%] -mt-[6%]">
+              <Picture
+                src={primary}
+                alt={data.kineticTitle}
+                formats={['webp']}
+                fallbackFormat="webp"
+                widths={[480, 760, 1080]}
+                sizes="(max-width: 1024px) 66vw, 35vw"
+                class="w-full h-full object-cover object-center"
+              />
+            </div>
+          )}
+        </div>
+        <div class="col-span-4 arch-top-sm aspect-[3/4] bg-[var(--c-sky)] overflow-hidden mb-6 sm:mb-10">
+          {secondary && (
+            <div data-parallax="-4" class="w-full h-[112%] -mt-[6%]">
+              <Picture
+                src={secondary}
+                alt={data.upgradesTitle}
+                formats={['webp']}
+                fallbackFormat="webp"
+                widths={[360, 560]}
+                sizes="(max-width: 1024px) 32vw, 18vw"
+                class="w-full h-full object-cover object-center"
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 space-y-10">
+        <!-- Craft Selections -->
+        <div class="space-y-5">
+          <h3 class="text-xs uppercase tracking-[0.2em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
+            {data.upgradesTitle}
+          </h3>
+          <div data-reveal-group class="space-y-4">
+            {
+              data.upgrades.map((u, idx) => (
+                <div
+                  data-reveal-item
+                  class="rounded-2xl bg-[var(--c-canvas)] border border-[var(--c-line)] p-5 sm:p-6 flex gap-4 items-start"
+                >
+                  <span class="text-xs font-medium tabular-nums text-[var(--c-muted)] pt-1 shrink-0">
+                    {locale === 'fa' ? ['۰۱', '۰۲', '۰۳', '۰۴', '۰۵'][idx] ?? idx + 1 : `0${idx + 1}`}
+                  </span>
+                  <div class="space-y-1">
+                    <p class="font-display text-xl text-[var(--c-ink)]">{u.title}</p>
+                    <p class="text-sm text-[var(--c-muted)] leading-relaxed">{u.desc}</p>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Technical Material Specs -->
+        <div class="space-y-4">
+          <h3 class="text-xs uppercase tracking-[0.2em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
+            {data.specsTitle}
+          </h3>
+          <dl class="divide-y divide-[var(--c-line)] border-y border-[var(--c-line)]">
+            {
+              data.specs.map((s) => (
+                <div class="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 text-sm">
+                  <dt class="text-[var(--c-muted)] shrink-0">{s.label}</dt>
+                  <dd class="font-medium text-[var(--c-ink)] sm:text-end">{s.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <button
+          type="button"
+          data-open-inquiry
+          data-project-title={data.ctaLabel}
+          class="inline-flex items-center gap-3 px-7 py-4 min-h-[48px] rounded-full bg-[var(--c-plum)] text-[var(--c-on-plum)] text-sm font-medium hover:opacity-90 transition-opacity cursor-pointer"
+        >
+          <span>{data.ctaLabel}</span>
+          <svg viewBox="0 0 16 16" class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  :global(:root[data-theme='dusk']) .dusk-blush {
+    color: var(--c-blush);
+  }
+</style>

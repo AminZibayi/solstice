@@ -1,0 +1,40 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HeroChapter from '@/components/home/HeroChapter.astro';
+import LocationArchChapter from '@/components/home/LocationArchChapter.astro';
+import HorizontalStoryChapter from '@/components/home/HorizontalStoryChapter.astro';
+import TypologyShowcase from '@/components/home/TypologyShowcase.astro';
+import DisciplinesAmenitiesChapter from '@/components/home/DisciplinesAmenitiesChapter.astro';
+import MaterialityArchChapter from '@/components/home/MaterialityArchChapter.astro';
+import ArchitectureSplitChapter from '@/components/home/ArchitectureSplitChapter.astro';
+import FactsAccordion from '@/components/home/FactsAccordion.astro';
+import RooftopCtaChapter from '@/components/home/RooftopCtaChapter.astro';
+import type { Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const homeEntry = await getEntry('pages', `${locale}/home`);
+const home = homeEntry!.data as any;
+---
+
+<BaseLayout
+  locale={locale}
+  title={home.seo?.title}
+  description={home.seo?.description}
+  showPreloader={true}
+>
+  <HeroChapter locale={locale} currentUrl={Astro.url} data={home.hero} />
+  <LocationArchChapter locale={locale} data={home.locationArch} />
+  <HorizontalStoryChapter locale={locale} data={home.horizontalStory} />
+  <TypologyShowcase locale={locale} data={home.typologyShowcase} />
+  <DisciplinesAmenitiesChapter locale={locale} data={home.disciplines} />
+  <MaterialityArchChapter locale={locale} data={home.materialityArch} />
+  <ArchitectureSplitChapter locale={locale} data={home.architectureSplit} />
+  <FactsAccordion locale={locale} data={home.facts} />
+  <RooftopCtaChapter locale={locale} data={home.rooftopCta} />
+</BaseLayout>

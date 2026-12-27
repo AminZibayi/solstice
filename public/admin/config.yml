@@ -1,0 +1,390 @@
+backend:
+  name: github
+  repo: YOUR_ORG/YOUR_REPO
+  branch: main
+
+site_url: https://solstice-template.example
+display_url: https://solstice-template.example
+logo_url: /favicon.svg
+
+media_folder: src/assets/images
+public_folder: /src/assets/images
+
+i18n:
+  structure: multiple_folders
+  locales: [en, fa]
+  default_locale: en
+
+collections:
+  - name: site
+    label: Site Settings
+    description: Brand identity, contact channels, office coordinates, SEO defaults, and inquiry provider configuration.
+    files:
+      - name: site_config
+        label: General & Contact Settings
+        file: src/content/settings/site.json
+        fields:
+          - label: Brand
+            name: brand
+            widget: object
+            fields:
+              - label: English Brand
+                name: en
+                widget: object
+                fields:
+                  - { label: Short Name, name: name, widget: string }
+                  - { label: Full Name, name: fullName, widget: string }
+                  - { label: Tagline, name: tagline, widget: string }
+              - label: Persian Brand
+                name: fa
+                widget: object
+                fields:
+                  - { label: Short Name (FA), name: name, widget: string }
+                  - { label: Full Name (FA), name: fullName, widget: string }
+                  - { label: Tagline (FA), name: tagline, widget: string }
+          - { label: Monogram, name: monogram, widget: string }
+          - { label: Founded Year, name: foundedYear, widget: number, value_type: int }
+          - label: Region
+            name: region
+            widget: object
+            fields:
+              - { label: English, name: en, widget: string }
+              - { label: Persian, name: fa, widget: string }
+          - { label: Email, name: email, widget: string }
+          - { label: Phone, name: phone, widget: string }
+          - { label: WhatsApp URL, name: whatsapp, widget: string }
+          - label: Office Address
+            name: officeAddress
+            widget: object
+            fields:
+              - { label: English, name: en, widget: string }
+              - { label: Persian, name: fa, widget: string }
+          - label: Coordinates
+            name: coordinates
+            widget: object
+            fields:
+              - { label: Latitude, name: lat, widget: number, value_type: float }
+              - { label: Longitude, name: lng, widget: number, value_type: float }
+          - label: License
+            name: license
+            widget: object
+            fields:
+              - { label: English, name: en, widget: string }
+              - { label: Persian, name: fa, widget: string }
+          - label: Developer / Group
+            name: developer
+            widget: object
+            fields:
+              - { label: English, name: en, widget: string }
+              - { label: Persian, name: fa, widget: string }
+          - label: Social Links
+            name: socials
+            widget: list
+            fields:
+              - { label: Label, name: label, widget: string }
+              - { label: URL, name: href, widget: string }
+              - { label: Handle, name: handle, widget: string, required: false }
+          - label: Legal Links
+            name: legal
+            widget: list
+            fields:
+              - label: Label
+                name: label
+                widget: object
+                fields:
+                  - { label: English, name: en, widget: string }
+                  - { label: Persian, name: fa, widget: string }
+              - { label: URL, name: href, widget: string }
+          - label: Inquiry Form Provider
+            name: contact
+            widget: object
+            fields:
+              - label: Provider
+                name: formProvider
+                widget: select
+                options: [generic, formspree, web3forms, webhook]
+                default: generic
+              - { label: Endpoint URL, name: formEndpoint, widget: string, required: false }
+              - { label: Access Key (Web3Forms), name: accessKey, widget: string, required: false }
+              - { label: Demo Mode, name: demoMode, widget: boolean, default: true }
+          - label: SEO Defaults
+            name: seoDefaults
+            widget: object
+            fields:
+              - label: English SEO
+                name: en
+                widget: object
+                fields:
+                  - { label: Title, name: title, widget: string }
+                  - { label: Description, name: description, widget: text }
+              - label: Persian SEO
+                name: fa
+                widget: object
+                fields:
+                  - { label: Title, name: title, widget: string }
+                  - { label: Description, name: description, widget: text }
+
+  - name: theme
+    label: Theme & Motion
+    description: Dawn/Dusk palette tokens, preloader timing, arch motifs, and optional font family overrides.
+    files:
+      - name: theme_config
+        label: Palette & Preloader
+        file: src/content/settings/theme.json
+        fields:
+          - label: Dawn Palette
+            name: dawn
+            widget: object
+            fields:
+              - { label: Canvas, name: canvas, widget: color }
+              - { label: Sky, name: sky, widget: color }
+              - { label: Sky Soft, name: skySoft, widget: color }
+              - { label: Plum, name: plum, widget: color }
+              - { label: Surface, name: surface, widget: color }
+              - { label: Ink, name: ink, widget: color }
+              - { label: Muted, name: muted, widget: color }
+              - { label: Blush, name: blush, widget: color }
+          - label: Dusk Palette
+            name: dusk
+            widget: object
+            fields:
+              - { label: Canvas, name: canvas, widget: color }
+              - { label: Sky, name: sky, widget: color }
+              - { label: Sky Soft, name: skySoft, widget: color }
+              - { label: Plum, name: plum, widget: color }
+              - { label: Surface, name: surface, widget: color }
+              - { label: Ink, name: ink, widget: color }
+              - { label: Muted, name: muted, widget: color }
+              - { label: Blush, name: blush, widget: color }
+          - label: Preloader
+            name: preloader
+            widget: object
+            fields:
+              - { label: Enabled, name: enabled, widget: boolean, default: true }
+              - { label: Duration (ms), name: durationMs, widget: number, value_type: int, default: 520 }
+              - { label: Skippable, name: skippable, widget: boolean, default: true }
+          - { label: Enable Arch Motifs, name: enableArchMotifs, widget: boolean, default: true }
+          - label: Custom Font Overrides
+            name: customFonts
+            widget: object
+            required: false
+            collapsed: true
+            fields:
+              - { label: Display EN, name: displayEn, widget: string, required: false }
+              - { label: Body EN, name: bodyEn, widget: string, required: false }
+              - { label: Accent EN, name: accentEn, widget: string, required: false }
+              - { label: Display FA, name: displayFa, widget: string, required: false }
+              - { label: Body FA, name: bodyFa, widget: string, required: false }
+              - { label: Accent FA, name: accentFa, widget: string, required: false }
+
+  - name: ui
+    label: UI Labels
+    description: Localized interface strings for navigation, filters, forms, floor plans, and footer.
+    files:
+      - name: ui_en
+        label: English UI Strings
+        file: src/content/settings/ui/en.json
+        fields: &ui_fields
+          - { label: ID, name: id, widget: hidden }
+          - { label: Locale, name: locale, widget: hidden }
+          - label: Navigation
+            name: nav
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Home, name: home, widget: string }
+              - { label: Projects, name: projects, widget: string }
+              - { label: Floor Plans, name: floorPlans, widget: string }
+              - { label: Contact, name: contact, widget: string }
+              - { label: Book Consultation, name: bookConsultation, widget: string }
+              - { label: Menu, name: menu, widget: string }
+              - { label: Close, name: close, widget: string }
+              - { label: Skip to Content, name: skipToContent, widget: string }
+              - { label: Toggle Dawn, name: toggleDawn, widget: string }
+              - { label: Toggle Dusk, name: toggleDusk, widget: string }
+              - { label: Switch Locale, name: switchLocale, widget: string }
+              - { label: Back to Top, name: backToTop, widget: string }
+          - label: Preloader
+            name: preloader
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Skip Label, name: skipLabel, widget: string }
+              - { label: Subtitle, name: subtitle, widget: string }
+          - label: Sundial Progress
+            name: sundial
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Scroll Label, name: scrollLabel, widget: string }
+              - { label: Top Label, name: topLabel, widget: string }
+              - label: Chapter Labels
+                name: chapters
+                widget: list
+                field: { label: Chapter, name: chapter, widget: string }
+          - label: Filters
+            name: filters
+            widget: object
+            collapsed: true
+            fields:
+              - { label: All, name: all, widget: string }
+              - { label: Typology, name: typology, widget: string }
+              - { label: Status, name: status, widget: string }
+              - { label: Location, name: location, widget: string }
+              - { label: Bedrooms, name: bedrooms, widget: string }
+              - { label: Sort, name: sort, widget: string }
+              - { label: Sort Newest, name: sortNewest, widget: string }
+              - { label: Sort Area Desc, name: sortAreaDesc, widget: string }
+              - { label: Sort Area Asc, name: sortAreaAsc, widget: string }
+              - { label: Reset, name: reset, widget: string }
+              - { label: Results Count Template, name: resultsCount, widget: string }
+              - { label: Empty Title, name: emptyTitle, widget: string }
+              - { label: Empty Description, name: emptyDesc, widget: text }
+          - label: Footer
+            name: footer
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Studio Label, name: studioLabel, widget: string }
+              - { label: Call Label, name: callLabel, widget: string }
+              - { label: Rights, name: rights, widget: string }
+              - { label: CMS Link, name: cmsLink, widget: string }
+              - { label: Credit, name: credit, widget: string }
+              - { label: Office Hours, name: officeHours, widget: string }
+      - name: ui_fa
+        label: Persian UI Strings
+        file: src/content/settings/ui/fa.json
+        fields: *ui_fields
+
+  - name: pages
+    label: Pages
+    description: Bilingual editorial copy for Home, Projects, Floor Plans, and Contact pages.
+    folder: src/content/pages
+    extension: json
+    format: json
+    i18n: true
+    identifier_field: page
+    slug: '{{page}}'
+    create: false
+    fields:
+      - { label: Locale, name: locale, widget: select, options: [en, fa], i18n: true }
+      - { label: Page Key, name: page, widget: string, i18n: duplicate }
+      - label: SEO
+        name: seo
+        widget: object
+        i18n: true
+        fields:
+          - { label: Title, name: title, widget: string }
+          - { label: Description, name: description, widget: text }
+      - { label: Eyebrow, name: eyebrow, widget: string, required: false, i18n: true }
+      - { label: Title, name: title, widget: string, required: false, i18n: true }
+      - { label: Subtitle, name: subtitle, widget: text, required: false, i18n: true }
+      - { label: Script Accent, name: scriptAccent, widget: string, required: false, i18n: true }
+
+  - name: projects
+    label: Projects
+    description: Bilingual architectural portfolio entries across all typologies and statuses.
+    folder: src/content/projects
+    extension: md
+    format: frontmatter
+    i18n: true
+    slug: '{{slug}}'
+    create: true
+    fields:
+      - { label: Locale, name: locale, widget: select, options: [en, fa], i18n: true }
+      - { label: Slug, name: slug, widget: string, i18n: duplicate }
+      - { label: Code, name: code, widget: string, i18n: duplicate }
+      - { label: Title, name: title, widget: string, i18n: true }
+      - { label: Subtitle, name: subtitle, widget: string, i18n: true }
+      - label: Typology
+        name: typology
+        widget: select
+        i18n: duplicate
+        options:
+          - { label: Courtyard Villa, value: courtyard-villa }
+          - { label: Residential Block, value: residential-block }
+          - { label: Penthouse Duplex, value: penthouse-duplex }
+          - { label: Cultural Pavilion, value: cultural-pavilion }
+      - { label: Typology Label, name: typologyLabel, widget: string, i18n: true }
+      - label: Status
+        name: status
+        widget: select
+        i18n: duplicate
+        options:
+          - { label: Available, value: available }
+          - { label: Reserved, value: reserved }
+          - { label: Completed, value: completed }
+          - { label: In Progress, value: in-progress }
+      - { label: Status Label, name: statusLabel, widget: string, i18n: true }
+      - { label: Location, name: location, widget: string, i18n: true }
+      - { label: Year, name: year, widget: number, value_type: int, i18n: duplicate }
+      - { label: Area (m²), name: area, widget: number, value_type: int, i18n: duplicate }
+      - { label: Terrace Area (m²), name: terraceArea, widget: number, value_type: int, required: false, i18n: duplicate }
+      - { label: Garden Area (m²), name: gardenArea, widget: number, value_type: int, required: false, i18n: duplicate }
+      - { label: Bedrooms, name: bedrooms, widget: number, value_type: int, required: false, i18n: duplicate }
+      - { label: Floors, name: floors, widget: number, value_type: int, i18n: duplicate }
+      - { label: Client, name: client, widget: string, required: false, i18n: true }
+      - { label: Featured, name: featured, widget: boolean, default: false, i18n: duplicate }
+      - { label: Hero Image, name: heroImage, widget: image, i18n: duplicate }
+      - label: Gallery Images
+        name: gallery
+        widget: list
+        required: false
+        i18n: duplicate
+        field: { label: Image, name: image, widget: image }
+      - { label: Floor Plan ID, name: floorPlanId, widget: string, required: false, i18n: duplicate }
+      - label: Highlights
+        name: highlights
+        widget: list
+        required: false
+        i18n: true
+        field: { label: Highlight, name: item, widget: string }
+      - label: Specifications
+        name: specs
+        widget: list
+        required: false
+        i18n: true
+        fields:
+          - { label: Label, name: label, widget: string }
+          - { label: Value, name: value, widget: string }
+      - { label: Summary, name: summary, widget: text, i18n: true }
+      - { label: Narrative Body, name: body, widget: markdown, i18n: true }
+
+  - name: floor_plans
+    label: Floor Plans
+    description: Interactive SVG blueprint metadata, room schedules, and project hotspots.
+    folder: src/content/floor-plans
+    extension: json
+    format: json
+    i18n: true
+    identifier_field: planId
+    slug: '{{planId}}'
+    create: true
+    fields:
+      - { label: Locale, name: locale, widget: select, options: [en, fa], i18n: true }
+      - { label: Plan ID, name: planId, widget: string, i18n: duplicate }
+      - { label: Title, name: title, widget: string, i18n: true }
+      - { label: Subtitle, name: subtitle, widget: text, i18n: true }
+      - { label: Level Label, name: levelLabel, widget: string, i18n: true }
+      - { label: Total Area (m²), name: totalArea, widget: number, value_type: int, i18n: duplicate }
+      - { label: SVG Blueprint Path, name: svgPath, widget: string, i18n: duplicate }
+      - { label: Compass Angle (deg), name: compassDeg, widget: number, value_type: float, i18n: duplicate }
+      - { label: Scale Label, name: scaleLabel, widget: string, i18n: true }
+      - label: Room Schedule
+        name: rooms
+        widget: list
+        i18n: true
+        fields:
+          - { label: Code, name: code, widget: string }
+          - { label: Room Name, name: name, widget: string }
+          - { label: Area (m²), name: area, widget: number, value_type: int }
+      - label: Interactive Hotspots
+        name: hotspots
+        widget: list
+        i18n: true
+        fields:
+          - { label: X (%), name: x, widget: number, value_type: float }
+          - { label: Y (%), name: y, widget: number, value_type: float }
+          - { label: Label, name: label, widget: string }
+          - { label: Project Slug, name: projectSlug, widget: string, required: false }
+          - { label: Detail, name: detail, widget: text }

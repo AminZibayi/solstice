@@ -1,0 +1,145 @@
+---
+import '@/styles/global.css';
+import { getEntry } from 'astro:content';
+import Header from '@/components/chrome/Header.astro';
+import Footer from '@/components/chrome/Footer.astro';
+import Preloader from '@/components/chrome/Preloader.astro';
+import SunDialProgress from '@/components/chrome/SunDialProgress.astro';
+import InquiryDialog from '@/components/chrome/InquiryDialog.astro';
+import { getDir, getOppositeLocale, switchLocaleUrl, formatPercent, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  showPreloader?: boolean;
+}
+
+const { locale, title, description, showPreloader = false } = Astro.props;
+
+const siteEntry = await getEntry('siteSettings', 'site');
+const themeEntry = await getEntry('themeSettings', 'theme');
+const uiEntry = await getEntry('uiStrings', locale);
+
+const site = siteEntry!.data;
+const theme = themeEntry!.data;
+const ui = uiEntry!.data as any;
+
+const dir = getDir(locale);
+const brand = site.brand[locale];
+const seoTitle = title || site.seoDefaults[locale].title;
+const seoDesc = description || site.seoDefaults[locale].description;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site || 'https://solstice-template.example');
+const altLocale = getOppositeLocale(locale);
+const altUrl = new URL(switchLocaleUrl(Astro.url, altLocale), Astro.site || 'https://solstice-template.example');
+const socials = site.socials.map((s) => ({
+  label: s.label,
+  url: s.href,
+}));
+const legal = site.legal.map((item) => ({
+  label: typeof item.label === 'string' ? item.label : item.label[locale],
+  url: item.href,
+}));
+---
+
+<!doctype html>
+<html lang={locale} dir={dir} data-theme="dawn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content={theme.dawn.canvas} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{seoTitle}</title>
+    <meta name="description" content={seoDesc} />
+    <link rel="canonical" href={canonicalUrl.href} />
+    <link rel="alternate" hreflang={locale} href={canonicalUrl.href} />
+    <link rel="alternate" hreflang={altLocale} href={altUrl.href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={seoTitle} />
+    <meta property="og:description" content={seoDesc} />
+    <meta property="og:locale" content={locale === 'fa' ? 'fa_IR' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={seoTitle} />
+    <meta name="twitter:description" content={seoDesc} />
+
+    <!-- Prevent theme FOUC before first paint -->
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('solstice-theme');
+          if (saved === 'dusk' || saved === 'dawn') {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+
+  <body class="bg-[var(--c-canvas)] text-[var(--c-ink)] font-body antialiased min-h-svh flex flex-col">
+    <a href="#main-content" class="skip-link">
+      {ui.nav.skipToContent}
+    </a>
+
+    {
+      showPreloader && theme.preloader.enabled && (
+        <Preloader
+          brandName={brand.name}
+          monogram={site.monogram}
+          subtitle={ui.preloader.subtitle}
+          skipLabel={ui.preloader.skipLabel}
+          durationMs={theme.preloader.durationMs}
+          enabled={theme.preloader.enabled}
+        />
+      )
+    }
+
+    <Header
+      locale={locale}
+      currentUrl={Astro.url}
+      brandName={brand.name}
+      brandFullName={brand.fullName}
+      monogram={site.monogram}
+      email={site.email}
+      phone={site.phone}
+      officeAddress={site.officeAddress[locale]}
+      socials={socials}
+      ui={ui}
+    />
+
+    <main id="main-content" class="flex-1 w-full">
+      <slot />
+    </main>
+
+    <Footer
+      locale={locale}
+      brandName={brand.name}
+      brandFullName={brand.fullName}
+      monogram={site.monogram}
+      tagline={brand.tagline}
+      email={site.email}
+      phone={site.phone}
+      whatsapp={site.whatsapp}
+      officeAddress={site.officeAddress[locale]}
+      socials={socials}
+      legal={legal}
+      ui={ui}
+    />
+
+    <SunDialProgress
+      scrollLabel={ui.sundial.scrollLabel}
+      topLabel={ui.sundial.topLabel}
+      initialPct={formatPercent(0, locale)}
+    />
+
+    <InquiryDialog
+      locale={locale}
+      contactConfig={site.contact}
+      ui={ui}
+    />
+
+    <script>
+      import '@/scripts/motion';
+    </script>
+  </body>
+</html>

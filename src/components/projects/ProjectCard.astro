@@ -1,0 +1,161 @@
+---
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import {
+  formatArea,
+  formatNumber,
+  formatYear,
+  localizePath,
+  type Locale,
+} from '@/lib/i18n';
+import { resolveImage } from '@/lib/media';
+
+type ProjectData = CollectionEntry<'projects'>['data'];
+
+interface Props {
+  project: ProjectData;
+  locale: Locale;
+  ui: {
+    project: {
+      area: string;
+      bedrooms: string;
+      year: string;
+      viewFloorPlan?: string;
+    };
+  };
+  eager?: boolean;
+  compact?: boolean;
+}
+
+const { project, locale, ui, eager = false, compact = false } = Astro.props;
+const image = resolveImage(project.heroImage);
+const href = localizePath(`/projects/${project.slug}`, locale);
+
+const statusStyle: Record<ProjectData['status'], string> = {
+  available: 'bg-plum text-on-plum border-transparent',
+  reserved: 'bg-surface/95 text-ink border-line',
+  completed: 'bg-surface/95 text-ink border-line',
+  'in-progress': 'bg-sky-soft text-ink border-line',
+};
+---
+
+<article
+  class="project-card-item group relative flex h-full flex-col border border-line bg-surface transition-[border-color,transform] duration-500 ease-[var(--ease-editorial)] hover:border-ink/40"
+  data-project-card
+  data-slug={project.slug}
+  data-code={project.code}
+  data-typology={project.typology}
+  data-status={project.status}
+  data-location={project.location}
+  data-bedrooms={project.bedrooms ?? 0}
+  data-year={project.year}
+  data-area={project.area}
+>
+  <div class="relative overflow-hidden bg-sky-soft/45 p-3 pb-0 sm:p-4 sm:pb-0">
+    <div class="arch-top-sm relative aspect-[4/3] w-full overflow-hidden bg-sky-soft">
+      {image ? (
+        <Picture
+          src={image}
+          alt={project.title}
+          formats={['webp']}
+          fallbackFormat="webp"
+          widths={compact ? [400, 640] : [400, 640, 960]}
+          sizes={compact ? '(max-width: 768px) 100vw, 33vw' : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding={eager ? 'sync' : 'async'}
+          class="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.04]"
+        />
+      ) : (
+        <div
+          class="flex h-full w-full items-center justify-center bg-sky-soft text-sm text-muted"
+          aria-hidden="true"
+        >
+          <span class="font-display text-2xl text-ink/50">{project.code}</span>
+        </div>
+      )}
+
+      <span
+        class={`pointer-events-none absolute bottom-3 start-3 inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-sm ${statusStyle[project.status]}`}
+      >
+        {project.statusLabel}
+      </span>
+    </div>
+  </div>
+
+  <div class="flex flex-1 flex-col p-5 sm:p-6">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+      <span class="inline-flex items-center gap-2 font-medium text-ink">
+        <span class="tabular-nums">{project.code}</span>
+        <span class="h-1 w-1 rounded-full bg-current opacity-40" aria-hidden="true"></span>
+        <span class="font-normal text-muted">{project.typologyLabel}</span>
+      </span>
+      <span class="tabular-nums text-muted">{formatYear(project.year, locale)}</span>
+    </div>
+
+    <h3 class="font-display text-start text-[clamp(1.375rem,2.2vw,1.75rem)] font-normal text-ink">
+      <a
+        href={href}
+        class="after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-4"
+      >
+        {project.title}
+      </a>
+    </h3>
+
+    <p class="mt-2 line-clamp-2 text-start text-sm text-muted">
+      {project.subtitle}
+    </p>
+
+    <div class="mt-auto pt-5">
+      <div class="flex items-center justify-between gap-3 border-t border-line pt-4 text-xs text-muted">
+        <dl class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <dt class="sr-only">{ui.project.area}</dt>
+            <dd class="tabular-nums font-medium text-ink">
+              {formatArea(project.area, locale)}
+            </dd>
+          </div>
+          {project.bedrooms !== undefined && project.bedrooms > 0 && (
+            <div class="flex items-center gap-1.5">
+              <dt class="sr-only">{ui.project.bedrooms}</dt>
+              <dd class="tabular-nums text-muted">
+                {formatNumber(project.bedrooms, locale)}{' '}
+                {locale === 'fa' ? 'سوئیت' : project.bedrooms === 1 ? 'Suite' : 'Suites'}
+              </dd>
+            </div>
+          )}
+          <div class="flex items-center gap-1.5">
+            <dt class="sr-only">{ui.project.year}</dt>
+            <dd class="text-muted">{project.location}</dd>
+          </div>
+        </dl>
+
+        <span
+          class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-ink transition-colors duration-300 group-hover:border-plum group-hover:bg-plum group-hover:text-on-plum"
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+          >
+            <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .project-card-item {
+    view-transition-name: match-element;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-card-item {
+      view-transition-name: none;
+    }
+  }
+</style>

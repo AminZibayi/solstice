@@ -1,0 +1,67 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  locale="en"
+  title="404 — Page Not Found · Solstice Architects"
+  description="The requested page could not be found in the Solstice Architects monograph."
+>
+  <section class="flex min-h-[78svh] items-center justify-center bg-sky-soft/45 px-4 pt-28 pb-16 sm:px-6">
+    <div class="arch-top relative w-full max-w-2xl border border-line bg-surface px-6 pt-20 pb-14 text-center sm:px-14 sm:pt-24 sm:pb-16">
+      <p class="font-display text-[clamp(4.5rem,14vw,7.5rem)] leading-none font-normal themed-accent tabular-nums">
+        404
+      </p>
+
+      <h1 class="mt-4 font-display text-2xl text-ink sm:text-3xl">
+        A Quiet Dead End
+      </h1>
+      <p class="mx-auto mt-2 max-w-md text-sm text-muted sm:text-base">
+        The plate or residence you were looking for may have moved within the Solstice archive.
+      </p>
+
+      <div class="mx-auto my-7 h-px w-20 bg-line" aria-hidden="true"></div>
+
+      <div dir="rtl" lang="fa" class="space-y-2">
+        <p class="font-display text-xl text-ink sm:text-2xl">
+          صفحه مورد نظر یافت نشد
+        </p>
+        <p class="mx-auto max-w-md text-sm text-muted">
+          ممکن است این اثر یا مسیر در آرشیو سولستیس جابه‌جا شده باشد.
+        </p>
+      </div>
+
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <a
+          href="/"
+          class="inline-flex min-h-[48px] items-center justify-center rounded-full bg-plum px-6 text-sm font-medium text-on-plum transition-opacity hover:opacity-90"
+        >
+          Back to Home
+        </a>
+        <a
+          href="/projects"
+          class="inline-flex min-h-[48px] items-center justify-center rounded-full border border-line bg-canvas px-6 text-sm font-medium text-ink transition-colors hover:border-ink/40"
+        >
+          Explore Projects
+        </a>
+        <a
+          href="/fa"
+          dir="rtl"
+          lang="fa"
+          class="inline-flex min-h-[48px] items-center justify-center rounded-full border border-line bg-canvas px-6 text-sm font-medium text-ink transition-colors hover:border-ink/40"
+        >
+          صفحه نخست (فارسی)
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .themed-accent {
+    color: var(--c-plum);
+  }
+  :global(:root[data-theme='dusk']) .themed-accent {
+    color: var(--c-blush);
+  }
+</style>

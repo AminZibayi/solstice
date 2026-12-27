@@ -1,0 +1,666 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import {
+  formatArea,
+  formatNumber,
+  localizePath,
+  type Locale,
+} from '@/lib/i18n';
+
+type FloorPlanData = CollectionEntry<'floorPlans'>['data'];
+
+interface Props {
+  locale: Locale;
+  ui: {
+    floorPlans: {
+      levelSelect: string;
+      zoomIn: string;
+      zoomOut: string;
+      resetZoom: string;
+      roomSchedule: string;
+      code: string;
+      roomName: string;
+      areaSqm: string;
+      viewProject: string;
+      compassNorth: string;
+      scale: string;
+      hotspotsHint: string;
+    };
+  };
+  plans: FloorPlanData[];
+  initialPlanId?: string;
+}
+
+const { locale, ui, plans, initialPlanId } = Astro.props;
+
+const activePlanId =
+  plans.find((p) => p.planId === initialPlanId)?.planId ?? plans[0]?.planId;
+
+const downloadLabel =
+  locale === 'fa' ? 'دانلود نقشه SVG' : 'Download SVG Blueprint';
+const totalLabel = locale === 'fa' ? 'جمع کل زیربنا' : 'Total Program Area';
+const hintSelectLabel =
+  locale === 'fa' ? 'پین‌های روی نقشه' : 'Drawing References';
+---
+
+<div
+  class="space-y-8"
+  data-floorplan-explorer
+  data-locale={locale}
+  data-initial-plan={activePlanId}
+>
+  <!-- Accessible Level Selector Tabs -->
+  <div class="border-b border-line pb-1">
+    <p class="mb-3 text-xs font-medium text-muted">
+      {ui.floorPlans.levelSelect}
+    </p>
+    <div
+      class="plan-tablist no-scrollbar flex gap-2 overflow-x-auto pb-2"
+      role="tablist"
+      aria-label={ui.floorPlans.levelSelect}
+    >
+      {plans.map((plan) => {
+        const isSelected = plan.planId === activePlanId;
+        return (
+          <button
+            type="button"
+            role="tab"
+            id={`plan-tab-${plan.planId}`}
+            data-plan-tab={plan.planId}
+            aria-selected={isSelected ? 'true' : 'false'}
+            tabindex={isSelected ? 0 : -1}
+            class="plan-tab relative flex min-h-[48px] shrink-0 flex-col items-start justify-center px-5 py-2 text-start transition-colors duration-200"
+          >
+            <span class="text-xs font-medium text-muted">
+              {plan.levelLabel}
+            </span>
+            <span class="font-display text-lg text-ink">
+              {plan.title}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  </div>
+
+  <!-- Tab Panels -->
+  <div>
+    {plans.map((plan) => {
+      const isSelected = plan.planId === activePlanId;
+      const roomsTotal = plan.rooms.reduce((sum, r) => sum + r.area, 0);
+      return (
+        <div
+          role="tabpanel"
+          id={`plan-panel-${plan.planId}`}
+          aria-labelledby={`plan-tab-${plan.planId}`}
+          data-plan-panel={plan.planId}
+          hidden={!isSelected}
+          tabindex={isSelected ? 0 : undefined}
+        >
+          <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+            <!-- Blueprint Stage -->
+            <div class="lg:col-span-8">
+              <div class="border border-line bg-surface">
+                <!-- Blueprint Header & Zoom Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+                  <div class="min-w-0">
+                    <h2 class="font-display text-xl text-ink sm:text-2xl">
+                      {plan.title}
+                    </h2>
+                    <p class="mt-0.5 text-xs text-muted sm:text-sm">
+                      {plan.subtitle}
+                    </p>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    <div
+                      class="inline-flex items-center rounded-full border border-line bg-canvas p-1"
+                      role="group"
+                      aria-label={ui.floorPlans.zoomIn}
+                    >
+                      <button
+                        type="button"
+                        data-zoom-out
+                        aria-label={ui.floorPlans.zoomOut}
+                        class="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface disabled:opacity-40"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4" aria-hidden="true">
+                          <path d="M5 12h14" stroke-linecap="round" />
+                        </svg>
+                      </button>
+                      <span
+                        data-zoom-readout
+                        class="min-w-[3.5rem] text-center text-xs font-medium text-ink tabular-nums"
+                        aria-live="polite"
+                      >
+                        {formatNumber(100, locale)}%
+                      </span>
+                      <button
+                        type="button"
+                        data-zoom-in
+                        aria-label={ui.floorPlans.zoomIn}
+                        class="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface disabled:opacity-40"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4" aria-hidden="true">
+                          <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        data-zoom-reset
+                        aria-label={ui.floorPlans.resetZoom}
+                        class="inline-flex h-10 items-center justify-center rounded-full px-3 text-xs font-medium text-ink transition-colors hover:bg-surface"
+                      >
+                        {ui.floorPlans.resetZoom}
+                      </button>
+                    </div>
+
+                    <a
+                      href={plan.svgPath}
+                      download
+                      class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-plum bg-plum px-4 text-xs font-medium text-on-plum transition-opacity hover:opacity-90"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4" aria-hidden="true">
+                        <path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span>{downloadLabel}</span>
+                    </a>
+                  </div>
+                </div>
+
+                <!-- Scrollable & Pannable Vector Canvas (dir="ltr" so architectural X/Y pin coordinates never mirror) -->
+                <div
+                  class="blueprint-viewport relative overflow-auto bg-[#FAF9F4] p-4 sm:p-6"
+                  dir="ltr"
+                  data-blueprint-viewport
+                  tabindex="0"
+                  aria-label={`${plan.title} — ${plan.scaleLabel}`}
+                >
+                  <div
+                    class="blueprint-stage relative mx-auto origin-top-left transition-[width] duration-300 ease-[var(--ease-editorial)]"
+                    data-blueprint-stage
+                    style="width: 100%; min-width: 100%;"
+                  >
+                    <img
+                      src={plan.svgPath}
+                      alt={plan.title}
+                      width="1200"
+                      height="800"
+                      loading="eager"
+                      decoding="async"
+                      draggable="false"
+                      class="block h-auto w-full select-none"
+                    />
+
+                    {/* Interactive Architectural Hotspots */}
+                    {plan.hotspots.map((spot, idx) => (
+                      <button
+                        type="button"
+                        data-hotspot-btn
+                        data-hotspot-index={String(idx)}
+                        data-hotspot-label={spot.label}
+                        data-hotspot-detail={spot.detail}
+                        data-hotspot-href={
+                          spot.projectSlug
+                            ? localizePath(`/projects/${spot.projectSlug}`, locale)
+                            : ''
+                        }
+                        aria-label={`${formatNumber(idx + 1, locale)}: ${spot.label}`}
+                        aria-pressed="false"
+                        style={`left: ${spot.x}%; top: ${spot.y}%;`}
+                        class="hotspot-pin absolute z-10 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#FAF9F4] bg-[#340C24] text-xs font-semibold text-[#F3F3EC] shadow-md transition-transform duration-200 hover:scale-110 focus-visible:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17233B] sm:h-10 sm:w-10"
+                      >
+                        <span class="tabular-nums">{formatNumber(idx + 1, locale)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <!-- Blueprint Metadata & Active Hotspot Drawer -->
+                <div class="border-t border-line bg-canvas/70 px-4 py-4 sm:px-5">
+                  <div class="flex flex-wrap items-center justify-between gap-4 text-xs text-muted">
+                    <p class="max-w-xl text-start">{ui.floorPlans.hotspotsHint}</p>
+                    <div class="flex items-center gap-4 shrink-0">
+                      <span class="inline-flex items-center gap-1.5 font-medium text-ink tabular-nums">
+                        <span
+                          class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-line bg-surface text-[10px]"
+                          style={`transform: rotate(${plan.compassDeg}deg);`}
+                          aria-hidden="true"
+                        >
+                          ↑
+                        </span>
+                        <span>{ui.floorPlans.compassNorth}</span>
+                      </span>
+                      <span class="h-4 w-px bg-line" aria-hidden="true"></span>
+                      <span class="tabular-nums">
+                        {ui.floorPlans.scale}: <strong class="font-medium text-ink">{plan.scaleLabel}</strong>
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Active Hotspot Detail Card -->
+                  <div
+                    data-hotspot-detail-card
+                    class="mt-4 hidden border border-line bg-surface p-4"
+                    role="status"
+                    aria-live="polite"
+                  >
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div class="min-w-0">
+                        <p class="text-xs font-medium text-muted" data-detail-num></p>
+                        <h3 class="font-display text-lg text-ink" data-detail-title></h3>
+                        <p class="mt-1 text-sm text-muted" data-detail-body></p>
+                      </div>
+                      <a
+                        href="#"
+                        data-detail-link
+                        class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-plum px-5 text-sm font-medium text-on-plum transition-opacity hover:opacity-90"
+                      >
+                        <span>{ui.floorPlans.viewProject}</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4 rtl:rotate-180" aria-hidden="true">
+                          <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+
+                  <!-- Quick Pin Reference List -->
+                  {plan.hotspots.length > 0 && (
+                    <div class="mt-4 border-t border-line pt-4">
+                      <p class="mb-2.5 text-xs font-medium text-muted">{hintSelectLabel}</p>
+                      <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {plan.hotspots.map((spot, idx) => (
+                          <li>
+                            {spot.projectSlug ? (
+                              <a
+                                href={localizePath(`/projects/${spot.projectSlug}`, locale)}
+                                class="flex min-h-[44px] items-center justify-between gap-3 border border-line bg-surface px-3.5 py-2 text-start text-sm text-ink transition-colors hover:border-ink/40"
+                              >
+                                <span class="flex min-w-0 items-center gap-2.5">
+                                  <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-plum text-xs font-semibold text-on-plum tabular-nums">
+                                    {formatNumber(idx + 1, locale)}
+                                  </span>
+                                  <span class="truncate font-medium">{spot.label}</span>
+                                </span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 shrink-0 text-muted rtl:rotate-180" aria-hidden="true">
+                                  <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                              </a>
+                            ) : (
+                              <button
+                                type="button"
+                                data-hotspot-trigger={String(idx)}
+                                class="flex min-h-[44px] w-full items-center gap-2.5 border border-line bg-surface px-3.5 py-2 text-start text-sm text-ink transition-colors hover:border-ink/40"
+                              >
+                                <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-plum text-xs font-semibold text-on-plum tabular-nums">
+                                  {formatNumber(idx + 1, locale)}
+                                </span>
+                                <span class="truncate font-medium">{spot.label}</span>
+                              </button>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <!-- Accessible Room Schedule Table -->
+            <aside class="lg:col-span-4">
+              <div class="border border-line bg-surface">
+                <div class="border-b border-line px-5 py-4">
+                  <h3
+                    id={`schedule-caption-${plan.planId}`}
+                    class="font-display text-xl text-ink"
+                  >
+                    {ui.floorPlans.roomSchedule}
+                  </h3>
+                  <p class="mt-1 text-sm text-muted tabular-nums">
+                    {totalLabel}: <strong class="font-semibold text-ink">{formatArea(plan.totalArea, locale)}</strong>
+                  </p>
+                </div>
+
+                <div
+                  tabindex="0"
+                  role="region"
+                  aria-labelledby={`schedule-caption-${plan.planId}`}
+                  class="schedule-table-wrapper overflow-auto"
+                >
+                  <table
+                    class="schedule-table w-full border-collapse text-start text-sm"
+                    style={`--label-code: "${ui.floorPlans.code}"; --label-room: "${ui.floorPlans.roomName}"; --label-area: "${ui.floorPlans.areaSqm}";`}
+                  >
+                    <caption class="sr-only">
+                      {plan.title} — {ui.floorPlans.roomSchedule}
+                    </caption>
+                    <thead class="sticky top-0 z-10 bg-canvas text-xs text-muted">
+                      <tr>
+                        <th scope="col" class="border-b border-line px-4 py-3 text-start font-medium">
+                          {ui.floorPlans.code}
+                        </th>
+                        <th scope="col" class="border-b border-line px-4 py-3 text-start font-medium">
+                          {ui.floorPlans.roomName}
+                        </th>
+                        <th scope="col" class="border-b border-line px-4 py-3 text-end font-medium">
+                          {ui.floorPlans.areaSqm}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {plan.rooms.map((room) => (
+                        <tr class="border-b border-line last:border-b-0 hover:bg-canvas/50">
+                          <th
+                            scope="row"
+                            class="whitespace-nowrap px-4 py-3 text-start text-xs font-medium text-muted tabular-nums"
+                          >
+                            {room.code}
+                          </th>
+                          <td class="px-4 py-3 text-start text-ink">
+                            {room.name}
+                          </td>
+                          <td class="whitespace-nowrap px-4 py-3 text-end font-medium text-ink tabular-nums">
+                            {formatNumber(room.area, locale)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot class="bg-sky-soft/45">
+                      <tr>
+                        <th scope="row" colspan="2" class="border-t border-line px-4 py-3.5 text-start text-sm font-medium text-ink">
+                          {totalLabel}
+                        </th>
+                        <td class="border-t border-line px-4 py-3.5 text-end font-semibold text-ink tabular-nums">
+                          {formatArea(roomsTotal || plan.totalArea, locale)}
+                        </td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</div>
+
+<style>
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .plan-tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    border-block-end: 3px solid var(--c-plum);
+  }
+
+  :global(:root[data-theme='dusk']) .plan-tab[aria-selected='true']::after {
+    border-block-end-color: var(--c-blush);
+  }
+
+  .plan-tab[aria-selected='true'] {
+    background-color: var(--c-surface);
+  }
+
+  .blueprint-viewport {
+    cursor: grab;
+    max-block-size: min(72vh, 720px);
+    overscroll-behavior: contain;
+  }
+  .blueprint-viewport.is-panning {
+    cursor: grabbing;
+  }
+
+  .hotspot-pin[aria-pressed='true'] {
+    transform: translate(-50%, -50%) scale(1.18);
+    background-color: #17233b;
+    box-shadow: 0 0 0 4px rgba(181, 206, 219, 0.85);
+  }
+
+  .schedule-table-wrapper {
+    container-type: inline-size;
+    max-block-size: 560px;
+  }
+
+  @container (width < 320px) {
+    .schedule-table,
+    .schedule-table thead,
+    .schedule-table tbody,
+    .schedule-table tfoot,
+    .schedule-table tr,
+    .schedule-table th,
+    .schedule-table td {
+      display: block;
+    }
+
+    .schedule-table thead {
+      display: none;
+    }
+
+    .schedule-table tbody tr {
+      padding: 0.75rem 1rem;
+    }
+
+    .schedule-table tbody th,
+    .schedule-table tbody td {
+      padding: 0.15rem 0;
+      text-align: start;
+    }
+
+    .schedule-table tbody td:nth-child(3)::before {
+      content: var(--label-area) ": ";
+      color: var(--c-muted);
+      font-weight: 400;
+    }
+  }
+</style>
+
+<script>
+  import { formatNumber } from '@/lib/i18n';
+
+  function initFloorPlanExplorers() {
+    document
+      .querySelectorAll<HTMLElement>('[data-floorplan-explorer]')
+      .forEach((root) => {
+        if (root.dataset.initialized === 'true') return;
+        root.dataset.initialized = 'true';
+
+        const locale = (root.dataset.locale === 'fa' ? 'fa' : 'en') as 'en' | 'fa';
+        const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-plan-tab]'));
+        const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-plan-panel]'));
+        const isRtl = document.documentElement.dir === 'rtl';
+
+        const activatePlan = (planId: string, updateUrl = true, focusTab = false) => {
+          let found = false;
+          tabs.forEach((tab) => {
+            const match = tab.dataset.planTab === planId;
+            if (match) found = true;
+            tab.setAttribute('aria-selected', match ? 'true' : 'false');
+            tab.tabIndex = match ? 0 : -1;
+            if (match && focusTab) {
+              tab.focus();
+              tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }
+          });
+          if (!found) return;
+
+          panels.forEach((panel) => {
+            const match = panel.dataset.planPanel === planId;
+            panel.hidden = !match;
+            if (match) {
+              panel.tabIndex = 0;
+            } else {
+              panel.removeAttribute('tabindex');
+            }
+          });
+
+          if (updateUrl) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('plan', planId);
+            window.history.replaceState({}, '', url.toString());
+          }
+        };
+
+        // Check URL param on mount
+        const params = new URLSearchParams(window.location.search);
+        const paramPlan = params.get('plan');
+        if (paramPlan && tabs.some((t) => t.dataset.planTab === paramPlan)) {
+          activatePlan(paramPlan, false, false);
+        }
+
+        tabs.forEach((tab, index) => {
+          tab.addEventListener('click', () => {
+            if (tab.dataset.planTab) {
+              activatePlan(tab.dataset.planTab, true, false);
+            }
+          });
+
+          tab.addEventListener('keydown', (e) => {
+            const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+            const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+            let targetIndex = -1;
+
+            if (e.key === nextKey) targetIndex = (index + 1) % tabs.length;
+            else if (e.key === prevKey) targetIndex = (index - 1 + tabs.length) % tabs.length;
+            else if (e.key === 'Home') targetIndex = 0;
+            else if (e.key === 'End') targetIndex = tabs.length - 1;
+
+            if (targetIndex >= 0) {
+              e.preventDefault();
+              const nextPlanId = tabs[targetIndex].dataset.planTab;
+              if (nextPlanId) activatePlan(nextPlanId, true, true);
+            }
+          });
+        });
+
+        // Per-panel zoom, pan & hotspot interactivity
+        panels.forEach((panel) => {
+          const viewport = panel.querySelector<HTMLElement>('[data-blueprint-viewport]');
+          const stage = panel.querySelector<HTMLElement>('[data-blueprint-stage]');
+          const btnIn = panel.querySelector<HTMLButtonElement>('[data-zoom-in]');
+          const btnOut = panel.querySelector<HTMLButtonElement>('[data-zoom-out]');
+          const btnReset = panel.querySelector<HTMLButtonElement>('[data-zoom-reset]');
+          const readout = panel.querySelector<HTMLElement>('[data-zoom-readout]');
+
+          let zoom = 1;
+          const MIN = 1;
+          const MAX = 2.6;
+          const STEP = 0.35;
+
+          const applyZoom = (next: number) => {
+            zoom = Math.max(MIN, Math.min(MAX, Number(next.toFixed(2))));
+            if (stage) {
+              stage.style.width = `${Math.round(zoom * 100)}%`;
+            }
+            if (readout) {
+              readout.textContent = `${formatNumber(Math.round(zoom * 100), locale)}%`;
+            }
+            if (btnOut) btnOut.disabled = zoom <= MIN + 0.01;
+            if (btnIn) btnIn.disabled = zoom >= MAX - 0.01;
+          };
+
+          applyZoom(1);
+
+          btnIn?.addEventListener('click', () => applyZoom(zoom + STEP));
+          btnOut?.addEventListener('click', () => applyZoom(zoom - STEP));
+          btnReset?.addEventListener('click', () => {
+            applyZoom(1);
+            viewport?.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
+          });
+
+          // Pointer drag-to-pan when zoomed
+          if (viewport) {
+            let isDown = false;
+            let startX = 0;
+            let startY = 0;
+            let scrollLeft = 0;
+            let scrollTop = 0;
+
+            viewport.addEventListener('pointerdown', (e) => {
+              if ((e.target as HTMLElement).closest('button, a')) return;
+              if (zoom <= 1.01) return;
+              isDown = true;
+              startX = e.clientX;
+              startY = e.clientY;
+              scrollLeft = viewport.scrollLeft;
+              scrollTop = viewport.scrollTop;
+              viewport.classList.add('is-panning');
+              viewport.setPointerCapture(e.pointerId);
+            });
+
+            viewport.addEventListener('pointermove', (e) => {
+              if (!isDown) return;
+              viewport.scrollLeft = scrollLeft - (e.clientX - startX);
+              viewport.scrollTop = scrollTop - (e.clientY - startY);
+            });
+
+            const endPan = () => {
+              isDown = false;
+              viewport.classList.remove('is-panning');
+            };
+
+            viewport.addEventListener('pointerup', endPan);
+            viewport.addEventListener('pointercancel', endPan);
+          }
+
+          // Interactive Hotspots
+          const hotspotBtns = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-hotspot-btn]'));
+          const detailCard = panel.querySelector<HTMLElement>('[data-hotspot-detail-card]');
+          const detailNum = panel.querySelector<HTMLElement>('[data-detail-num]');
+          const detailTitle = panel.querySelector<HTMLElement>('[data-detail-title]');
+          const detailBody = panel.querySelector<HTMLElement>('[data-detail-body]');
+          const detailLink = panel.querySelector<HTMLAnchorElement>('[data-detail-link]');
+
+          const selectHotspot = (btn: HTMLButtonElement) => {
+            hotspotBtns.forEach((b) =>
+              b.setAttribute('aria-pressed', b === btn ? 'true' : 'false')
+            );
+            if (!detailCard) return;
+
+            const idx = Number(btn.dataset.hotspotIndex || '0');
+            if (detailNum) detailNum.textContent = formatNumber(idx + 1, locale).padStart(2, locale === 'fa' ? '۰' : '0');
+            if (detailTitle) detailTitle.textContent = btn.dataset.hotspotLabel || '';
+            if (detailBody) detailBody.textContent = btn.dataset.hotspotDetail || '';
+            if (detailLink) {
+              const href = btn.dataset.hotspotHref || '';
+              if (href) {
+                detailLink.href = href;
+                detailLink.classList.remove('hidden');
+              } else {
+                detailLink.classList.add('hidden');
+              }
+            }
+            detailCard.classList.remove('hidden');
+          };
+
+          hotspotBtns.forEach((btn) => {
+            btn.addEventListener('click', () => selectHotspot(btn));
+          });
+
+          panel.querySelectorAll<HTMLButtonElement>('[data-hotspot-trigger]').forEach((trig) => {
+            trig.addEventListener('click', () => {
+              const target = hotspotBtns.find(
+                (b) => b.dataset.hotspotIndex === trig.dataset.hotspotTrigger
+              );
+              if (target) {
+                selectHotspot(target);
+                target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+              }
+            });
+          });
+        });
+      });
+  }
+
+  initFloorPlanExplorers();
+  document.addEventListener('astro:page-load', initFloorPlanExplorers);
+</script>

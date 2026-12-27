@@ -1,0 +1,18 @@
+# Dependencies & build output
+node_modules/
+dist/
+.astro/
+
+# Logs & OS files
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Temporary editor / CMS files
+.sveltia-tmp-*
+*.swp

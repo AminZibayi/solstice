@@ -1,0 +1,390 @@
+---
+import type { Locale } from '@/lib/i18n';
+import type { InquiryFormConfig } from '@/lib/form';
+
+interface Props {
+  locale: Locale;
+  formId?: string;
+  contactConfig: InquiryFormConfig;
+  initialProjectId?: string;
+  initialProjectTitle?: string;
+  compact?: boolean;
+  ui: {
+    form: {
+      title: string;
+      subtitle: string;
+      name: string;
+      email: string;
+      phone: string;
+      projectType: string;
+      budget: string;
+      message: string;
+      submit: string;
+      sending: string;
+      required: string;
+      invalidEmail: string;
+      privacyNote: string;
+      successTitle: string;
+      successDemo: string;
+      successLive: string;
+      errorTitle: string;
+      unitAttached: string;
+      options: {
+        projectType?: Record<string, string>;
+        budget?: Record<string, string>;
+        [key: string]: Record<string, string> | string | undefined;
+      };
+    };
+  };
+}
+
+const {
+  locale,
+  formId = 'solstice-inquiry-form',
+  contactConfig,
+  initialProjectId = '',
+  initialProjectTitle = '',
+  compact = false,
+  ui,
+} = Astro.props;
+
+const rawOptions = ui.form.options;
+const projectTypeMap =
+  rawOptions && typeof rawOptions.projectType === 'object' && rawOptions.projectType !== null
+    ? rawOptions.projectType
+    : (Object.fromEntries(
+        Object.entries(rawOptions || {}).filter(([, v]) => typeof v === 'string'),
+      ) as Record<string, string>);
+const projectTypeOptions = Object.entries(projectTypeMap);
+const hasInitialUnit = Boolean(initialProjectId || initialProjectTitle);
+---
+
+<form
+  id={formId}
+  data-inquiry-form
+  data-provider={contactConfig.formProvider}
+  data-endpoint={contactConfig.formEndpoint}
+  data-access-key={contactConfig.accessKey ?? ''}
+  data-demo-mode={String(contactConfig.demoMode)}
+  data-locale={locale}
+  data-label-submit={ui.form.submit}
+  data-label-sending={ui.form.sending}
+  data-success-title={ui.form.successTitle}
+  data-success-demo={ui.form.successDemo}
+  data-success-live={ui.form.successLive}
+  data-error-title={ui.form.errorTitle}
+  novalidate
+  class:list={['space-y-5', compact ? 'sm:space-y-4' : 'sm:space-y-6']}
+>
+  <!-- Hidden project & UTM attribution fields -->
+  <input type="hidden" name="locale" value={locale} />
+  <input type="hidden" name="project_id" value={initialProjectId} />
+  <input type="hidden" name="project_title" value={initialProjectTitle} />
+  <input type="hidden" name="utm_source" value="" />
+  <input type="hidden" name="utm_medium" value="" />
+  <input type="hidden" name="utm_campaign" value="" />
+  <input type="hidden" name="utm_term" value="" />
+  <input type="hidden" name="utm_content" value="" />
+  <input type="hidden" name="landing_page" value="" />
+  <input type="hidden" name="referrer" value="" />
+
+  <!-- Attached unit/project badge -->
+  <div
+    data-project-badge
+    hidden={!hasInitialUnit}
+    class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-full bg-[var(--c-sky-soft)] text-[var(--c-ink)] text-xs font-medium border border-[var(--c-line)]"
+  >
+    <span class="flex items-center gap-2">
+      <span class="unit-dot w-2 h-2 rounded-full bg-[var(--c-plum)] shrink-0"></span>
+      <span>{ui.form.unitAttached}:</span>
+      <span data-project-badge-text class="font-semibold">
+        {[initialProjectId, initialProjectTitle].filter(Boolean).join(' · ')}
+      </span>
+    </span>
+  </div>
+
+  <div class:list={['grid grid-cols-1 gap-5', compact ? 'sm:grid-cols-2' : 'sm:grid-cols-2']}>
+    <div>
+      <label for={`${formId}-name`} class="block text-xs uppercase tracking-[0.14em] text-[var(--c-muted)] mb-2 rtl:tracking-normal rtl:normal-case">
+        {ui.form.name} *
+      </label>
+      <input
+        id={`${formId}-name`}
+        name="name"
+        type="text"
+        required
+        autocomplete="name"
+        placeholder=" "
+        aria-invalid="false"
+        data-error={`${formId}-name-err`}
+        class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[var(--c-canvas)] text-[var(--c-ink)] border border-[var(--c-line)] focus:border-[var(--c-ink)] focus:outline-none transition-colors"
+      />
+      <p id={`${formId}-name-err`} class="field-error">{ui.form.required}</p>
+    </div>
+
+    <div>
+      <label for={`${formId}-email`} class="block text-xs uppercase tracking-[0.14em] text-[var(--c-muted)] mb-2 rtl:tracking-normal rtl:normal-case">
+        {ui.form.email} *
+      </label>
+      <input
+        id={`${formId}-email`}
+        name="email"
+        type="email"
+        required
+        autocomplete="email"
+        dir="ltr"
+        placeholder=" "
+        aria-invalid="false"
+        data-error={`${formId}-email-err`}
+        class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[var(--c-canvas)] text-[var(--c-ink)] border border-[var(--c-line)] focus:border-[var(--c-ink)] focus:outline-none transition-colors text-start"
+      />
+      <p id={`${formId}-email-err`} class="field-error">{ui.form.invalidEmail}</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+    <div>
+      <label for={`${formId}-phone`} class="block text-xs uppercase tracking-[0.14em] text-[var(--c-muted)] mb-2 rtl:tracking-normal rtl:normal-case">
+        {ui.form.phone}
+      </label>
+      <input
+        id={`${formId}-phone`}
+        name="phone"
+        type="tel"
+        autocomplete="tel"
+        dir="ltr"
+        placeholder=" "
+        aria-invalid="false"
+        class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[var(--c-canvas)] text-[var(--c-ink)] border border-[var(--c-line)] focus:border-[var(--c-ink)] focus:outline-none transition-colors text-start"
+      />
+    </div>
+
+    <div>
+      <label for={`${formId}-type`} class="block text-xs uppercase tracking-[0.14em] text-[var(--c-muted)] mb-2 rtl:tracking-normal rtl:normal-case">
+        {ui.form.projectType}
+      </label>
+      <select
+        id={`${formId}-type`}
+        name="projectType"
+        aria-invalid="false"
+        class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-[var(--c-canvas)] text-[var(--c-ink)] border border-[var(--c-line)] focus:border-[var(--c-ink)] focus:outline-none transition-colors"
+      >
+        {
+          projectTypeOptions.map(([val, label]) => (
+            <option value={val}>{label}</option>
+          ))
+        }
+      </select>
+    </div>
+  </div>
+
+  <div>
+    <label for={`${formId}-message`} class="block text-xs uppercase tracking-[0.14em] text-[var(--c-muted)] mb-2 rtl:tracking-normal rtl:normal-case">
+      {ui.form.message} *
+    </label>
+    <textarea
+      id={`${formId}-message`}
+      name="message"
+      rows={compact ? 3 : 4}
+      required
+      placeholder=" "
+      aria-invalid="false"
+      data-error={`${formId}-msg-err`}
+      class="w-full px-4 py-3 rounded-xl bg-[var(--c-canvas)] text-[var(--c-ink)] border border-[var(--c-line)] focus:border-[var(--c-ink)] focus:outline-none transition-colors resize-y"
+    ></textarea>
+    <p id={`${formId}-msg-err`} class="field-error">{ui.form.required}</p>
+  </div>
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+    <p class="text-xs text-[var(--c-muted)] max-w-md">{ui.form.privacyNote}</p>
+    <button
+      type="submit"
+      data-submit-btn
+      class="inline-flex items-center justify-center gap-3 px-7 py-3.5 min-h-[48px] rounded-full bg-[var(--c-plum)] text-[var(--c-on-plum)] text-sm font-medium hover:opacity-90 disabled:opacity-60 transition-opacity cursor-pointer shrink-0"
+    >
+      <span data-submit-label>{ui.form.submit}</span>
+      <svg viewBox="0 0 16 16" class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Result banner -->
+  <div
+    data-form-status
+    role="status"
+    aria-live="polite"
+    hidden
+    class="rounded-2xl border px-5 py-4 text-sm space-y-1"
+  >
+    <p data-form-status-title class="font-medium"></p>
+    <p data-form-status-body class="text-xs opacity-90"></p>
+  </div>
+</form>
+
+<style>
+  :global(:root[data-theme='dusk']) .unit-dot {
+    background-color: var(--c-blush);
+  }
+</style>
+
+<script>
+  import { hydrateFormUtm } from '@/lib/utm';
+  import { submitInquiry, type FormProvider } from '@/lib/form';
+
+  const linkError = (el: HTMLElement, shown: boolean) => {
+    const errorId = el.dataset.error;
+    if (!errorId) return;
+    const ids = (el.getAttribute('aria-describedby') || '')
+      .split(/\s+/)
+      .filter((id) => id && id !== errorId);
+    if (shown) ids.push(errorId);
+    if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+    else el.removeAttribute('aria-describedby');
+  };
+
+  function setupForms() {
+    const forms = document.querySelectorAll<HTMLFormElement>('form[data-inquiry-form]');
+    forms.forEach((form) => {
+      if (form.dataset.bound === 'true') return;
+      form.dataset.bound = 'true';
+
+      hydrateFormUtm(form);
+
+      const syncField = (el: Element) => {
+        if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement)) {
+          return;
+        }
+        if (el.type === 'hidden') return;
+        const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+        const invalid = supportsUserInvalid
+          ? el.matches(':user-invalid')
+          : el.classList.contains('user-invalid-fallback');
+        el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+        linkError(el, invalid);
+      };
+
+      form.addEventListener(
+        'blur',
+        (e) => {
+          const el = e.target;
+          if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) {
+            if (!CSS.supports('selector(:user-invalid)')) {
+              el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+            }
+            syncField(el);
+          }
+        },
+        true,
+      );
+
+      form.addEventListener('input', (e) => {
+        const el = e.target;
+        if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+          if (!CSS.supports('selector(:user-invalid)') && el.classList.contains('user-invalid-fallback')) {
+            el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+          }
+          syncField(el);
+        }
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hydrateFormUtm(form);
+
+        // Trigger validation & focus first invalid control
+        const controls = Array.from(form.elements).filter(
+          (el): el is HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement =>
+            (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) &&
+            el.type !== 'hidden',
+        );
+
+        let firstInvalid: HTMLElement | null = null;
+        for (const control of controls) {
+          if (!control.validity.valid) {
+            control.classList.add('user-invalid-fallback');
+            control.setAttribute('aria-invalid', 'true');
+            linkError(control, true);
+            if (!firstInvalid) firstInvalid = control;
+          } else {
+            control.classList.remove('user-invalid-fallback');
+            control.setAttribute('aria-invalid', 'false');
+            linkError(control, false);
+          }
+        }
+
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+
+        const btn = form.querySelector<HTMLButtonElement>('[data-submit-btn]');
+        const label = form.querySelector<HTMLElement>('[data-submit-label]');
+        const statusBox = form.querySelector<HTMLElement>('[data-form-status]');
+        const statusTitle = form.querySelector<HTMLElement>('[data-form-status-title]');
+        const statusBody = form.querySelector<HTMLElement>('[data-form-status-body]');
+
+        if (btn) btn.disabled = true;
+        if (label) label.textContent = form.dataset.labelSending || 'Sending...';
+
+        const fd = new FormData(form);
+        const payload = {
+          name: String(fd.get('name') || ''),
+          email: String(fd.get('email') || ''),
+          phone: String(fd.get('phone') || ''),
+          projectType: String(fd.get('projectType') || ''),
+          message: String(fd.get('message') || ''),
+          locale: String(fd.get('locale') || 'en'),
+          projectId: String(fd.get('project_id') || ''),
+          projectTitle: String(fd.get('project_title') || ''),
+          utm_source: String(fd.get('utm_source') || ''),
+          utm_medium: String(fd.get('utm_medium') || ''),
+          utm_campaign: String(fd.get('utm_campaign') || ''),
+          utm_term: String(fd.get('utm_term') || ''),
+          utm_content: String(fd.get('utm_content') || ''),
+          landing_page: String(fd.get('landing_page') || ''),
+          referrer: String(fd.get('referrer') || ''),
+        };
+
+        const config = {
+          formProvider: (form.dataset.provider || 'generic') as FormProvider,
+          formEndpoint: form.dataset.endpoint || '',
+          accessKey: form.dataset.accessKey || '',
+          demoMode: form.dataset.demoMode === 'true',
+        };
+
+        const result = await submitInquiry(config, payload);
+
+        if (statusBox && statusTitle && statusBody) {
+          statusBox.hidden = false;
+          if (result.ok) {
+            statusBox.className =
+              'rounded-2xl border border-[var(--c-success)]/40 bg-[var(--c-success)]/10 text-[var(--c-ink)] px-5 py-4 text-sm space-y-1';
+            statusTitle.textContent = form.dataset.successTitle || 'Received';
+            statusBody.textContent =
+              result.mode === 'demo'
+                ? form.dataset.successDemo || result.message
+                : form.dataset.successLive || result.message;
+            form.reset();
+            controls.forEach((c) => {
+              c.classList.remove('user-invalid-fallback');
+              c.setAttribute('aria-invalid', 'false');
+              linkError(c, false);
+            });
+          } else {
+            statusBox.className =
+              'rounded-2xl border border-[var(--c-error)]/40 bg-[var(--c-error-bg)] text-[var(--c-error)] px-5 py-4 text-sm space-y-1';
+            statusTitle.textContent = form.dataset.errorTitle || 'Error';
+            statusBody.textContent = result.message;
+          }
+        }
+
+        if (btn) btn.disabled = false;
+        if (label) label.textContent = form.dataset.labelSubmit || 'Submit';
+      });
+    });
+  }
+
+  setupForms();
+  document.addEventListener('astro:after-swap', setupForms);
+</script>

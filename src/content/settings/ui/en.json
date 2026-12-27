@@ -1,0 +1,132 @@
+{
+  "id": "en",
+  "locale": "en",
+  "nav": {
+    "home": "Home",
+    "projects": "Projects",
+    "floorPlans": "Floor Plans",
+    "contact": "Contact",
+    "bookConsultation": "Private Consultation",
+    "menu": "Menu",
+    "close": "Close",
+    "skipToContent": "Skip to main content",
+    "toggleDawn": "Dawn",
+    "toggleDusk": "Dusk",
+    "switchLocale": "فارسی",
+    "backToTop": "Back to top"
+  },
+  "preloader": {
+    "skipLabel": "Skip intro",
+    "subtitle": "Tehran · Lavasan · Caspian"
+  },
+  "sundial": {
+    "scrollLabel": "Solar progress",
+    "topLabel": "Top",
+    "chapters": [
+      "Arrival",
+      "Geography",
+      "Passage",
+      "Typologies",
+      "Disciplines",
+      "Materiality",
+      "Craft",
+      "Dossier",
+      "Twilight"
+    ]
+  },
+  "filters": {
+    "all": "All",
+    "typology": "Typology",
+    "status": "Status",
+    "location": "Location",
+    "bedrooms": "Suites",
+    "sort": "Sort by",
+    "sortNewest": "Newest first",
+    "sortAreaDesc": "Largest area",
+    "sortAreaAsc": "Smallest area",
+    "reset": "Reset filters",
+    "resultsCount": "{count} works displayed",
+    "resultsCountOne": "{count} work displayed",
+    "emptyTitle": "No projects match this selection",
+    "emptyDesc": "Adjust typology, location, or status filters to explore the full monograph archive."
+  },
+  "project": {
+    "area": "Built Area",
+    "terrace": "Terrace Area",
+    "garden": "Courtyard & Garden",
+    "bedrooms": "Suites",
+    "floors": "Levels",
+    "year": "Year",
+    "client": "Commission",
+    "location": "Location",
+    "status": "Status",
+    "highlights": "Architectural Highlights",
+    "specs": "Technical Specifications",
+    "viewFloorPlan": "Explore Floor Plan",
+    "requestDossier": "Request Private Dossier",
+    "similarTitle": "Selected Related Works",
+    "backToProjects": "All Projects",
+    "breadcrumbHome": "Home",
+    "breadcrumbProjects": "Projects",
+    "gallery": "Selected Plates",
+    "brochureNote": "Private specification dossiers and drawing packages are prepared upon verified consultation."
+  },
+  "floorPlans": {
+    "levelSelect": "Select Architectural Plate",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "resetZoom": "Reset view",
+    "roomSchedule": "Spatial Program & Area Schedule",
+    "code": "Ref",
+    "roomName": "Space",
+    "areaSqm": "Area (m²)",
+    "viewProject": "View related project",
+    "compassNorth": "N",
+    "scale": "Scale",
+    "hotspotsHint": "Select numbered pins on the drawing to jump directly to matching residences and courtyards."
+  },
+  "form": {
+    "title": "Private Architectural Inquiry",
+    "subtitle": "Share the contours of your site, brief, or preferred residence. Our senior principals respond within one business day.",
+    "name": "Full Name",
+    "email": "Email Address",
+    "phone": "Phone or WhatsApp",
+    "projectType": "Commission Type",
+    "budget": "Estimated Investment",
+    "message": "Project Brief & Notes",
+    "submit": "Submit Inquiry",
+    "sending": "Sending inquiry…",
+    "required": "Please complete all required fields.",
+    "invalidEmail": "Please enter a valid email address.",
+    "privacyNote": "Your details are held in strict confidence by Solstice Architects and never shared with third parties.",
+    "successTitle": "Inquiry received",
+    "successDemo": "Demo mode is active: your message was validated locally and captured with attribution metadata. Configure a live endpoint in site settings to dispatch emails.",
+    "successLive": "Thank you. A principal architect will contact you shortly with the requested dossier.",
+    "errorTitle": "Unable to send inquiry",
+    "unitAttached": "Reference Attached",
+    "options": {
+      "projectType": {
+        "courtyard-villa": "Private Courtyard Villa",
+        "residential-block": "Boutique Residential Block",
+        "penthouse-duplex": "Penthouse & Baharkhab Duplex",
+        "cultural-pavilion": "Cultural or Hospitality Pavilion",
+        "dossier": "Existing Residence Dossier"
+      },
+      "budget": {
+        "under-1m": "Under $1.5M equivalent",
+        "1m-3m": "$1.5M – $3M equivalent",
+        "3m-6m": "$3M – $6M equivalent",
+        "over-6m": "Above $6M equivalent",
+        "undisclosed": "Prefer to discuss privately"
+      }
+    }
+  },
+  "footer": {
+    "studioLabel": "Tehran Studio",
+    "callLabel": "Direct Line",
+    "rights": "Solstice Architects. All rights reserved.",
+    "cmsLink": "Editorial CMS",
+    "credit": "Crafted with daylight, brick & restraint",
+    "officeHours": "Saturday – Wednesday, 09:30 – 18:30 IRST"
+  }
+}
