@@ -224,13 +224,27 @@ const localeHref = switchLocaleUrl(currentUrl, otherLocale);
               aria-expanded="false"
               aria-controls={`hotspot-card-${pin.id}`}
               aria-label={pin.title}
+              data-label-open={pin.title}
+              data-label-close={locale === 'fa' ? `بستن ${pin.title}` : `Close ${pin.title}`}
               data-hotspot-trigger={pin.id}
               class="hotspot-trigger group relative flex items-center justify-center w-11 h-11 rounded-full cursor-pointer focus-visible:outline-white"
             >
               <span class="hotspot-pulse absolute inset-1 rounded-full border border-[#FAF9F4]/65 pointer-events-none"></span>
-              <span class="absolute inset-1.5 rounded-full bg-[#FAF9F4]/28 backdrop-blur-sm border border-[#FAF9F4]/85 transition-transform duration-300 group-hover:scale-110"></span>
-              <span class="relative flex items-center justify-center w-5 h-5 rounded-full bg-[var(--c-plum)] text-[#FAF9F4] text-[10px] font-medium shadow-md tabular-nums">
-                {locale === 'fa' ? ['۱', '۲', '۳'][idx] ?? idx + 1 : idx + 1}
+              <span class="hotspot-halo absolute inset-1.5 rounded-full bg-[#FAF9F4]/28 backdrop-blur-sm border border-[#FAF9F4]/85 transition-all duration-300 group-hover:scale-110"></span>
+              <span class="hotspot-core relative flex items-center justify-center rounded-full bg-[var(--c-plum)] text-[#FAF9F4] shadow-md">
+                <span class="hotspot-num text-[10px] font-medium tabular-nums">
+                  {locale === 'fa' ? ['۱', '۲', '۳'][idx] ?? idx + 1 : idx + 1}
+                </span>
+                <svg
+                  viewBox="0 0 16 16"
+                  class="hotspot-x-icon w-3.5 h-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  aria-hidden="true"
+                >
+                  <path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round" />
+                </svg>
               </span>
             </button>
           </div>
@@ -421,6 +435,53 @@ const localeHref = switchLocaleUrl(currentUrl, otherLocale);
     opacity: 0;
   }
 
+  .hotspot-core {
+    width: 1.25rem;
+    height: 1.25rem;
+    transition:
+      width 300ms cubic-bezier(0.25, 1, 0.5, 1),
+      height 300ms cubic-bezier(0.25, 1, 0.5, 1),
+      background-color 280ms cubic-bezier(0.25, 1, 0.5, 1),
+      color 280ms cubic-bezier(0.25, 1, 0.5, 1),
+      box-shadow 280ms ease;
+  }
+  .hotspot-num,
+  .hotspot-x-icon {
+    position: absolute;
+    transition:
+      opacity 220ms cubic-bezier(0.25, 1, 0.5, 1),
+      transform 320ms cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .hotspot-num {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  .hotspot-x-icon {
+    opacity: 0;
+    transform: scale(0.45) rotate(-90deg);
+  }
+
+  .hero-hotspot-pin[data-open='true'] .hotspot-halo {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  .hero-hotspot-pin[data-open='true'] .hotspot-core {
+    width: 2.375rem;
+    height: 2.375rem;
+    background-color: #faf9f4;
+    color: #17233b;
+    border: 1px solid rgba(23, 35, 59, 0.14);
+    box-shadow: 0 10px 24px rgba(20, 5, 14, 0.18);
+  }
+  .hero-hotspot-pin[data-open='true'] .hotspot-num {
+    opacity: 0;
+    transform: scale(0.45) rotate(90deg);
+  }
+  .hero-hotspot-pin[data-open='true'] .hotspot-x-icon {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
   .hero-hotspot-pin {
     left: var(--pin-x);
     top: var(--pin-y);
@@ -549,6 +610,11 @@ const localeHref = switchLocaleUrl(currentUrl, otherLocale);
   .hotspot-card[data-side='left'] .hotspot-close {
     right: -52px;
   }
+  @media (min-width: 640px) {
+    .hotspot-close {
+      display: none;
+    }
+  }
   @media (max-width: 639px) {
     .hotspot-card[data-side='right'] .hotspot-close,
     .hotspot-card[data-side='left'] .hotspot-close {
@@ -581,7 +647,6 @@ const localeHref = switchLocaleUrl(currentUrl, otherLocale);
       const vh = window.innerHeight;
       const cardW = card.offsetWidth || Math.min(vw * 0.82, 296);
       const cardH = card.offsetHeight || 318;
-      const gap = 58;
 
       if (vw < 640) {
         const left = Math.max(16, Math.min(vw - cardW - 16, (vw - cardW) / 2));
@@ -592,23 +657,21 @@ const localeHref = switchLocaleUrl(currentUrl, otherLocale);
         return;
       }
 
-      // Place card beside the pin with room so the floating outside X clears the pin cleanly
+      // Place card tightly beside the morphed X pin (matching ERA reference)
       const preferLeft = rect.left + rect.width / 2 > vw * 0.56;
-      const pinClear = 76;
+      const pinClear = 20;
       let side = preferLeft ? 'left' : 'right';
       let left = side === 'left' ? rect.left - cardW - pinClear : rect.right + pinClear;
 
-      if (side === 'right' && left + cardW + 24 > vw) {
+      if (side === 'right' && left + cardW + 20 > vw) {
         side = 'left';
         left = rect.left - cardW - pinClear;
-      } else if (side === 'left' && left - gap < 12) {
+      } else if (side === 'left' && left < 20) {
         side = 'right';
         left = rect.right + pinClear;
       }
 
-      // Make sure the outside floating X button always stays inside viewport bounds
-      if (side === 'right') left = Math.max(gap + 8, Math.min(vw - cardW - 20, left));
-      if (side === 'left') left = Math.max(20, Math.min(vw - cardW - gap - 8, left));
+      left = Math.max(20, Math.min(vw - cardW - 20, left));
 
       let top = rect.top + rect.height / 2 - cardH / 2;
       top = Math.max(82, Math.min(vh - cardH - 28, top));
@@ -628,7 +691,10 @@ const localeHref = switchLocaleUrl(currentUrl, otherLocale);
       const trigger = getTrigger(openId);
       const wrap = getWrap(openId);
       if (card) card.dataset.open = 'false';
-      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      if (trigger) {
+        trigger.setAttribute('aria-expanded', 'false');
+        if (trigger.dataset.labelOpen) trigger.setAttribute('aria-label', trigger.dataset.labelOpen);
+      }
       if (wrap) wrap.dataset.open = 'false';
       openId = null;
     };
@@ -646,13 +712,14 @@ const localeHref = switchLocaleUrl(currentUrl, otherLocale);
       positionCard(card, trigger);
       card.dataset.open = 'true';
       trigger.setAttribute('aria-expanded', 'true');
+      if (trigger.dataset.labelClose) trigger.setAttribute('aria-label', trigger.dataset.labelClose);
       if (wrap) wrap.dataset.open = 'true';
       openId = id;
     };
 
     const scheduleClose = () => {
       if (closeTimer) clearTimeout(closeTimer);
-      closeTimer = setTimeout(() => closeAll(), 180);
+      closeTimer = setTimeout(() => closeAll(), 220);
     };
 
     document.querySelectorAll('[data-hotspot-trigger]').forEach((trigger) => {
