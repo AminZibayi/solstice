@@ -188,8 +188,8 @@ importers:
         specifier: ^6.0.0
         version: 6.0.0
       '@fontsource-variable/parastoo':
-        specifier: ^6.0.1
-        version: 6.0.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource/amiri':
         specifier: ^5.2.8
         version: 5.3.1
@@ -669,8 +669,8 @@ packages:
   '@fontsource-variable/estedad@6.0.0':
     resolution: {integrity: sha512-18anEUzCiwiQUEtJQFxDy5yZhb5vuwsZpf1l2lPgCZOZf9bgHYJOv4ptA7KwC5+IAJL0mQWPFEk2dpST64ye/w==}
 
-  '@fontsource-variable/parastoo@6.0.1':
-    resolution: {integrity: sha512-S6497t/0g+XOz/Cvr/BqqJdTFplLHXwlXtOpQVqLs7UpRaWmXmv1dAQxyVyYWAi23PkDSSqZyo7Le7zkRbmj/g==}
+  '@fontsource-variable/parastoo@6.0.0':
+    resolution: {integrity: sha512-nnUrqb1uPqy1O9krpvkWSWqdYRnJZwA5OrTv8zDhWDnIEBrX0AKhQyxe1k7Ziz0H7pWkigmbQWyWR5uyW+b8Ew==}
 
   '@fontsource/amiri@5.3.1':
     resolution: {integrity: sha512-WJyNWpCMseN5D6Mazjw+4uomW6pf5dceZ4s+O8Rgpx1a1wrUxphOltmY9PYvuQWULWPKu5bswfmcX+vD5uRKVQ==}
@@ -3755,7 +3755,7 @@ snapshots:
 
   '@fontsource-variable/estedad@6.0.0': {}
 
-  '@fontsource-variable/parastoo@6.0.1': {}
+  '@fontsource-variable/parastoo@6.0.0': {}
 
   '@fontsource/amiri@5.3.1': {}
 
