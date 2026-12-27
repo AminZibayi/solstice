@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import { resolveImage } from '@/lib/media';
+import BrandEmblem from '@/components/chrome/BrandEmblem.astro';
 import { localizePath, type Locale } from '@/lib/i18n';
 
 interface Beat {
@@ -30,137 +31,301 @@ interface Props {
 }
 
 const { locale, data } = Astro.props;
-const totalLabel = locale === 'fa' ? '۰۴' : `0${data.beats.length}`;
-const startLabel = locale === 'fa' ? '۰۱' : '01';
+const imgCourtyard = resolveImage(data.beats[1]?.image || 'interior-living.png') || resolveImage('courtyard-arch.png');
+const imgHorizon = resolveImage(data.beats[2]?.image || 'terrace-horizon.png') || resolveImage('interior-suite.png');
+const ringText = locale === 'fa' ? 'سولستیس • معماری •' : 'SOLSTICE • ARCHITECTS •';
+
+const leftDists = data.distances.slice(0, 3);
+const rightDists = data.distances.slice(3, 6);
+const petals = [
+  { start: '18%', top: '12%', delay: '0s', dur: '11s' },
+  { start: '34%', top: '26%', delay: '2.2s', dur: '13s' },
+  { start: '51%', top: '8%', delay: '4.1s', dur: '10.5s' },
+  { start: '67%', top: '22%', delay: '1.4s', dur: '12.5s' },
+  { start: '79%', top: '14%', delay: '3.3s', dur: '11.8s' },
+  { start: '90%', top: '28%', delay: '0.8s', dur: '14s' },
+];
 ---
 
+<!-- THE SIGNATURE SHOWSTOPPER: Edge-to-edge open-canvas horizontal manifesto with cascading magenta bougainvillea (ZERO white cards!) -->
 <section
   id="chapter-story"
   data-chapter-label={data.chapterLabel}
+  data-surface="light"
   data-horizontal-chapter
-  data-total-beats={String(data.beats.length)}
-  class="bg-[var(--c-sky-soft)] text-[var(--c-ink)] overflow-x-clip"
+  data-total-beats="4"
+  class="bg-[var(--c-canvas)] text-[var(--c-ink)] overflow-x-clip"
 >
-  <!-- Pinned Horizontal Track (works smoothly on BOTH mobile 390px+ and desktop) -->
   <div
     data-horizontal-pin
-    class="relative min-h-[100svh] flex flex-col justify-between pt-20 sm:pt-24 pb-10 sm:pb-12"
+    class="relative min-h-[100svh] flex flex-col justify-between overflow-hidden"
   >
-    <!-- Top Progress Header -->
-    <div class="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4 shrink-0">
-      <p class="text-xs uppercase tracking-[0.2em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
-        {data.chapterLabel}
-      </p>
-      <div class="flex items-center gap-3 text-xs tabular-nums">
-        <span data-horizontal-index class="font-medium text-[var(--c-ink)]">{startLabel}</span>
-        <span class="w-16 sm:w-24 h-px bg-[var(--c-line)] relative overflow-hidden">
+    <!-- Delicate floating CSS magenta petals -->
+    <div class="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden="true">
+      {
+        petals.map((p) => (
           <span
-            data-horizontal-progress
-            class="absolute inset-0 bg-[var(--c-ink)] origin-start"
-            style="transform: scaleX(0.2);"
-          ></span>
-        </span>
-        <span class="text-[var(--c-muted)]">{totalLabel}</span>
-      </div>
+            class="botanical-petal absolute w-2.5 h-1.5 rounded-full bg-[#B42A66]/65"
+            style={`inset-inline-start: ${p.start}; top: ${p.top}; animation-delay: ${p.delay}; animation-duration: ${p.dur};`}
+          />
+        ))
+      }
     </div>
 
-    <!-- Horizontal Viewport -->
-    <div data-horizontal-viewport class="w-full overflow-hidden my-auto py-6 sm:py-8">
+    <!-- Horizontal Track Viewport -->
+    <div data-horizontal-viewport class="relative z-10 w-full flex-1 flex items-center overflow-hidden">
       <div
         data-horizontal-track
-        class="horizontal-track flex flex-nowrap items-stretch gap-5 sm:gap-8 px-5 sm:px-8 lg:px-12 w-max"
+        class="horizontal-track flex flex-nowrap items-stretch h-full w-max"
       >
-        {
-          data.beats.map((beat) => {
-            const img = beat.image ? resolveImage(beat.image) : undefined;
-            return (
-              <article class="horizontal-card w-[86vw] sm:w-[70vw] lg:w-[46vw] max-w-[680px] shrink-0 rounded-[1.75rem] bg-[var(--c-surface)] border border-[var(--c-line)] overflow-hidden flex flex-col shadow-sm">
-                {img && (
-                  <div class="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden bg-[var(--c-sky)]">
+        <!-- SPREAD 1: Iconic towering condensed manifesto beneath real live-moving alpha bougainvillea videos -->
+        <div
+          data-h-spread
+          class="relative w-[100vw] min-h-[100svh] shrink-0 flex flex-col justify-center px-8 sm:px-14 lg:px-20 pt-24 pb-16 overflow-hidden"
+        >
+          <video
+            data-live-flower-video
+            data-h-botanical="160"
+            poster="/era-assets/flowers/bougainvillea-01-poster.webp"
+            loop
+            muted
+            playsinline
+            preload="none"
+            aria-hidden="true"
+            class="pointer-events-none select-none absolute -top-10 start-[-4.2rem] sm:start-[-3rem] w-[240px] sm:w-[390px] lg:w-[460px] h-auto z-20 object-contain"
+          >
+            <source src="/era-assets/flowers/bougainvillea-01.webm" type="video/webm" />
+          </video>
+
+          <video
+            data-live-flower-video
+            data-h-botanical="-130"
+            poster="/era-assets/flowers/bougainvillea-02-poster.webp"
+            loop
+            muted
+            playsinline
+            preload="none"
+            aria-hidden="true"
+            class="pointer-events-none select-none hidden md:block absolute -top-12 end-[-4.5rem] w-[300px] lg:w-[400px] h-auto z-20 opacity-92 object-contain"
+          >
+            <source src="/era-assets/flowers/bougainvillea-02.webm" type="video/webm" />
+          </video>
+
+          <div class="relative z-10 max-w-[1080px] mx-auto text-center space-y-4">
+            <p class="text-[11px] uppercase tracking-[0.26em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
+              {data.chapterLabel}
+            </p>
+            <h2 class="font-condensed-serif text-[clamp(2.9rem,8.6vw,8rem)] leading-[0.86] text-[var(--c-ink)] rtl:leading-[1.2]">
+              {
+                locale === 'fa' ? (
+                  <>
+                    <span class="block">معماری سولستیس</span>
+                    <span class="block">تنها فضاهای یگانه</span>
+                    <span class="block">برای نور و آرامش</span>
+                  </>
+                ) : (
+                  <>
+                    <span class="block">SOLSTICE ARCHITECTS</span>
+                    <span class="block">ONLY BESPOKE SPACES</span>
+                    <span class="block">CRAFTED FOR LIGHT</span>
+                  </>
+                )
+              }
+            </h2>
+            <p class="font-accent text-[clamp(2rem,4.5vw,3.5rem)] text-[var(--c-plum)] py-1 dusk-blush">
+              {data.beats[0]?.scriptWord || (locale === 'fa' ? 'هشتی و حوض' : 'hashti & silence')}
+            </p>
+            <p class="mx-auto max-w-lg text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
+              {data.beats[0]?.body}
+            </p>
+          </div>
+        </div>
+
+        <!-- SPREAD 2: Sculptural full-height arch photo + live alpha bougainvillea video -->
+        <div
+          data-h-spread
+          class="relative w-[96vw] sm:w-[92vw] lg:w-[88vw] min-h-[100svh] shrink-0 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-14 px-6 sm:px-12 lg:px-16 pt-24 pb-16 overflow-hidden"
+        >
+          <video
+            data-live-flower-video
+            data-h-botanical="110"
+            poster="/era-assets/flowers/bougainvillea-04-poster.webp"
+            loop
+            muted
+            playsinline
+            preload="none"
+            aria-hidden="true"
+            class="pointer-events-none select-none absolute -top-8 end-0 sm:end-8 w-[180px] sm:w-[270px] lg:w-[320px] h-auto z-20 object-contain"
+          >
+            <source src="/era-assets/flowers/bougainvillea-04.webm" type="video/webm" />
+          </video>
+
+          <div class="lg:col-span-6 space-y-5 relative z-10 order-2 lg:order-1">
+            <p class="text-[11px] uppercase tracking-[0.22em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
+              {data.beats[1]?.index} — {data.beats[1]?.eyebrow}
+            </p>
+            <h3 class="font-condensed-serif text-[clamp(2.4rem,6vw,5.4rem)] leading-[0.9] text-[var(--c-ink)] rtl:leading-[1.25]">
+              {data.beats[1]?.title}
+            </h3>
+            <p class="max-w-md text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
+              {data.beats[1]?.body}
+            </p>
+          </div>
+
+          <div class="lg:col-span-6 order-1 lg:order-2 flex justify-center">
+            <div class="arch-top relative w-full max-w-[460px] aspect-[4/5] max-h-[58svh] sm:max-h-[68svh] overflow-hidden bg-[var(--c-sky-soft)]">
+              {
+                imgCourtyard && (
+                  <div data-h-parallax="8" class="w-[116%] h-full -ms-[8%]">
                     <Picture
-                      src={img}
-                      alt={beat.title}
+                      src={imgCourtyard}
+                      alt={data.beats[1]?.title || ''}
                       formats={['webp']}
                       fallbackFormat="webp"
                       widths={[480, 760, 1080]}
-                      sizes="(max-width: 640px) 86vw, (max-width: 1024px) 70vw, 46vw"
+                      sizes="(max-width: 1024px) 88vw, 42vw"
                       class="w-full h-full object-cover object-center"
                     />
                   </div>
-                )}
+                )
+              }
+            </div>
+          </div>
+        </div>
 
-                <div class:list={['p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-5 flex-1', !img && 'py-10 sm:py-14 justify-center']}>
-                  <div class="space-y-3">
-                    <div class="flex items-center gap-3 text-xs uppercase tracking-[0.18em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
-                      <span class="font-medium text-[var(--c-ink)] tabular-nums">{beat.index}</span>
-                      <span class="w-6 h-px bg-[var(--c-line)]"></span>
-                      <span>{beat.eyebrow}</span>
-                    </div>
-
-                    <h3 class="font-display text-2xl sm:text-3xl lg:text-[2.2rem] leading-[1.14] text-[var(--c-ink)] rtl:leading-[1.35]">
-                      {beat.title}
-                    </h3>
-
-                    {beat.scriptWord && (
-                      <p class="font-accent text-2xl sm:text-3xl text-[var(--c-plum)] py-1 leading-[1.4] dusk-blush">
-                        {beat.scriptWord}
-                      </p>
-                    )}
-
-                    <p class="text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
-                      {beat.body}
-                    </p>
-                  </div>
-
-                  {beat.ctaLabel && beat.ctaHref && (
-                    <div class="pt-2">
-                      <a
-                        href={localizePath(beat.ctaHref, locale)}
-                        class="inline-flex items-center gap-2.5 px-6 py-3 min-h-[44px] rounded-full bg-[var(--c-plum)] text-[var(--c-on-plum)] text-xs font-medium uppercase tracking-[0.1em] hover:opacity-90 transition-opacity rtl:tracking-normal rtl:normal-case"
-                      >
-                        <span>{beat.ctaLabel}</span>
-                        <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                          <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                      </a>
-                    </div>
-                  )}
+        <!-- SPREAD 3: Dramatic horizon photo + HUGE thin circular magnetic data-arc ring -->
+        <div
+          data-h-spread
+          class="relative w-[96vw] sm:w-[92vw] lg:w-[88vw] min-h-[100svh] shrink-0 flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-14 px-6 sm:px-12 lg:px-16 pt-24 pb-16 overflow-hidden"
+        >
+          <div class="relative w-full lg:w-[62%] aspect-[16/10] max-h-[58svh] overflow-hidden bg-[var(--c-sky)]">
+            {
+              imgHorizon && (
+                <div data-h-parallax="-8" class="w-[116%] h-full -ms-[8%]">
+                  <Picture
+                    src={imgHorizon}
+                    alt={data.beats[2]?.title || ''}
+                    formats={['webp']}
+                    fallbackFormat="webp"
+                    widths={[640, 960, 1280]}
+                    sizes="(max-width: 1024px) 90vw, 56vw"
+                    class="w-full h-full object-cover object-center"
+                  />
                 </div>
-              </article>
-            );
-          })
-        }
+              )
+            }
+          </div>
+
+          <div class="flex flex-col items-start lg:items-center text-start lg:text-center gap-6 lg:w-[38%]">
+            <p class="font-accent text-[clamp(2rem,4vw,3.2rem)] text-[var(--c-plum)] dusk-blush">
+              {data.beats[2]?.scriptWord || (locale === 'fa' ? 'آرامش عصر' : 'quietude')}
+            </p>
+            <h3 class="font-condensed-serif text-[clamp(2.2rem,5vw,4.4rem)] leading-[0.92] text-[var(--c-ink)] rtl:leading-[1.25]">
+              {data.beats[2]?.title}
+            </h3>
+
+            <a
+              href={localizePath(data.beats[3]?.ctaHref || '/projects', locale)}
+              data-arc-cta
+              class="btn-circle-arc relative flex flex-col items-center justify-center w-36 h-36 sm:w-44 sm:h-44 rounded-full text-[var(--c-ink)] group"
+            >
+              <svg viewBox="0 0 160 160" class="absolute inset-0 w-full h-full -rotate-90" aria-hidden="true">
+                <circle cx="80" cy="80" r="76" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+                <circle
+                  data-arc
+                  cx="80"
+                  cy="80"
+                  r="76"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-dasharray="477.5"
+                  stroke-dashoffset="410"
+                  class="arc-ring"
+                />
+              </svg>
+              <span class="text-[11px] uppercase tracking-[0.2em] font-medium px-3 rtl:tracking-normal rtl:normal-case">
+                {data.beats[3]?.ctaLabel || (locale === 'fa' ? 'مشاهده آثار' : 'Explore Works')}
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <!-- SPREAD 4: Monumental closing typography + continuous single-line proximity timeline -->
+        <div
+          data-h-spread
+          class="relative w-[100vw] min-h-[100svh] shrink-0 flex flex-col justify-center px-6 sm:px-12 lg:px-20 pt-24 pb-16 overflow-hidden"
+        >
+          <img
+            src="/botanicals/bougainvillea-right.webp"
+            alt=""
+            aria-hidden="true"
+            data-h-botanical="-110"
+            class="botanical-sway-b pointer-events-none select-none absolute -top-10 end-[-3rem] w-[200px] sm:w-[320px] lg:w-[400px] opacity-85"
+          />
+
+          <div class="relative z-10 max-w-[1280px] mx-auto w-full text-center space-y-12 sm:space-y-16">
+            <div class="space-y-1">
+              <p class="font-condensed-serif text-[clamp(2.8rem,8.4vw,7.8rem)] leading-[0.86] text-[var(--c-ink)] rtl:leading-[1.2]">
+                {locale === 'fa' ? 'پناهگاه معماری' : 'THE SANCTUARY'}
+              </p>
+              <p class="font-accent text-[clamp(2.2rem,5.2vw,4.2rem)] text-[var(--c-plum)] dusk-blush">
+                {locale === 'fa' ? 'برای همیشه' : 'yours'}
+              </p>
+              <p class="font-condensed-serif text-[clamp(2.8rem,8.4vw,7.8rem)] leading-[0.86] text-[var(--c-ink)] rtl:leading-[1.2]">
+                {locale === 'fa' ? 'امسال' : 'THIS YEAR'}
+              </p>
+            </div>
+
+            <!-- Continuous single-line architectural proximity timeline (wraps cleanly on 390px mobile) -->
+            <div class="w-full border-t border-[var(--c-line)] pt-8">
+              <div class="flex flex-col md:flex-row items-center justify-between gap-6 md:gap-4">
+                <div class="grid grid-cols-3 gap-4 sm:gap-6 flex-1 w-full text-center">
+                  {
+                    leftDists.map((d) => (
+                      <div class="space-y-1 min-w-0">
+                        <p class="text-xs sm:text-sm font-medium text-[var(--c-ink)] truncate">{d.place}</p>
+                        <p class="text-xs text-[var(--c-muted)] tabular-nums">{d.time}</p>
+                      </div>
+                    ))
+                  }
+                </div>
+
+                <BrandEmblem
+                  size={48}
+                  ringText={ringText}
+                  spinning={true}
+                  ringId={`timeline-emblem-${locale}`}
+                  class="text-[var(--c-ink)] shrink-0"
+                />
+
+                <div class="grid grid-cols-3 gap-4 sm:gap-6 flex-1 w-full text-center">
+                  {
+                    rightDists.map((d) => (
+                      <div class="space-y-1 min-w-0">
+                        <p class="text-xs sm:text-sm font-medium text-[var(--c-ink)] truncate">{d.place}</p>
+                        <p class="text-xs text-[var(--c-muted)] tabular-nums">{d.time}</p>
+                      </div>
+                    ))
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Bottom spacer for mobile floating sundial pill clearance -->
-    <div class="h-10 sm:h-4 shrink-0"></div>
-  </div>
-
-  <!-- Proximity & Distance Timeline (zero right-edge clipping on mobile) -->
-  <div class="border-t border-[var(--c-line)] bg-[var(--c-canvas)] py-16 sm:py-20">
-    <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-      <div
-        data-reveal-group
-        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6"
-      >
-        {
-          data.distances.map((dist) => (
-            <div
-              data-reveal-item
-              class="flex items-baseline justify-between gap-4 border-b border-[var(--c-line)] pb-4 min-w-0"
-            >
-              <div class="space-y-1 min-w-0">
-                <p class="font-display text-xl text-[var(--c-ink)] truncate">{dist.place}</p>
-                <p class="text-xs text-[var(--c-muted)] leading-relaxed">{dist.note}</p>
-              </div>
-              <span class="shrink-0 text-sm font-medium tabular-nums text-[var(--c-ink)] bg-[var(--c-sky-soft)] px-3 py-1 rounded-full">
-                {dist.time}
-              </span>
-            </div>
-          ))
-        }
-      </div>
+    <!-- Hairline bottom progress bar -->
+    <div class="relative z-20 mx-auto w-full max-w-[1440px] px-6 sm:px-10 pb-6 flex items-center justify-between gap-4 text-[11px] tabular-nums text-[var(--c-muted)]">
+      <span data-horizontal-index class="font-medium text-[var(--c-ink)]">
+        {locale === 'fa' ? '۰۱' : '01'}
+      </span>
+      <span class="flex-1 max-w-[180px] h-px bg-[var(--c-line)] relative overflow-hidden">
+        <span data-horizontal-progress class="absolute inset-0 bg-[var(--c-ink)] origin-start" style="transform: scaleX(0.25);"></span>
+      </span>
+      <span>{locale === 'fa' ? '۰۴' : '04'}</span>
     </div>
   </div>
 </section>
@@ -175,13 +340,17 @@ const startLabel = locale === 'fa' ? '۰۱' : '01';
   :global(:root[dir='rtl']) .origin-start {
     transform-origin: right center;
   }
-
-  /* Reduced motion fallback: cleanly scrollable horizontal strip */
+  .arc-ring {
+    transition: stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-circle-arc:is(:hover, :focus-visible) .arc-ring {
+    stroke-dashoffset: 165;
+  }
   [data-horizontal-chapter][data-horizontal-mode='static'] [data-horizontal-viewport] {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
   }
-  [data-horizontal-chapter][data-horizontal-mode='static'] .horizontal-card {
-    scroll-snap-align: center;
+  [data-horizontal-chapter][data-horizontal-mode='static'] [data-h-spread] {
+    scroll-snap-align: start;
   }
 </style>

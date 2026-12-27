@@ -47,11 +47,17 @@ const localeSwitchHref = switchLocaleUrl(currentUrl, otherLocale);
 const pathname = currentUrl.pathname;
 
 const navLinks = [
-  { href: localizePath('/', locale), label: ui.nav.home, key: 'home' },
   { href: localizePath('/projects', locale), label: ui.nav.projects, key: 'projects' },
   { href: localizePath('/floor-plans', locale), label: ui.nav.floorPlans, key: 'floor-plans' },
   { href: localizePath('/contact', locale), label: ui.nav.contact, key: 'contact' },
 ];
+
+const drawerLinks = [
+  { href: localizePath('/', locale), label: ui.nav.home, key: 'home' },
+  ...navLinks,
+];
+
+const ringText = locale === 'fa' ? 'سولستیس • معماری •' : 'SOLSTICE • ARCHITECTS •';
 
 const isActive = (href: string, key: string) => {
   const cleanPath = pathname.replace(/\/$/, '') || '/';
@@ -61,150 +67,61 @@ const isActive = (href: string, key: string) => {
 };
 ---
 
+<!-- Corner-only floating editorial chrome (NO bulky pill navbar!) -->
 <header
   data-site-header
+  data-header-tone="dark"
   data-scrolled="false"
-  data-surface="hero"
-  class="site-header fixed inset-x-0 top-0 z-40"
+  class="corner-chrome fixed inset-x-0 top-0 z-40 pointer-events-none px-4 sm:px-7 lg:px-10 pt-4 sm:pt-6"
 >
-  <div class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 pt-3 sm:pt-4">
-    <div
-      class="header-shell flex items-center justify-between gap-2 sm:gap-4 rounded-full px-3 sm:px-5 py-2 transition-colors duration-200"
+  <div class="flex items-start justify-between gap-4 w-full">
+    <!-- Top-start: Floating Rotating Circular Shamseh Emblem -->
+    <a
+      href={localizePath('/', locale)}
+      aria-label={brandFullName}
+      class="corner-emblem pointer-events-auto group inline-flex items-center justify-center rounded-full transition-opacity duration-200 hover:opacity-80"
     >
-      <!-- Start: Brand -->
-      <a
-        href={localizePath('/', locale)}
-        class="header-link flex items-center gap-2.5 min-h-[44px] pe-2 rounded-full whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
-        aria-label={brandFullName}
-      >
-        <BrandEmblem monogram={monogram} size={32} />
-        <span class="font-display text-lg sm:text-xl leading-none font-normal">
-          {brandName}
-        </span>
-      </a>
+      <BrandEmblem
+        monogram={monogram}
+        size={64}
+        ringText={ringText}
+        spinning={true}
+        ringId={`header-emblem-${locale}`}
+        class="w-12 h-12 sm:w-16 sm:h-16"
+      />
+    </a>
 
-      <!-- Center: Desktop Nav -->
-      <nav aria-label={brandFullName} class="hidden lg:flex items-center gap-1">
+    <!-- Top-end: Minimal stacked editorial links (desktop) + compact utility triggers -->
+    <div class="pointer-events-auto flex items-start gap-4 sm:gap-7">
+      <!-- Desktop stacked editorial corner links -->
+      <nav aria-label={brandFullName} class="hidden md:flex flex-col items-end gap-1.5 text-[11px] uppercase tracking-[0.18em] font-medium pt-0.5 rtl:tracking-normal rtl:normal-case rtl:text-xs">
         {
           navLinks.map((item) => (
             <a
               href={item.href}
               aria-current={isActive(item.href, item.key) ? 'page' : undefined}
               class:list={[
-                'px-3.5 py-2 rounded-full text-sm transition-colors duration-200 whitespace-nowrap min-h-[40px] inline-flex items-center',
-                isActive(item.href, item.key)
-                  ? 'header-nav-active font-medium'
-                  : 'header-link hover:bg-current/10',
+                'corner-link link-roll relative inline-flex overflow-hidden py-0.5 transition-opacity',
+                isActive(item.href, item.key) ? 'opacity-100 underline underline-offset-4' : 'opacity-90 hover:opacity-100',
               ]}
             >
-              {item.label}
+              <span>{item.label}</span>
+              <span aria-hidden="true">{item.label}</span>
             </a>
           ))
         }
-      </nav>
-
-      <!-- End: Theme Toggle, Locale Switch, Inquiry CTA & Menu Button -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button
-          type="button"
-          data-theme-toggle
-          data-label-dawn={ui.nav.toggleDawn}
-          data-label-dusk={ui.nav.toggleDusk}
-          aria-label={ui.nav.toggleDusk}
-          aria-pressed="false"
-          class="theme-toggle header-control inline-flex items-center justify-center min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] rounded-full border hover:bg-current/10 transition-colors duration-200 cursor-pointer"
-        >
-          <!-- Sun icon shown in dusk to switch to dawn -->
-          <svg
-            viewBox="0 0 24 24"
-            class="icon-sun w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2.5v2.5M12 19v2.5M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2.5 12H5M19 12h2.5M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" stroke-linecap="round" />
-          </svg>
-          <!-- Moon icon shown in dawn to switch to dusk -->
-          <svg
-            viewBox="0 0 24 24"
-            class="icon-moon w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            aria-hidden="true"
-          >
-            <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </button>
-
-        <a
-          href={localeSwitchHref}
-          hreflang={otherLocale}
-          aria-label={ui.nav.switchLocale}
-          class="header-control inline-flex items-center justify-center px-2.5 sm:px-3 min-h-[40px] sm:min-h-[44px] rounded-full border text-xs font-medium hover:bg-current/10 transition-colors duration-200 whitespace-nowrap"
-        >
-          {otherLocale === 'fa' ? 'فا' : 'EN'}
-        </a>
-
         <button
           type="button"
           data-open-inquiry
-          class="header-cta hidden sm:inline-flex items-center justify-center px-4 min-h-[44px] rounded-full text-xs font-medium tracking-[0.06em] uppercase hover:opacity-90 transition-colors duration-200 whitespace-nowrap cursor-pointer rtl:tracking-normal rtl:normal-case"
+          class="corner-link link-roll relative inline-flex overflow-hidden py-0.5 uppercase tracking-[0.18em] opacity-95 hover:opacity-100 cursor-pointer rtl:tracking-normal rtl:normal-case"
         >
-          {ui.nav.bookConsultation}
+          <span>{ui.nav.bookConsultation}</span>
+          <span aria-hidden="true">{ui.nav.bookConsultation}</span>
         </button>
+      </nav>
 
-        <button
-          type="button"
-          id="menu-open-btn"
-          command="show-modal"
-          commandfor="nav-drawer"
-          aria-haspopup="dialog"
-          aria-controls="nav-drawer"
-          aria-label={ui.nav.menu}
-          class="header-control inline-flex items-center gap-2 px-3 sm:px-4 min-h-[40px] sm:min-h-[44px] rounded-full border text-xs font-medium uppercase tracking-[0.1em] hover:bg-current/10 transition-colors duration-200 cursor-pointer rtl:tracking-normal rtl:normal-case"
-        >
-          <span class="hidden sm:inline">{ui.nav.menu}</span>
-          <svg
-            viewBox="0 0 20 14"
-            class="w-4 h-3.5"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
-          >
-            <path d="M1 2.5h18M1 7h18M7 11.5h12" stroke-linecap="round" />
-          </svg>
-        </button>
-      </div>
-    </div>
-  </div>
-</header>
-
-<!-- Full-screen Velvet-Plum Menu Drawer (Native modal <dialog>) -->
-<dialog
-  id="nav-drawer"
-  closedby="any"
-  aria-label={ui.nav.menu}
-  class="nav-drawer fixed inset-0 m-0 h-dvh w-screen max-w-none max-h-none border-0 bg-[var(--c-plum)] text-[var(--c-on-plum)] p-0 overflow-x-hidden"
->
-  <div class="flex flex-col min-h-full w-full justify-between px-4 sm:px-10 lg:px-16 py-5 sm:py-8 overflow-x-hidden">
-    <!-- Drawer Header -->
-    <div class="flex items-center justify-between gap-2 sm:gap-4 border-b border-[var(--c-on-plum)]/15 pb-4 sm:pb-5 min-w-0">
-      <a
-        href={localizePath('/', locale)}
-        class="flex items-center gap-2 sm:gap-3 text-[var(--c-on-plum)] min-w-0 shrink"
-      >
-        <BrandEmblem monogram={monogram} size={32} class="text-[var(--c-on-plum)] shrink-0" />
-        <span class="font-display text-lg sm:text-2xl leading-none truncate">
-          <span class="sm:hidden">{brandName}</span>
-          <span class="hidden sm:inline">{brandFullName}</span>
-        </span>
-      </a>
-
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Minimal utility column (Theme toggle, Locale switch, Menu trigger) -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
         <button
           type="button"
           data-theme-toggle
@@ -212,7 +129,7 @@ const isActive = (href: string, key: string) => {
           data-label-dusk={ui.nav.toggleDusk}
           aria-label={ui.nav.toggleDusk}
           aria-pressed="false"
-          class="theme-toggle inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[var(--c-on-plum)]/25 text-[var(--c-on-plum)] hover:bg-[var(--c-on-plum)]/10 transition-colors cursor-pointer shrink-0"
+          class="theme-toggle corner-btn inline-flex items-center justify-center w-10 h-10 rounded-full border transition-colors duration-200 cursor-pointer"
         >
           <svg viewBox="0 0 24 24" class="icon-sun w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
             <circle cx="12" cy="12" r="4" />
@@ -227,7 +144,92 @@ const isActive = (href: string, key: string) => {
           href={localeSwitchHref}
           hreflang={otherLocale}
           aria-label={ui.nav.switchLocale}
-          class="inline-flex items-center justify-center px-2.5 sm:px-3.5 h-10 sm:h-11 rounded-full border border-[var(--c-on-plum)]/25 text-xs font-medium text-[var(--c-on-plum)] hover:bg-[var(--c-on-plum)]/10 transition-colors whitespace-nowrap shrink-0"
+          class="corner-btn inline-flex items-center justify-center px-3 h-10 rounded-full border text-[11px] font-medium transition-colors duration-200 whitespace-nowrap"
+        >
+          {otherLocale === 'fa' ? 'فا' : 'EN'}
+        </a>
+
+        <button
+          type="button"
+          id="menu-open-btn"
+          command="show-modal"
+          commandfor="nav-drawer"
+          aria-haspopup="dialog"
+          aria-controls="nav-drawer"
+          aria-label={ui.nav.menu}
+          class="corner-btn md:hidden inline-flex items-center gap-1.5 px-3 h-10 rounded-full border text-[11px] font-medium uppercase tracking-[0.14em] transition-colors duration-200 cursor-pointer rtl:tracking-normal rtl:normal-case"
+        >
+          <span>{ui.nav.menu}</span>
+          <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="currentColor" aria-hidden="true">
+            <circle cx="8" cy="3" r="1.25" />
+            <circle cx="8" cy="8" r="1.25" />
+            <circle cx="8" cy="13" r="1.25" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Full-screen Velvet-Plum Menu Drawer with Cascading Bougainvillea Accent -->
+<dialog
+  id="nav-drawer"
+  closedby="any"
+  aria-label={ui.nav.menu}
+  class="nav-drawer fixed inset-0 m-0 h-dvh w-screen max-w-none max-h-none border-0 bg-[var(--c-plum)] text-[var(--c-on-plum)] p-0 overflow-x-hidden"
+>
+  <div class="relative flex flex-col min-h-full w-full justify-between px-5 sm:px-10 lg:px-16 py-5 sm:py-8 overflow-hidden">
+    <!-- Subtle botanical drape inside drawer -->
+    <img
+      src="/botanicals/bougainvillea-right.webp"
+      alt=""
+      aria-hidden="true"
+      class="botanical-sway-b pointer-events-none select-none absolute -top-6 end-[-2.5rem] w-[200px] sm:w-[300px] opacity-55"
+    />
+
+    <!-- Drawer Header -->
+    <div class="relative z-10 flex items-center justify-between gap-2 sm:gap-4 border-b border-[var(--c-on-plum)]/15 pb-4 sm:pb-5 min-w-0">
+      <a
+        href={localizePath('/', locale)}
+        class="flex items-center gap-2.5 text-[var(--c-on-plum)] min-w-0 shrink"
+      >
+        <BrandEmblem
+          monogram={monogram}
+          size={42}
+          ringText={ringText}
+          ringId={`drawer-emblem-${locale}`}
+          class="text-[var(--c-on-plum)] shrink-0"
+        />
+        <span class="font-display text-xl sm:text-2xl leading-none truncate">
+          <span class="sm:hidden">{brandName}</span>
+          <span class="hidden sm:inline">{brandFullName}</span>
+        </span>
+      </a>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          type="button"
+          data-theme-toggle
+          data-label-dawn={ui.nav.toggleDawn}
+          data-label-dusk={ui.nav.toggleDusk}
+          aria-label={ui.nav.toggleDusk}
+          aria-pressed="false"
+          class="theme-toggle inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[var(--c-on-plum)]/25 bg-[var(--c-plum)]/70 backdrop-blur-sm text-[var(--c-on-plum)] hover:bg-[var(--c-on-plum)]/15 transition-colors cursor-pointer shrink-0"
+        >
+          <svg viewBox="0 0 24 24" class="icon-sun w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2.5v2.5M12 19v2.5M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2.5 12H5M19 12h2.5M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" stroke-linecap="round" />
+          </svg>
+          <svg viewBox="0 0 24 24" class="icon-moon w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <a
+          href={localeSwitchHref}
+          hreflang={otherLocale}
+          aria-label={ui.nav.switchLocale}
+          class="inline-flex items-center justify-center px-2.5 sm:px-3.5 h-10 sm:h-11 rounded-full border border-[var(--c-on-plum)]/25 bg-[var(--c-plum)]/70 backdrop-blur-sm text-xs font-medium text-[var(--c-on-plum)] hover:bg-[var(--c-on-plum)]/15 transition-colors whitespace-nowrap shrink-0"
         >
           <span class="sm:hidden">{otherLocale === 'fa' ? 'فا' : 'EN'}</span>
           <span class="hidden sm:inline">{ui.nav.switchLocale}</span>
@@ -238,7 +240,7 @@ const isActive = (href: string, key: string) => {
             type="submit"
             autofocus
             aria-label={ui.nav.close}
-            class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 h-10 sm:h-11 rounded-full border border-[var(--c-on-plum)]/30 text-xs uppercase tracking-[0.1em] sm:tracking-[0.14em] text-[var(--c-on-plum)] hover:bg-[var(--c-blush)] hover:text-[#14050E] hover:border-[var(--c-blush)] transition-colors cursor-pointer whitespace-nowrap shrink-0 rtl:tracking-normal rtl:normal-case"
+            class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 h-10 sm:h-11 rounded-full border border-[var(--c-on-plum)]/30 bg-[var(--c-plum)]/75 backdrop-blur-sm text-xs uppercase tracking-[0.1em] text-[var(--c-on-plum)] hover:bg-[var(--c-blush)] hover:text-[#14050E] hover:border-[var(--c-blush)] transition-colors cursor-pointer whitespace-nowrap shrink-0 rtl:tracking-normal rtl:normal-case"
           >
             <span>{ui.nav.close}</span>
             <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -249,11 +251,11 @@ const isActive = (href: string, key: string) => {
       </div>
     </div>
 
-    <!-- Drawer Main Links -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 py-10 sm:py-12 items-end my-auto">
-      <nav aria-label={ui.nav.menu} class="lg:col-span-7 flex flex-col gap-3 sm:gap-4">
+    <!-- Drawer Main Monumental Links -->
+    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 py-10 my-auto items-end">
+      <nav aria-label={ui.nav.menu} class="lg:col-span-7 flex flex-col gap-2 sm:gap-3">
         {
-          navLinks.map((item, idx) => (
+          drawerLinks.map((item, idx) => (
             <a
               href={item.href}
               data-drawer-link
@@ -267,14 +269,14 @@ const isActive = (href: string, key: string) => {
               <span class="text-xs tabular-nums opacity-55">
                 {locale === 'fa' ? ['۰۱', '۰۲', '۰۳', '۰۴'][idx] : `0${idx + 1}`}
               </span>
-              <span class="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.15] transition-transform duration-300 group-hover:translate-x-2 rtl:group-hover:-translate-x-2">
+              <span class="font-condensed-serif text-5xl sm:text-6xl lg:text-7xl leading-[0.95] transition-transform duration-300 group-hover:translate-x-2 rtl:group-hover:-translate-x-2 rtl:leading-[1.2]">
                 {item.label}
               </span>
             </a>
           ))
         }
 
-        <div class="pt-4">
+        <div class="pt-5">
           <button
             type="button"
             data-open-inquiry
@@ -289,29 +291,29 @@ const isActive = (href: string, key: string) => {
         </div>
       </nav>
 
-      <div class="lg:col-span-5 space-y-6 text-sm text-[var(--c-on-plum)]/80">
-        <div class="space-y-1.5 font-body">
+      <div class="lg:col-span-5 space-y-5 text-sm font-body text-[var(--c-on-plum)]/85">
+        <div class="space-y-1.5">
           <p class="font-body text-base font-medium text-[var(--c-on-plum)] leading-relaxed">{officeAddress}</p>
-          <p dir="ltr" class="text-start font-body">
+          <p dir="ltr" class="text-start tabular-nums">
             <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} class="hover:text-[var(--c-blush)] transition-colors">
               {phone}
             </a>
           </p>
-          <p class="font-body">
+          <p>
             <a href={`mailto:${email}`} class="hover:text-[var(--c-blush)] transition-colors">
               {email}
             </a>
           </p>
         </div>
 
-        <div class="flex flex-wrap gap-3 pt-2">
+        <div class="flex flex-wrap gap-2 pt-1">
           {
             socials.map((s) => (
               <a
                 href={s.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="px-3.5 py-2 rounded-full border border-[var(--c-on-plum)]/20 text-xs text-[var(--c-on-plum)] hover:border-[var(--c-blush)] hover:text-[var(--c-blush)] transition-colors min-h-[38px] inline-flex items-center"
+                class="px-3.5 py-2 rounded-full border border-[var(--c-on-plum)]/20 text-xs text-[var(--c-on-plum)] hover:border-[var(--c-blush)] hover:text-[var(--c-blush)] transition-colors min-h-[36px] inline-flex items-center"
               >
                 {s.label}
               </a>
@@ -321,7 +323,7 @@ const isActive = (href: string, key: string) => {
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--c-on-plum)]/60 border-t border-[var(--c-on-plum)]/15 pt-4">
+    <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--c-on-plum)]/65 border-t border-[var(--c-on-plum)]/15 pt-4">
       <span>{brandFullName}</span>
       <a href="/admin/" data-astro-reload class="hover:text-[var(--c-blush)] underline underline-offset-4 transition-colors">
         CMS
@@ -331,51 +333,46 @@ const isActive = (href: string, key: string) => {
 </dialog>
 
 <style>
-  /* Adaptive frosted pill contrast ALWAYS >= 4.5:1 on both Dawn & Dusk */
-  .site-header .header-shell {
-    background-color: rgba(243, 243, 236, 0.9);
+  /* Adaptive corner chrome ink: NO pill bar, pure floating typography & rotating emblem */
+  .corner-chrome {
+    color: #f3f3ec;
+    transition: color 260ms var(--ease-editorial);
+  }
+  .corner-chrome[data-header-tone='light'] {
     color: #17233b;
-    border: 1px solid rgba(23, 35, 59, 0.14);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 8px 28px rgba(23, 35, 59, 0.06);
   }
-
-  :global(:root[data-theme='dusk']) .site-header .header-shell {
-    background-color: rgba(36, 10, 25, 0.92);
+  .corner-chrome[data-header-tone='dark'] {
     color: #f3f3ec;
-    border-color: rgba(243, 243, 236, 0.22);
-    box-shadow: 0 10px 30px rgba(10, 3, 7, 0.35);
   }
 
-  .header-link {
+  .corner-btn {
     color: inherit;
+    background-color: rgba(20, 5, 14, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-color: rgba(243, 243, 236, 0.36);
+  }
+  .corner-chrome[data-header-tone='light'] .corner-btn {
+    background-color: rgba(243, 243, 236, 0.86);
+    border-color: rgba(23, 35, 59, 0.28);
+  }
+  .corner-chrome[data-header-tone='dark'] .corner-btn {
+    background-color: rgba(20, 5, 14, 0.72);
+    border-color: rgba(243, 243, 236, 0.36);
   }
 
-  .header-control {
-    color: inherit;
-    border-color: rgba(23, 35, 59, 0.22);
+  .corner-chrome[data-header-tone='light'] .corner-link {
+    text-shadow:
+      0 1px 14px rgba(243, 243, 236, 0.95),
+      0 0 6px rgba(243, 243, 236, 0.85);
   }
 
-  :global(:root[data-theme='dusk']) .header-control {
-    color: #f3f3ec;
-    border-color: rgba(243, 243, 236, 0.28);
-  }
-
-  .header-nav-active,
-  .header-cta {
-    background-color: #340c24;
-    color: #f3f3ec;
-  }
-
-  :global(:root[data-theme='dusk']) .header-nav-active,
-  :global(:root[data-theme='dusk']) .header-cta {
-    background-color: #f8bbcb;
-    color: #14050e;
-  }
-
-  .site-header[data-scrolled='true'] .header-shell {
-    box-shadow: 0 12px 32px rgba(20, 5, 14, 0.18);
+  .corner-chrome[data-header-tone='dark'] .corner-link,
+  .corner-chrome[data-header-tone='dark'] .corner-emblem,
+  .corner-chrome[data-header-tone='dark'] nav {
+    text-shadow:
+      0 1px 14px rgba(20, 5, 14, 0.88),
+      0 0 6px rgba(20, 5, 14, 0.75);
   }
 
   :global(:root[data-theme='dawn']) .theme-toggle .icon-sun,
@@ -409,7 +406,6 @@ const isActive = (href: string, key: string) => {
     const openBtn = document.getElementById('menu-open-btn');
     if (!drawer || !openBtn) return;
 
-    // Fallback for browsers without Invoker Commands API
     if (!('commandForElement' in HTMLButtonElement.prototype)) {
       openBtn.addEventListener('click', () => {
         if (!drawer.open && typeof drawer.showModal === 'function') {
@@ -418,14 +414,7 @@ const isActive = (href: string, key: string) => {
       });
     }
 
-    // Close drawer before opening inquiry dialog from inside it
-    drawer.querySelectorAll('[data-drawer-close]').forEach((el) => {
-      el.addEventListener('click', () => {
-        if (drawer.open) drawer.close();
-      });
-    });
-
-    drawer.querySelectorAll('[data-drawer-link]').forEach((el) => {
+    drawer.querySelectorAll('[data-drawer-close], [data-drawer-link]').forEach((el) => {
       el.addEventListener('click', () => {
         if (drawer.open) drawer.close();
       });

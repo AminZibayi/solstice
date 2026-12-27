@@ -77,7 +77,7 @@ const quickSpecs: { label: string; value: string }[] = [
   title={`${project.title} (${project.code}) — ${locale === 'fa' ? 'گروه معماری سولستیس' : 'Solstice Architects'}`}
   description={project.summary}
 >
-  <article class="bg-canvas pt-24 pb-16 sm:pt-28 sm:pb-24">
+  <article data-surface="light" class="bg-canvas pt-32 pb-16 sm:pt-36 sm:pb-24 lg:pt-40">
     <!-- Breadcrumb Bar -->
     <div class="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
       <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-muted sm:text-sm">
@@ -461,7 +461,7 @@ const quickSpecs: { label: string; value: string }[] = [
 
     <!-- Similar Projects (Strictly excludes current project) -->
     {similar.length > 0 && (
-      <section class="mt-20 border-t border-line bg-sky-soft/40 py-16 sm:mt-24 sm:py-20">
+      <section data-surface="light" class="mt-20 border-t border-line bg-sky-soft/40 py-16 sm:mt-24 sm:py-20">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
             <h2 class="font-display text-[clamp(1.875rem,3.5vw,2.75rem)] font-normal text-ink">

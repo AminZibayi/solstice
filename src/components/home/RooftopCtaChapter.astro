@@ -21,12 +21,13 @@ const { locale, data } = Astro.props;
 const img = resolveImage(data.image);
 ---
 
+<!-- Full-bleed sunset Baharkhab rooftop panorama with magnetic circular data-arc consultation ring -->
 <section
   id="chapter-rooftop"
   data-chapter-label={data.eyebrow}
-  class="relative bg-[var(--c-plum)] text-[#FAF9F4] overflow-x-clip min-h-[72svh] flex items-center"
+  data-surface="dark"
+  class="relative bg-[var(--c-plum)] text-[#FAF9F4] overflow-hidden min-h-[82svh] flex items-center"
 >
-  <!-- Background Twilight Pergola Photography -->
   <div class="absolute inset-0 z-0" aria-hidden="true">
     {
       img && (
@@ -45,48 +46,76 @@ const img = resolveImage(data.image);
     }
     <div
       class="absolute inset-0"
-      style="background: linear-gradient(180deg, rgba(20,5,14,0.68) 0%, rgba(20,5,14,0.52) 50%, rgba(20,5,14,0.82) 100%);"
+      style="background: linear-gradient(180deg, rgba(20,5,14,0.62) 0%, rgba(20,5,14,0.44) 50%, rgba(20,5,14,0.8) 100%);"
     ></div>
   </div>
 
-  <div class="relative z-10 mx-auto max-w-[1000px] px-5 sm:px-8 py-24 sm:py-32 text-center space-y-6">
-    <p class="text-xs uppercase tracking-[0.22em] text-[#FAF9F4]/80 rtl:tracking-normal rtl:normal-case">
+  <div class="relative z-10 mx-auto max-w-[1080px] px-5 sm:px-8 py-24 sm:py-32 text-center space-y-6">
+    <p class="text-[11px] uppercase tracking-[0.26em] text-[#FAF9F4]/85 rtl:tracking-normal rtl:normal-case">
       {data.eyebrow}
     </p>
 
     <h2
       data-split="lines"
-      class="font-display text-[clamp(2.4rem,6vw,5rem)] leading-[1.06] text-[#FAF9F4] rtl:leading-[1.3]"
+      class="font-condensed-serif text-[clamp(3rem,8.4vw,7.4rem)] leading-[0.88] text-[#FAF9F4] rtl:leading-[1.24]"
     >
       {data.headline}
     </h2>
 
-    <p class="font-accent text-[clamp(2rem,4.5vw,3.4rem)] text-[var(--c-blush)] py-2 leading-[1.4]">
+    <p class="font-accent text-[clamp(2.2rem,5vw,4rem)] text-[var(--c-blush)] py-1 leading-[1.35]">
       {data.scriptWord}
     </p>
 
-    <p class="mx-auto max-w-xl text-sm sm:text-base text-[#FAF9F4]/90 leading-relaxed">
+    <p class="mx-auto max-w-lg text-sm sm:text-base text-[#FAF9F4]/90 leading-relaxed">
       {data.body}
     </p>
 
-    <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-4">
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-6 pt-5">
       <button
         type="button"
         data-open-inquiry
-        class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 min-h-[50px] rounded-full bg-[#FAF9F4] text-[#17233B] text-sm font-medium hover:bg-[var(--c-blush)] hover:text-[#14050E] transition-colors cursor-pointer"
+        data-arc-cta
+        class="btn-circle-arc relative inline-flex flex-col items-center justify-center w-36 h-36 sm:w-44 sm:h-44 rounded-full text-[#FAF9F4] bg-[#14050E]/65 backdrop-blur-sm cursor-pointer group"
       >
-        <span>{data.primaryCta}</span>
-        <svg viewBox="0 0 16 16" class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-          <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+        <svg viewBox="0 0 160 160" class="absolute inset-0 w-full h-full -rotate-90" aria-hidden="true">
+          <circle cx="80" cy="80" r="76" fill="none" stroke="currentColor" stroke-opacity="0.32" stroke-width="1" />
+          <circle
+            data-arc
+            cx="80"
+            cy="80"
+            r="76"
+            fill="none"
+            stroke="#F8BBCB"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-dasharray="477.5"
+            stroke-dashoffset="410"
+            class="arc-ring"
+          />
         </svg>
+        <span class="text-[11px] uppercase tracking-[0.18em] font-medium px-4 leading-snug rtl:tracking-normal rtl:normal-case">
+          {data.primaryCta}
+        </span>
       </button>
 
       <a
         href={localizePath('/floor-plans', locale)}
-        class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 min-h-[50px] rounded-full border border-[#FAF9F4]/40 text-[#FAF9F4] text-sm font-medium hover:bg-[#FAF9F4]/12 transition-colors backdrop-blur-sm"
+        class="inline-flex items-center gap-2.5 text-xs uppercase tracking-[0.2em] text-[#FAF9F4] underline underline-offset-8 hover:text-[var(--c-blush)] transition-colors min-h-[44px] rtl:tracking-normal rtl:normal-case"
       >
-        {data.secondaryCta}
+        <span>{data.secondaryCta}</span>
+        <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M2 8h12M9.5 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </a>
     </div>
   </div>
 </section>
+
+<style>
+  .arc-ring {
+    transition: stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-circle-arc:is(:hover, :focus-visible) .arc-ring {
+    stroke-dashoffset: 165;
+  }
+</style>

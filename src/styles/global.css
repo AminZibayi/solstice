@@ -1,3 +1,5 @@
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
 @import "@fontsource-variable/bodoni-moda";
 @import "@fontsource-variable/archivo";
 @import "@fontsource/pinyon-script/400.css";
@@ -49,7 +51,7 @@
   --c-success: #1b5e3a;
   --c-backdrop: rgba(20, 5, 14, 0.56);
 
-  --f-display: "Bodoni Moda Variable", "Bodoni Moda", Georgia, serif;
+  --f-display: "Instrument Serif", "Bodoni Moda Variable", Georgia, serif;
   --f-body: "Archivo Variable", "Archivo", system-ui, -apple-system, sans-serif;
   --f-accent: "Pinyon Script", "Bodoni Moda Variable", Georgia, serif;
 
@@ -186,6 +188,185 @@ body {
   overflow: hidden;
 }
 
+.arch-curtain {
+  border-top-left-radius: 50% clamp(4rem, 11vw, 10.5rem);
+  border-top-right-radius: 50% clamp(4rem, 11vw, 10.5rem);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  overflow: clip;
+}
+
+/* Towering condensed serif utility (LTR Instrument Serif, RTL Parastoo) */
+.font-condensed-serif {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+
+:root[dir="rtl"] .font-condensed-serif {
+  line-height: 1.18;
+  letter-spacing: 0 !important;
+  text-transform: none;
+}
+
+/* Dual-span vertical roll hover utility for corner editorial links (pointer hover only) */
+.link-roll {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.link-roll > span {
+  grid-area: 1 / 1;
+  display: inline-block;
+  transition: transform 380ms var(--ease-editorial), opacity 320ms var(--ease-editorial);
+}
+
+.link-roll > span:last-child {
+  transform: translate3d(0, 105%, 0);
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link-roll:hover > span:first-child,
+  .link-roll:focus-visible > span:first-child {
+    transform: translate3d(0, -105%, 0);
+    opacity: 0;
+  }
+
+  .link-roll:hover > span:last-child,
+  .link-roll:focus-visible > span:last-child {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+/* Magnetic circular SVG data-arc CTA ring base */
+.btn-circle-arc {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  cursor: pointer;
+  color: inherit;
+  transition:
+    transform 420ms var(--ease-editorial),
+    color 260ms var(--ease-editorial),
+    opacity 260ms var(--ease-editorial);
+}
+
+.btn-circle-arc svg {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.btn-circle-arc [data-arc] {
+  stroke-linecap: round;
+  transition:
+    stroke-dashoffset 560ms var(--ease-editorial),
+    stroke-width 280ms var(--ease-editorial),
+    opacity 320ms var(--ease-editorial);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-circle-arc:hover {
+    transform: scale(1.03);
+  }
+}
+
+.btn-circle-arc:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 6px;
+}
+
+/* GPU-composited living botanical breeze & drifting petal animations */
+@keyframes breeze-sway-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.8deg);
+  }
+  50% {
+    transform: translate3d(4px, 3px, 0) rotate(1.4deg);
+  }
+}
+
+@keyframes breeze-sway-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(1.5deg);
+  }
+  50% {
+    transform: translate3d(-5px, 4px, 0) rotate(-1.6deg);
+  }
+}
+
+@keyframes breeze-sprig {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-2.4deg);
+  }
+  50% {
+    transform: translate3d(3px, -2px, 0) rotate(2.2deg);
+  }
+}
+
+@keyframes petal-drift {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg) scale(0.95);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.78;
+  }
+  55% {
+    transform: translate3d(26px, 52px, 0) rotate(135deg) scale(1);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(-14px, 118px, 0) rotate(290deg) scale(0.88);
+    opacity: 0;
+  }
+}
+
+.botanical-sway-a,
+.botanical-sway-b,
+.botanical-sway-sprig,
+.botanical-petal {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+
+.botanical-sway-a {
+  transform-origin: top left;
+  animation: breeze-sway-a 9s ease-in-out infinite;
+}
+
+.botanical-sway-b {
+  transform-origin: top right;
+  animation: breeze-sway-b 11s ease-in-out infinite;
+}
+
+.botanical-sway-sprig {
+  transform-origin: top center;
+  animation: breeze-sprig 7.5s ease-in-out infinite;
+}
+
+.botanical-petal {
+  position: absolute;
+  width: 0.55rem;
+  height: 0.35rem;
+  border-radius: 75% 25% 75% 25%;
+  background: radial-gradient(circle at 35% 35%, #e85f99 0%, #b42264 72%, #7d1546 100%);
+  opacity: 0;
+  animation: petal-drift 8.5s ease-in-out infinite;
+}
+
 /* Accessibility utilities */
 .skip-link {
   position: fixed;
@@ -292,5 +473,18 @@ select:user-valid {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .botanical-sway-a,
+  .botanical-sway-b,
+  .botanical-sway-sprig {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .botanical-petal {
+    display: none !important;
+    animation: none !important;
   }
 }

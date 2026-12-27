@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import { resolveImage } from '@/lib/media';
+import BrandEmblem from '@/components/chrome/BrandEmblem.astro';
 import type { Locale } from '@/lib/i18n';
 
 interface Slide {
@@ -30,36 +31,65 @@ const slidesWithImg = data.slides.map((s) => ({
   ...s,
   resolved: resolveImage(s.image),
 }));
+const total = locale === 'fa' ? '۳' : String(data.slides.length);
+const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN • ALBORZ •';
 ---
 
+<!-- Giant rising Powder-Sky arch curtain overlapping pinned hero -->
 <section
   id="chapter-location"
   data-chapter-label={data.eyebrow}
+  data-surface="light"
   data-location-arch
-  class="relative bg-[var(--c-canvas)] text-[var(--c-ink)] py-20 sm:py-28 lg:py-36 overflow-x-clip"
+  data-arch-curtain
+  class="relative z-10 -mt-[12svh] bg-[var(--c-sky)] text-[var(--c-ink)] arch-curtain pt-24 sm:pt-36 lg:pt-44 pb-20 sm:pb-28 lg:pb-36 overflow-x-clip"
 >
+  <!-- Curved SVG textPath riding along the top arch rim -->
+  <div class="pointer-events-none absolute inset-x-0 top-3 sm:top-6 overflow-hidden flex justify-center" aria-hidden="true">
+    <svg viewBox="0 0 1200 180" class="w-[125vw] max-w-[1600px] h-auto opacity-65" fill="none">
+      <defs>
+        <path id="location-rim-path" d="M 40,168 Q 600,6 1160,168" />
+      </defs>
+      <text
+        data-arch-textpath
+        fill="currentColor"
+        font-size="13"
+        font-family="var(--font-body)"
+        letter-spacing="0.26em"
+      >
+        <textPath href="#location-rim-path" startOffset="50%" text-anchor="middle">
+          {data.arcText}
+        </textPath>
+      </text>
+    </svg>
+  </div>
+
   <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-    <!-- Top eyebrow + coordinates -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--c-line)] pb-6 mb-12 sm:mb-16">
-      <div class="space-y-2">
-        <p class="text-xs uppercase tracking-[0.2em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
-          {data.eyebrow}
-        </p>
-        <h2
-          data-split="lines"
-          class="font-display text-[clamp(2rem,4.6vw,3.75rem)] leading-[1.08] max-w-2xl text-[var(--c-ink)] rtl:leading-[1.32]"
-        >
-          {data.headline}
-        </h2>
-      </div>
-      <div class="text-xs sm:text-sm text-[var(--c-muted)] sm:text-end space-y-0.5 shrink-0">
-        <p class="font-medium text-[var(--c-ink)]">{data.regionTop}</p>
-        <p>{data.regionBottom}</p>
-      </div>
+    <!-- Monumental region display wordmark with spinning emblem -->
+    <div class="text-center space-y-4 mb-14 sm:mb-20">
+      <p class="text-[11px] uppercase tracking-[0.24em] text-[var(--c-ink)]/75 rtl:tracking-normal rtl:normal-case">
+        {data.eyebrow}
+      </p>
+
+      <h2 class="font-condensed-serif text-[clamp(2.8rem,8.8vw,8.2rem)] leading-[0.9] text-[var(--c-ink)] flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-7 gap-y-2 rtl:leading-[1.2]">
+        <span>{locale === 'fa' ? 'تهران' : 'TEHRAN'}</span>
+        <BrandEmblem
+          size={62}
+          ringText={ringText}
+          spinning={true}
+          ringId={`loc-emblem-${locale}`}
+          class="w-12 h-12 sm:w-16 sm:h-16 text-[var(--c-ink)]"
+        />
+        <span>{locale === 'fa' ? 'البرز' : 'ALBORZ'}</span>
+      </h2>
+
+      <p class="mx-auto max-w-2xl text-sm sm:text-base text-[var(--c-ink)]/80 leading-relaxed pt-2">
+        {data.regionTop} — {data.regionBottom}
+      </p>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-      <!-- Monumental Arched Reveal Gallery -->
+    <!-- Open-canvas gallery & editorial body -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
       <div class="lg:col-span-7">
         <div
           data-arch-reveal
@@ -69,6 +99,7 @@ const slidesWithImg = data.slides.map((s) => ({
             slidesWithImg.map((slide, idx) => (
               <figure
                 data-location-slide={String(idx)}
+                data-meta={slide.meta}
                 data-active={idx === 0 ? 'true' : 'false'}
                 class="location-slide absolute inset-0 m-0 transition-opacity duration-700"
               >
@@ -88,10 +119,10 @@ const slidesWithImg = data.slides.map((s) => ({
           }
         </div>
 
-        <!-- Slide Switcher Controls & Caption -->
-        <div class="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1 max-w-md" aria-live="polite">
-            <p data-location-meta class="text-xs uppercase tracking-[0.16em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
+        <!-- Minimal < 1 — 3 > controls -->
+        <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[var(--c-ink)]/15 pt-4">
+          <div class="space-y-0.5 max-w-md" aria-live="polite">
+            <p data-location-meta class="text-[11px] uppercase tracking-[0.18em] text-[var(--c-ink)]/70 rtl:tracking-normal rtl:normal-case">
               {data.slides[0]?.meta}
             </p>
             <p data-location-caption class="text-sm text-[var(--c-ink)] leading-relaxed">
@@ -99,47 +130,54 @@ const slidesWithImg = data.slides.map((s) => ({
             </p>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0" role="tablist" aria-label={data.eyebrow}>
-            {
-              data.slides.map((slide, idx) => (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === 0 ? 'true' : 'false'}
-                  data-location-tab={String(idx)}
-                  data-meta={slide.meta}
-                  data-caption={slide.caption}
-                  class="location-tab min-w-[44px] min-h-[44px] rounded-full border border-[var(--c-line)] text-xs font-medium tabular-nums transition-colors cursor-pointer"
-                >
-                  {locale === 'fa' ? ['۰۱', '۰۲', '۰۳'][idx] ?? idx + 1 : `0${idx + 1}`}
-                </button>
-              ))
-            }
+          <div class="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              data-location-prev
+              aria-label={locale === 'fa' ? 'قبلی' : 'Previous'}
+              class="w-10 h-10 rounded-full border border-[var(--c-ink)]/25 inline-flex items-center justify-center hover:bg-[var(--c-plum)] hover:text-[var(--c-on-plum)] hover:border-[var(--c-plum)] transition-colors cursor-pointer"
+            >
+              <svg viewBox="0 0 16 16" class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M10 3.5 5.5 8l4.5 4.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <span class="text-xs font-medium tabular-nums flex items-center gap-2">
+              <span data-location-index>{locale === 'fa' ? '۱' : '1'}</span>
+              <span class="w-6 h-px bg-[var(--c-ink)]/35"></span>
+              <span class="opacity-65">{total}</span>
+            </span>
+
+            <button
+              type="button"
+              data-location-next
+              aria-label={locale === 'fa' ? 'بعدی' : 'Next'}
+              class="w-10 h-10 rounded-full border border-[var(--c-ink)]/25 inline-flex items-center justify-center hover:bg-[var(--c-plum)] hover:text-[var(--c-on-plum)] hover:border-[var(--c-plum)] transition-colors cursor-pointer"
+            >
+              <svg viewBox="0 0 16 16" class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M6 3.5 10.5 8 6 12.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Right editorial body + Pull Quote -->
+      <!-- Open-canvas editorial prose & quote (zero boxy cards!) -->
       <div class="lg:col-span-5 space-y-10">
-        <p class="text-xs uppercase tracking-[0.18em] text-[var(--c-muted)] border-s-2 border-[var(--c-plum)] ps-4 rtl:tracking-normal rtl:normal-case">
-          {data.arcText}
+        <p data-split="lines" class="font-display text-3xl sm:text-4xl leading-[1.12] text-[var(--c-ink)] rtl:leading-[1.4]">
+          {data.headline}
         </p>
 
-        <p data-reveal class="text-base sm:text-lg text-[var(--c-muted)] leading-[1.75] rtl:leading-[1.9]">
+        <p data-reveal class="text-base text-[var(--c-ink)]/82 leading-[1.78]">
           {data.body}
         </p>
 
-        <blockquote
-          data-reveal
-          data-reveal-delay="0.1"
-          class="rounded-[1.5rem] bg-[var(--c-sky-soft)] border border-[var(--c-line)] p-7 sm:p-9 space-y-5"
-        >
-          <p class="font-display text-xl sm:text-2xl leading-[1.35] text-[var(--c-ink)] rtl:leading-[1.6]">
+        <blockquote data-reveal data-reveal-delay="0.1" class="border-s border-[var(--c-ink)]/35 ps-6 space-y-4">
+          <p class="font-display italic text-2xl sm:text-3xl leading-[1.3] text-[var(--c-ink)] rtl:leading-[1.55]">
             “{data.quote}”
           </p>
-          <footer class="text-xs sm:text-sm space-y-0.5 border-t border-[var(--c-line)] pt-4">
-            <p class="font-medium text-[var(--c-ink)]">{data.quoteAuthor}</p>
-            <p class="text-[var(--c-muted)]">{data.quoteRole}</p>
+          <footer class="text-xs uppercase tracking-[0.16em] text-[var(--c-ink)]/75 rtl:tracking-normal rtl:normal-case">
+            <span class="font-medium text-[var(--c-ink)]">{data.quoteAuthor}</span> — {data.quoteRole}
           </footer>
         </blockquote>
       </div>
@@ -156,36 +194,37 @@ const slidesWithImg = data.slides.map((s) => ({
     opacity: 1;
     pointer-events: auto;
   }
-  .location-tab {
-    color: var(--c-ink);
-    background-color: transparent;
-  }
-  .location-tab[aria-selected='true'] {
-    background-color: var(--c-plum);
-    color: var(--c-on-plum);
-    border-color: var(--c-plum);
-  }
 </style>
 
 <script is:inline>
   (() => {
+    const isFa = document.documentElement.lang === 'fa';
+    const faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    const fmt = (n) => (isFa ? String(n).replace(/\d/g, (d) => faDigits[Number(d)] || d) : String(n));
+
     document.querySelectorAll('[data-location-arch]').forEach((section) => {
-      const tabs = section.querySelectorAll('[data-location-tab]');
-      const slides = section.querySelectorAll('[data-location-slide]');
+      const slides = Array.from(section.querySelectorAll('[data-location-slide]'));
+      const prev = section.querySelector('[data-location-prev]');
+      const next = section.querySelector('[data-location-next]');
+      const idxEl = section.querySelector('[data-location-index]');
       const metaEl = section.querySelector('[data-location-meta]');
       const capEl = section.querySelector('[data-location-caption]');
+      let cur = 0;
 
-      tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const idx = tab.dataset.locationTab;
-          tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
-          slides.forEach((s) => {
-            s.dataset.active = s.dataset.locationSlide === idx ? 'true' : 'false';
-          });
-          if (metaEl && tab.dataset.meta) metaEl.textContent = tab.dataset.meta;
-          if (capEl && tab.dataset.caption) capEl.textContent = tab.dataset.caption;
+      const metaData = slides.map((s) => s.querySelector('img')?.alt || '');
+      const metaLabels = slides.map((s) => s.dataset.meta || '');
+      const show = (nextIdx) => {
+        cur = (nextIdx + slides.length) % slides.length;
+        slides.forEach((s, i) => {
+          s.dataset.active = i === cur ? 'true' : 'false';
         });
-      });
+        if (idxEl) idxEl.textContent = fmt(cur + 1);
+        if (metaEl && metaLabels[cur]) metaEl.textContent = metaLabels[cur];
+        if (capEl && metaData[cur]) capEl.textContent = metaData[cur];
+      };
+
+      prev?.addEventListener('click', () => show(cur - 1));
+      next?.addEventListener('click', () => show(cur + 1));
     });
   })();
 </script>

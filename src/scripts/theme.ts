@@ -45,6 +45,27 @@ export function syncThemeControls(theme: SolsticeTheme = getTheme()): void {
   document.querySelectorAll<HTMLElement>('[data-theme-indicator]').forEach((el) => {
     el.dataset.theme = theme;
   });
+
+  // Synchronously refresh corner chrome tone so toggling Dawn<->Dusk never leaves a stale frame
+  const surfaces = Array.from(document.querySelectorAll<HTMLElement>('[data-surface]'));
+  const probeTone = (probeY: number): 'light' | 'dark' => {
+    if (theme === 'dusk') return 'dark';
+    for (const sec of surfaces) {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= probeY && rect.bottom >= probeY) {
+        return sec.dataset.surface === 'dark' ? 'dark' : 'light';
+      }
+    }
+    return 'light';
+  };
+  const headerTone = probeTone(48);
+  const railTone = probeTone(window.innerHeight * 0.5);
+  document.querySelectorAll<HTMLElement>('[data-site-header]').forEach((el) => {
+    el.dataset.headerTone = headerTone;
+  });
+  document.querySelectorAll<HTMLElement>('[data-sundial]').forEach((el) => {
+    el.dataset.headerTone = railTone;
+  });
 }
 
 let themeAbort: AbortController | null = null;

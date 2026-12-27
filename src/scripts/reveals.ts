@@ -10,9 +10,9 @@ export interface RevealHandles {
 }
 
 /**
- * Check whether the current document is RTL (Persian).
- * CRITICAL: In RTL (Persian/Arabic), SplitText must ONLY split by `lines`.
- * Splitting by `chars` or `words` breaks cursive shaping and ligatures.
+ * CRITICAL RTL SAFEGUARD:
+ * In Persian (`dir="rtl"`), SplitText must ONLY split by `lines`.
+ * Splitting by `chars` breaks cursive shaping and ligatures.
  */
 function isDocumentRTL(): boolean {
   return document.documentElement.dir === 'rtl';
@@ -30,23 +30,139 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
     const rtl = isDocumentRTL();
 
     if (reducedMotion) {
-      document.querySelectorAll<HTMLElement>('[data-split], [data-reveal], [data-arch-reveal], [data-parallax]').forEach((el) => {
-        makeVisible(el);
-      });
+      document
+        .querySelectorAll<HTMLElement>(
+          '[data-split], [data-reveal], [data-arch-reveal], [data-parallax], [data-split-slit], [data-botanical-parallax]',
+        )
+        .forEach((el) => makeVisible(el));
       return;
     }
 
-    // 1. Typography reveals — Persian-safe SplitText
+    // 1. Pinned Hero Cinematic Zoom & Pool CTA Reveal
+    document.querySelectorAll<HTMLElement>('[data-hero-chapter]').forEach((hero) => {
+      const stage = hero.querySelector<HTMLElement>('[data-hero-stage]');
+      const media = hero.querySelector<HTMLElement>('[data-hero-media]');
+      const titleGroup = hero.querySelector<HTMLElement>('[data-hero-title-group]');
+      const poolCta = hero.querySelector<HTMLElement>('[data-hero-pool-cta]');
+      const hotspots = hero.querySelector<HTMLElement>('[data-hero-hotspots]');
+      const leftBranch = hero.querySelector<HTMLElement>('[data-hero-branch="left"]');
+      const rightBranch = hero.querySelector<HTMLElement>('[data-hero-branch="right"]');
+
+      if (!stage) return;
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: hero,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.65,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      if (media) {
+        tl.fromTo(media, { scale: 1, yPercent: 0 }, { scale: 1.13, yPercent: 6, ease: 'none' }, 0);
+      }
+      if (titleGroup) {
+        tl.fromTo(titleGroup, { yPercent: 0, opacity: 1 }, { yPercent: -24, opacity: 0.15, ease: 'none' }, 0);
+      }
+      if (hotspots) {
+        tl.fromTo(
+          hotspots,
+          { opacity: 1 },
+          {
+            opacity: 0,
+            pointerEvents: 'none',
+            ease: 'power1.out',
+            duration: 0.22,
+          },
+          0.08,
+        );
+      }
+      if (poolCta) {
+        tl.fromTo(
+          poolCta,
+          { scale: 0.72, opacity: 0, y: 36 },
+          { scale: 1, opacity: 1, y: 0, ease: 'power2.out' },
+          0.18,
+        );
+      }
+      if (leftBranch) {
+        tl.to(leftBranch, { xPercent: -12, yPercent: -10, ease: 'none' }, 0);
+      }
+      if (rightBranch) {
+        tl.to(rightBranch, { xPercent: 12, yPercent: -8, ease: 'none' }, 0);
+      }
+    });
+
+    // 1b. Cloud Horizon volumetric parting & ridge zoom
+    document.querySelectorAll<HTMLElement>('[data-cloud-horizon]').forEach((section) => {
+      const media = section.querySelector<HTMLElement>('[data-cloud-media]');
+      const leftBank = section.querySelector<HTMLElement>('[data-cloud-part="left"]');
+      const rightBank = section.querySelector<HTMLElement>('[data-cloud-part="right"]');
+      const dirSign = rtl ? -1 : 1;
+
+      if (media) {
+        gsap.fromTo(
+          media,
+          { scale: 1 },
+          {
+            scale: 1.09,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          },
+        );
+      }
+      if (leftBank) {
+        gsap.fromTo(
+          leftBank,
+          { xPercent: 0, yPercent: 0 },
+          {
+            xPercent: -14 * dirSign,
+            yPercent: -8,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.7,
+            },
+          },
+        );
+      }
+      if (rightBank) {
+        gsap.fromTo(
+          rightBank,
+          { xPercent: 0, yPercent: 0 },
+          {
+            xPercent: 14 * dirSign,
+            yPercent: -10,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.7,
+            },
+          },
+        );
+      }
+    });
+
+    // 2. Persian-safe Typography Reveals (SplitText)
     document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
       const requested = el.dataset.split || 'lines';
-      // Enforce lines-only in RTL regardless of attribute
       const mode: 'lines' | 'words' = !rtl && requested === 'words' ? 'words' : 'lines';
       const immediate = el.dataset.splitImmediate === 'true';
 
-      // Fail-safe fallback timer so text never remains invisible
       const fallbackTimer = window.setTimeout(() => {
         makeVisible(el);
-      }, immediate ? 1400 : 4000);
+      }, immediate ? 1200 : 3800);
 
       try {
         const split = SplitText.create(el, {
@@ -64,13 +180,13 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
             if (immediate) {
               gsap.fromTo(
                 targets,
-                { yPercent: 105, opacity: 0.001 },
+                { yPercent: 108, opacity: 0.001 },
                 {
                   yPercent: 0,
                   opacity: 1,
-                  duration: 0.85,
+                  duration: 0.9,
                   ease: 'power3.out',
-                  stagger: mode === 'words' ? 0.045 : 0.08,
+                  stagger: mode === 'words' ? 0.05 : 0.08,
                   clearProps: 'transform,opacity',
                   onComplete: () => window.clearTimeout(fallbackTimer),
                 },
@@ -84,7 +200,7 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
               {
                 yPercent: 0,
                 opacity: 1,
-                duration: 0.8,
+                duration: 0.85,
                 ease: 'power3.out',
                 stagger: mode === 'words' ? 0.04 : 0.075,
                 clearProps: 'transform,opacity',
@@ -105,7 +221,7 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       }
     });
 
-    // 2. Editorial fade/rise reveals
+    // 3. Fade/rise editorial reveals
     document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
       const delay = Number(el.dataset.revealDelay || '0');
       const distance = Number(el.dataset.revealY || '28');
@@ -128,17 +244,17 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       );
     });
 
-    // 3. Stagger groups
+    // 4. Stagger groups
     document.querySelectorAll<HTMLElement>('[data-reveal-group]').forEach((group) => {
       const items = group.querySelectorAll<HTMLElement>('[data-reveal-item]');
       if (!items.length) return;
       gsap.fromTo(
         items,
-        { y: 24, opacity: 0.001 },
+        { y: 26, opacity: 0.001 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.75,
+          duration: 0.78,
           stagger: 0.08,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
@@ -151,31 +267,15 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       );
     });
 
-    // 4. Arched aperture reveals — fluid clamp()-tuned radii on mobile & desktop
-    document.querySelectorAll<HTMLElement>('[data-arch-reveal]').forEach((el) => {
-      const innerImg = el.querySelector<HTMLElement>('img, picture img');
-      gsap.fromTo(
-        el,
-        { clipPath: 'inset(10% 4% 0% 4% round 50% 50% 0% 0%)' },
-        {
-          clipPath: 'inset(0% 0% 0% 0% round clamp(9rem, 26vw, 22rem) clamp(9rem, 26vw, 22rem) 0% 0%)',
-          duration: 1.05,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 86%',
-            end: 'top 30%',
-            scrub: 0.6,
-          },
-        },
-      );
-
-      if (innerImg) {
+    // 5. Rising Arch Curtain Parallax
+    document.querySelectorAll<HTMLElement>('[data-arch-curtain]').forEach((el) => {
+      const textArc = el.querySelector<HTMLElement>('[data-arch-textpath]');
+      if (textArc) {
         gsap.fromTo(
-          innerImg,
-          { scale: 1.12 },
+          textArc,
+          { xPercent: rtl ? 6 : -6 },
           {
-            scale: 1,
+            xPercent: rtl ? -6 : 6,
             ease: 'none',
             scrollTrigger: {
               trigger: el,
@@ -188,16 +288,73 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       }
     });
 
-    // 5. Aperture split scrub (ArchitectureSplitChapter)
-    document.querySelectorAll<HTMLElement>('[data-aperture-split]').forEach((section) => {
-      const media = section.querySelector<HTMLElement>('[data-aperture-media]');
-      const word = section.querySelector<HTMLElement>('[data-aperture-word]');
+    // 6. Arched Photo Aperture Reveal
+    document.querySelectorAll<HTMLElement>('[data-arch-reveal]').forEach((el) => {
+      const innerImg = el.querySelector<HTMLElement>('img, picture img');
+      gsap.fromTo(
+        el,
+        { clipPath: 'inset(10% 4% 0% 4% round 50% 50% 0% 0%)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0% round clamp(9rem, 26vw, 24rem) clamp(9rem, 26vw, 24rem) 0% 0%)',
+          duration: 1.05,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 88%',
+            end: 'top 30%',
+            scrub: 0.6,
+          },
+        },
+      );
+
+      if (innerImg) {
+        gsap.fromTo(
+          innerImg,
+          { scale: 1.12, yPercent: -6 },
+          {
+            scale: 1,
+            yPercent: 6,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          },
+        );
+      }
+    });
+
+    // 7. Scrubbed Vertical Split-Slit Aperture Reveal (ArchitectureSplitChapter)
+    document.querySelectorAll<HTMLElement>('[data-split-slit]').forEach((section) => {
+      const frame = section.querySelector<HTMLElement>('[data-slit-frame]');
+      const media = section.querySelector<HTMLElement>('[data-slit-media]');
+      const word = section.querySelector<HTMLElement>('[data-slit-word]');
+
+      if (frame) {
+        gsap.fromTo(
+          frame,
+          { clipPath: 'inset(0% 34% 0% 34% round 1.5rem)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0% round 0rem)',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 78%',
+              end: 'center center',
+              scrub: 0.7,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+      }
+
       if (media) {
         gsap.fromTo(
           media,
-          { yPercent: 8, scale: 1.08 },
+          { scale: 1.16 },
           {
-            yPercent: -6,
             scale: 1,
             ease: 'none',
             scrollTrigger: {
@@ -209,13 +366,14 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
           },
         );
       }
+
       if (word) {
         const direction = rtl ? 1 : -1;
         gsap.fromTo(
           word,
-          { xPercent: direction * -4 },
+          { xPercent: direction * -6 },
           {
-            xPercent: direction * 4,
+            xPercent: direction * 6,
             ease: 'none',
             scrollTrigger: {
               trigger: section,
@@ -228,7 +386,7 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       }
     });
 
-    // 6. Subtle parallax on media frames
+    // 8. General subtle parallax
     document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
       const amount = Number(el.dataset.parallax || '8');
       gsap.fromTo(
@@ -247,14 +405,33 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       );
     });
 
-    // 7. Kinetic marquee / display drift
+    // 9. Multi-plane vertical botanical drift
+    document.querySelectorAll<HTMLElement>('[data-botanical-parallax]').forEach((el) => {
+      const driftY = Number(el.dataset.botanicalParallax || '-12');
+      gsap.fromTo(
+        el,
+        { yPercent: 0 },
+        {
+          yPercent: driftY,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: el.closest('section') || el,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        },
+      );
+    });
+
+    // 10. Kinetic title drift
     document.querySelectorAll<HTMLElement>('[data-kinetic-title]').forEach((el) => {
       const direction = rtl ? 1 : -1;
       gsap.fromTo(
         el,
-        { xPercent: direction * -3 },
+        { xPercent: direction * -4 },
         {
-          xPercent: direction * 3,
+          xPercent: direction * 4,
           ease: 'none',
           scrollTrigger: {
             trigger: el,
@@ -267,7 +444,7 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
     });
   });
 
-  // Fail-safe observer for elements that enter viewport while ScrollTrigger calculates
+  // Fail-safe IntersectionObserver ensuring nothing freezes invisible
   const observer =
     typeof IntersectionObserver !== 'undefined'
       ? new IntersectionObserver(
@@ -279,7 +456,7 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
                   if (Number(getComputedStyle(el).opacity) < 0.1) {
                     makeVisible(el);
                   }
-                }, 1100);
+                }, 1050);
                 observer?.unobserve(el);
               }
             });

@@ -4,6 +4,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import HeroChapter from '@/components/home/HeroChapter.astro';
 import LocationArchChapter from '@/components/home/LocationArchChapter.astro';
 import HorizontalStoryChapter from '@/components/home/HorizontalStoryChapter.astro';
+import CloudHorizonChapter from '@/components/home/CloudHorizonChapter.astro';
 import TypologyShowcase from '@/components/home/TypologyShowcase.astro';
 import DisciplinesAmenitiesChapter from '@/components/home/DisciplinesAmenitiesChapter.astro';
 import MaterialityArchChapter from '@/components/home/MaterialityArchChapter.astro';
@@ -31,6 +32,7 @@ const home = homeEntry!.data as any;
   <HeroChapter locale={locale} currentUrl={Astro.url} data={home.hero} />
   <LocationArchChapter locale={locale} data={home.locationArch} />
   <HorizontalStoryChapter locale={locale} data={home.horizontalStory} />
+  <CloudHorizonChapter locale={locale} />
   <TypologyShowcase locale={locale} data={home.typologyShowcase} />
   <DisciplinesAmenitiesChapter locale={locale} data={home.disciplines} />
   <MaterialityArchChapter locale={locale} data={home.materialityArch} />

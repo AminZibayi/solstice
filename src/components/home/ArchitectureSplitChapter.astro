@@ -21,81 +21,73 @@ const { data } = Astro.props;
 const img = resolveImage(data.image);
 ---
 
+<!-- Scrubbed vertical split-slit aperture opening from a narrow slit to full-bleed ARCHITECTURE feature -->
 <section
   id="chapter-architecture"
   data-chapter-label={data.eyebrow}
-  data-aperture-split
-  class="relative bg-[var(--c-sky-soft)] text-[var(--c-ink)] py-20 sm:py-28 lg:py-36 overflow-x-clip"
+  data-surface="dark"
+  data-split-slit
+  class="relative bg-[#14050E] text-[#FAF9F4] min-h-[92svh] flex items-center overflow-hidden"
 >
-  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-    <!-- Giant scrubbed background word -->
-    <div class="overflow-hidden mb-8 sm:mb-12" aria-hidden="true">
+  <!-- Expanding split-slit photography aperture -->
+  <div data-slit-frame class="absolute inset-0 z-0 overflow-hidden">
+    {img && (
+      <div data-slit-media class="w-full h-full will-change-transform">
+        <Picture
+          src={img}
+          alt={data.headline}
+          formats={['webp']}
+          fallbackFormat="webp"
+          widths={[640, 1080, 1440, 1920]}
+          sizes="100vw"
+          class="w-full h-full object-cover object-center"
+        />
+      </div>
+    )}
+    <div
+      class="absolute inset-0"
+      style="background: linear-gradient(180deg, rgba(20,5,14,0.62) 0%, rgba(20,5,14,0.44) 50%, rgba(20,5,14,0.78) 100%);"
+    ></div>
+  </div>
+
+  <!-- Giant scrubbed display word + centered monograph credits -->
+  <div class="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 py-24 sm:py-32 text-center space-y-6">
+    <p class="text-[11px] uppercase tracking-[0.26em] text-[var(--c-blush)] rtl:tracking-normal rtl:normal-case">
+      {data.eyebrow}
+    </p>
+
+    <div class="overflow-hidden" aria-hidden="true">
       <p
-        data-aperture-word
-        class="font-display text-[clamp(3.2rem,12.5vw,10.5rem)] leading-[0.95] text-[var(--c-ink)]/12 select-none whitespace-nowrap text-center rtl:leading-[1.2]"
+        data-slit-word
+        class="font-condensed-serif text-[clamp(3.6rem,15vw,13.5rem)] leading-[0.84] text-[#FAF9F4]/92 select-none whitespace-nowrap rtl:leading-[1.18]"
       >
         {data.displayWord}
       </p>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-      <div class="lg:col-span-6 space-y-6 order-2 lg:order-1">
-        <p class="text-xs uppercase tracking-[0.2em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
-          {data.eyebrow}
-        </p>
-        <h2
-          data-split="lines"
-          class="font-display text-[clamp(2rem,4.4vw,3.4rem)] leading-[1.1] text-[var(--c-ink)] rtl:leading-[1.35]"
-        >
-          {data.headline}
-        </h2>
+    <h2 class="font-display text-2xl sm:text-4xl text-[#FAF9F4] max-w-2xl mx-auto leading-tight rtl:leading-[1.4]">
+      {data.headline}
+    </h2>
 
-        <div class="border-s-2 border-[var(--c-plum)] ps-4 space-y-1 text-sm text-[var(--c-ink)] font-medium dusk-border">
-          <p>{data.creditLine1}</p>
-          <p class="text-[var(--c-muted)] font-normal">{data.creditLine2}</p>
-        </div>
+    <p class="mx-auto max-w-xl text-sm sm:text-base text-[#FAF9F4]/88 leading-relaxed">
+      {data.body}
+    </p>
 
-        <p data-reveal class="text-base text-[var(--c-muted)] leading-[1.78] max-w-xl">
-          {data.body}
-        </p>
+    <p class="text-xs uppercase tracking-[0.18em] text-[#FAF9F4]/78 rtl:tracking-normal rtl:normal-case">
+      {data.creditLine1} · {data.creditLine2}
+    </p>
 
-        <div class="pt-2">
-          <button
-            type="button"
-            data-open-inquiry
-            class="inline-flex items-center gap-3 px-7 py-4 min-h-[48px] rounded-full bg-[var(--c-plum)] text-[var(--c-on-plum)] text-sm font-medium hover:opacity-90 transition-opacity cursor-pointer"
-          >
-            <span>{data.ctaLabel}</span>
-            <svg viewBox="0 0 16 16" class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-              <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="lg:col-span-6 order-1 lg:order-2">
-        <div class="rounded-[1.75rem] overflow-hidden aspect-[4/3] bg-[var(--c-sky)]">
-          {img && (
-            <div data-aperture-media class="w-full h-full">
-              <Picture
-                src={img}
-                alt={data.headline}
-                formats={['webp']}
-                fallbackFormat="webp"
-                widths={[640, 960, 1280]}
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                class="w-full h-full object-cover object-center"
-              />
-            </div>
-          )}
-        </div>
-      </div>
+    <div class="pt-3">
+      <button
+        type="button"
+        data-open-inquiry
+        class="inline-flex items-center gap-3 px-7 py-4 min-h-[48px] rounded-full bg-[#FAF9F4] text-[#17233B] text-xs font-medium uppercase tracking-[0.14em] hover:bg-[var(--c-blush)] hover:text-[#14050E] transition-colors cursor-pointer rtl:tracking-normal rtl:normal-case"
+      >
+        <span>{data.ctaLabel}</span>
+        <svg viewBox="0 0 16 16" class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
     </div>
   </div>
 </section>
-
-<style>
-  :global(:root[data-theme='dusk']) .dusk-border {
-    border-color: var(--c-blush);
-  }
-</style>

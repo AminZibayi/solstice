@@ -4,12 +4,15 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Bidirectional pinned horizontal story chapter.
- * Works on BOTH desktop and mobile (390px+).
+ * Bidirectional pinned horizontal editorial spread (NO boxy cards!).
+ * Works smoothly on BOTH desktop and mobile (`390px+`).
  *
  * Direction math:
- * - LTR (dir="ltr"): flex items start at inline-start (left) and overflow right -> translateX NEGATIVE (-distance).
- * - RTL (dir="rtl"): flex items start at inline-start (right) and overflow left -> translateX POSITIVE (+distance).
+ * - LTR (`dir="ltr"`): spreads flow inline-end (right) -> translateX NEGATIVE (`-distance`).
+ * - RTL (`dir="rtl"`): spreads flow inline-end (left) -> translateX POSITIVE (`+distance`).
+ *
+ * Also drives multi-speed horizontal parallax on hanging bougainvillea layers
+ * (`[data-h-botanical]`) and full-bleed spread photography (`[data-h-parallax]`).
  */
 export function initHorizontalStory(reducedMotion: boolean): () => void {
   const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-horizontal-chapter]'));
@@ -45,21 +48,21 @@ export function initHorizontalStory(reducedMotion: boolean): () => void {
     const locale = document.documentElement.lang === 'fa' ? 'fa-IR' : 'en-US';
     const formatter = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2 });
 
-    const tween = gsap.to(track, {
+    const scrollTween = gsap.to(track, {
       x: () => (isRTL ? getDistance() : -getDistance()),
       ease: 'none',
       scrollTrigger: {
         trigger: pinWrap,
         start: 'top top',
-        end: () => `+=${Math.max(getDistance(), window.innerHeight * 0.9)}`,
+        end: () => `+=${Math.max(getDistance(), window.innerHeight * 1.1)}`,
         pin: true,
         pinSpacing: true,
-        scrub: 0.7,
+        scrub: 0.65,
         anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           if (progressBar) {
-            progressBar.style.transform = `scaleX(${Math.max(0.02, self.progress)})`;
+            progressBar.style.transform = `scaleX(${Math.max(0.03, self.progress)})`;
           }
           if (indexReadout) {
             const current = Math.min(totalBeats, Math.max(1, Math.floor(self.progress * totalBeats) + 1));
@@ -69,14 +72,59 @@ export function initHorizontalStory(reducedMotion: boolean): () => void {
       },
     });
 
-    tweens.push(tween);
-    if (tween.scrollTrigger) {
-      triggers.push(tween.scrollTrigger);
+    tweens.push(scrollTween);
+    if (scrollTween.scrollTrigger) {
+      triggers.push(scrollTween.scrollTrigger);
     }
+
+    // Multi-speed depth parallax for botanical drapes & spread photography inside containerAnimation
+    const cStart = isRTL ? 'right left' : 'left right';
+    const cEnd = isRTL ? 'left right' : 'right left';
+
+    track.querySelectorAll<HTMLElement>('[data-h-botanical]').forEach((branch) => {
+      const speed = Number(branch.dataset.hBotanical || '120');
+      const t = gsap.fromTo(
+        branch,
+        { x: isRTL ? -speed * 0.4 : speed * 0.4 },
+        {
+          x: isRTL ? speed * 0.6 : -speed * 0.6,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: branch.closest('[data-h-spread]') || branch,
+            containerAnimation: scrollTween,
+            start: cStart,
+            end: cEnd,
+            scrub: true,
+          },
+        },
+      );
+      tweens.push(t);
+      if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+    });
+
+    track.querySelectorAll<HTMLElement>('[data-h-parallax]').forEach((imgWrap) => {
+      const shift = Number(imgWrap.dataset.hParallax || '8');
+      const t = gsap.fromTo(
+        imgWrap,
+        { xPercent: isRTL ? shift : -shift },
+        {
+          xPercent: isRTL ? -shift : shift,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: imgWrap.closest('[data-h-spread]') || imgWrap,
+            containerAnimation: scrollTween,
+            start: cStart,
+            end: cEnd,
+            scrub: true,
+          },
+        },
+      );
+      tweens.push(t);
+      if (t.scrollTrigger) triggers.push(t.scrollTrigger);
+    });
   });
 
-  // Recalculate once images/fonts settle
-  const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 350);
+  const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 400);
 
   return () => {
     window.clearTimeout(refreshTimer);

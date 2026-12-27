@@ -1,7 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import { resolveImage } from '@/lib/media';
-import { localizePath, type Locale } from '@/lib/i18n';
+import type { Locale } from '@/lib/i18n';
 
 interface DisciplineItem {
   id: string;
@@ -26,131 +26,162 @@ interface Props {
 const { locale, data } = Astro.props;
 ---
 
+<!-- Full-bleed twilight crossfade showcase with end-aligned monumental serif tabs + magnetic BOOK A CALL arc -->
 <section
   id="chapter-disciplines"
   data-chapter-label={data.eyebrow}
+  data-surface="dark"
   data-disciplines
-  class="bg-[var(--c-plum)] text-[var(--c-on-plum)] py-20 sm:py-28 lg:py-32"
+  class="relative bg-[#14050E] text-[#FAF9F4] min-h-[92svh] flex flex-col justify-between overflow-hidden"
 >
-  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14">
-      <div class="space-y-2.5 max-w-2xl">
-        <p class="text-xs uppercase tracking-[0.2em] text-[var(--c-on-plum)]/65 rtl:tracking-normal rtl:normal-case">
+  <!-- Full-bleed crossfading photography layers -->
+  <div class="absolute inset-0 z-0" aria-hidden="true">
+    {
+      data.items.map((item, idx) => {
+        const img = resolveImage(item.image);
+        return (
+          <div
+            data-disc-bg={item.id}
+            data-active={idx === 0 ? 'true' : 'false'}
+            class="disc-bg absolute inset-0 transition-opacity duration-700"
+          >
+            {img && (
+              <Picture
+                src={img}
+                alt=""
+                formats={['webp']}
+                fallbackFormat="webp"
+                widths={[640, 1080, 1440, 1920]}
+                sizes="100vw"
+                class="w-full h-full object-cover object-center"
+              />
+            )}
+          </div>
+        );
+      })
+    }
+    <div
+      class="absolute inset-0"
+      style="background: linear-gradient(90deg, rgba(20,5,14,0.82) 0%, rgba(20,5,14,0.52) 52%, rgba(20,5,14,0.82) 100%);"
+    ></div>
+  </div>
+
+  <div class="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 py-20 sm:py-28 flex-1 flex flex-col justify-between gap-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <!-- Start: Active editorial quote, detail, metric & magnetic BOOK A CALL arc -->
+      <div class="lg:col-span-6 space-y-6 order-2 lg:order-1">
+        <p class="text-[11px] uppercase tracking-[0.24em] text-[var(--c-blush)] rtl:tracking-normal rtl:normal-case">
           {data.eyebrow}
         </p>
-        <h2
-          data-split="lines"
-          class="font-display text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.08] text-[var(--c-on-plum)] rtl:leading-[1.32]"
-        >
-          {data.headline}
-        </h2>
-      </div>
-      <a
-        href={localizePath('/floor-plans', locale)}
-        class="inline-flex items-center gap-2.5 px-6 py-3 min-h-[44px] rounded-full border border-[var(--c-on-plum)]/30 text-xs font-medium text-[var(--c-on-plum)] hover:bg-[var(--c-blush)] hover:text-[#14050E] hover:border-[var(--c-blush)] transition-colors w-fit shrink-0"
-      >
-        <span>{data.ctaLabel}</span>
-        <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-          <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </a>
-    </div>
 
-    <!-- Scrollable Tablist (mobile-friendly horizontal strip) -->
-    <div
-      role="tablist"
-      aria-label={data.eyebrow}
-      class="flex items-center gap-2 overflow-x-auto pb-3 mb-8 border-b border-[var(--c-on-plum)]/15 no-scrollbar"
-    >
-      {
-        data.items.map((item, idx) => (
-          <button
-            type="button"
-            role="tab"
-            id={`disc-tab-${item.id}`}
-            aria-controls={`disc-panel-${item.id}`}
-            aria-selected={idx === 0 ? 'true' : 'false'}
-            data-disc-tab={item.id}
-            tabindex={idx === 0 ? '0' : '-1'}
-            class="disc-tab shrink-0 px-5 py-3 min-h-[44px] rounded-full text-sm transition-colors cursor-pointer whitespace-nowrap"
-          >
-            {item.title}
-          </button>
-        ))
-      }
-    </div>
-
-    <!-- Tab Panels -->
-    <div class="relative">
-      {
-        data.items.map((item, idx) => {
-          const img = resolveImage(item.image);
-          return (
-            <div
-              role="tabpanel"
-              id={`disc-panel-${item.id}`}
-              aria-labelledby={`disc-tab-${item.id}`}
-              data-disc-panel={item.id}
-              hidden={idx !== 0}
-              class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
-            >
-              <div class="lg:col-span-7">
-                <div class="aspect-[16/10] w-full rounded-[1.5rem] overflow-hidden bg-[#14050E]/40">
-                  {img && (
-                    <Picture
-                      src={img}
-                      alt={item.title}
-                      formats={['webp']}
-                      fallbackFormat="webp"
-                      widths={[640, 960, 1280]}
-                      sizes="(max-width: 1024px) 100vw, 58vw"
-                      class="w-full h-full object-cover object-center"
-                    />
-                  )}
-                </div>
-              </div>
-
-              <div class="lg:col-span-5 space-y-6">
-                <p class="font-display text-2xl sm:text-3xl leading-[1.25] text-[var(--c-on-plum)] rtl:leading-[1.5]">
+        <div class="relative min-h-[210px]">
+          {
+            data.items.map((item, idx) => (
+              <div
+                role="tabpanel"
+                id={`disc-panel-${item.id}`}
+                aria-labelledby={`disc-tab-${item.id}`}
+                data-disc-panel={item.id}
+                hidden={idx !== 0}
+                class="space-y-5"
+              >
+                <p class="font-display text-3xl sm:text-4xl lg:text-[2.8rem] leading-[1.14] text-[#FAF9F4] rtl:leading-[1.42]">
                   “{item.quote}”
                 </p>
-                <p class="text-sm sm:text-base text-[var(--c-on-plum)]/80 leading-relaxed">
+                <p class="max-w-lg text-sm sm:text-base text-[#FAF9F4]/85 leading-relaxed">
                   {item.detail}
                 </p>
-                <div class="pt-5 border-t border-[var(--c-on-plum)]/15 flex items-baseline justify-between gap-4">
-                  <span class="text-xs uppercase tracking-[0.16em] text-[var(--c-on-plum)]/65 rtl:tracking-normal rtl:normal-case">
-                    {item.metricLabel}
-                  </span>
-                  <span class="font-display text-3xl text-[var(--c-blush)] tabular-nums">
+                <div class="flex items-baseline gap-4 pt-3 border-t border-[#FAF9F4]/18">
+                  <span class="font-condensed-serif text-4xl sm:text-5xl text-[var(--c-blush)] tabular-nums">
                     {item.metricValue}
+                  </span>
+                  <span class="text-xs uppercase tracking-[0.18em] text-[#FAF9F4]/75 rtl:tracking-normal rtl:normal-case">
+                    {item.metricLabel}
                   </span>
                 </div>
               </div>
-            </div>
-          );
-        })
-      }
+            ))
+          }
+        </div>
+
+        <div class="pt-4">
+          <button
+            type="button"
+            data-open-inquiry
+            data-arc-cta
+            class="btn-circle-arc relative inline-flex flex-col items-center justify-center w-32 h-32 sm:w-36 sm:h-36 rounded-full text-[#FAF9F4] cursor-pointer group"
+          >
+            <svg viewBox="0 0 160 160" class="absolute inset-0 w-full h-full -rotate-90" aria-hidden="true">
+              <circle cx="80" cy="80" r="76" fill="none" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" />
+              <circle
+                data-arc
+                cx="80"
+                cy="80"
+                r="76"
+                fill="none"
+                stroke="#F8BBCB"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-dasharray="477.5"
+                stroke-dashoffset="415"
+                class="arc-ring"
+              />
+            </svg>
+            <span class="text-[10px] uppercase tracking-[0.2em] font-medium px-3 text-center leading-snug rtl:tracking-normal rtl:normal-case">
+              {locale === 'fa' ? 'رزرو مشاوره' : 'Book a Call'}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- End: Stacked Monumental Serif Tabs -->
+      <div
+        role="tablist"
+        aria-label={data.eyebrow}
+        class="lg:col-span-6 order-1 lg:order-2 flex flex-col items-start lg:items-end gap-1 sm:gap-2"
+      >
+        {
+          data.items.map((item, idx) => (
+            <button
+              type="button"
+              role="tab"
+              id={`disc-tab-${item.id}`}
+              aria-controls={`disc-panel-${item.id}`}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              data-disc-tab={item.id}
+              tabindex={idx === 0 ? '0' : '-1'}
+              class="disc-tab font-condensed-serif text-[clamp(2.2rem,5.2vw,4.8rem)] leading-[0.95] text-start lg:text-end py-1.5 transition-all cursor-pointer rtl:leading-[1.28]"
+            >
+              {item.title}
+            </button>
+          ))
+        }
+      </div>
     </div>
   </div>
 </section>
 
 <style>
+  .disc-bg {
+    opacity: 0;
+  }
+  .disc-bg[data-active='true'] {
+    opacity: 1;
+  }
   .disc-tab {
-    color: rgba(243, 243, 236, 0.78);
-    border: 1px solid rgba(243, 243, 236, 0.16);
-    background-color: transparent;
+    color: rgba(250, 249, 244, 0.45);
+  }
+  .disc-tab:hover {
+    color: rgba(250, 249, 244, 0.85);
   }
   .disc-tab[aria-selected='true'] {
-    background-color: var(--c-blush);
-    color: #14050e;
-    border-color: var(--c-blush);
-    font-weight: 500;
+    color: #f8bbcb;
   }
-  .no-scrollbar {
-    scrollbar-width: none;
+  .arc-ring {
+    transition: stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
+  .btn-circle-arc:is(:hover, :focus-visible) .arc-ring {
+    stroke-dashoffset: 170;
   }
 </style>
 
@@ -159,7 +190,7 @@ const { locale, data } = Astro.props;
     document.querySelectorAll('[data-disciplines]').forEach((root) => {
       const tabs = Array.from(root.querySelectorAll('[data-disc-tab]'));
       const panels = Array.from(root.querySelectorAll('[data-disc-panel]'));
-      const isRTL = document.documentElement.dir === 'rtl';
+      const bgs = Array.from(root.querySelectorAll('[data-disc-bg]'));
 
       const activate = (tab) => {
         const id = tab.dataset.discTab;
@@ -171,14 +202,17 @@ const { locale, data } = Astro.props;
         panels.forEach((p) => {
           p.hidden = p.dataset.discPanel !== id;
         });
+        bgs.forEach((bg) => {
+          bg.dataset.active = bg.dataset.discBg === id ? 'true' : 'false';
+        });
       };
 
       tabs.forEach((tab, idx) => {
         tab.addEventListener('click', () => activate(tab));
         tab.addEventListener('keydown', (e) => {
           let nextIdx = -1;
-          if (e.key === 'ArrowRight') nextIdx = isRTL ? idx - 1 : idx + 1;
-          if (e.key === 'ArrowLeft') nextIdx = isRTL ? idx + 1 : idx - 1;
+          if (e.key === 'ArrowDown' || e.key === 'ArrowRight') nextIdx = idx + 1;
+          if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') nextIdx = idx - 1;
           if (e.key === 'Home') nextIdx = 0;
           if (e.key === 'End') nextIdx = tabs.length - 1;
           if (nextIdx >= 0) {

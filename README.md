@@ -60,7 +60,7 @@ Update `site` in `astro.config.mjs` to match your production domain so sitemaps 
 
 Solstice bundles free, self-hosted Fontsource variable and editorial fonts out of the box:
 
-- **English**: `Bodoni Moda Variable` (display), `Archivo Variable` (body), `Pinyon Script` (accent)
+- **English**: `Instrument Serif` (display, with `Bodoni Moda Variable` fallback), `Archivo Variable` (body), `Pinyon Script` (accent)
 - **Persian (RTL)**: `Parastoo Variable` (display), `Estedad Variable` (body), `Amiri` (literary accent)
 
 To swap in licensed commercial Persian families (**Peyda**, **Dana**, or **IRANSansX**):

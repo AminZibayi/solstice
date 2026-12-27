@@ -49,15 +49,32 @@ const labelValiasr = locale === 'fa' ? 'محور ولیعصر' : 'VALIASR AVE.';
   description={pageData.seo.description}
 >
   <!-- Luminous Powder-Sky Editorial Canvas (Zero right-edge gap bug) -->
-  <section class="relative overflow-x-clip bg-sky-soft pt-28 pb-16 sm:pt-36 sm:pb-24">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+  <section
+    data-surface="light"
+    class="relative overflow-x-clip bg-sky-soft pt-32 pb-16 sm:pt-36 sm:pb-24 lg:pt-40"
+  >
+    <div
+      class="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      aria-hidden="true"
+    >
+      <img
+        src="/botanicals/bougainvillea-sprig.webp"
+        alt=""
+        width="390"
+        height="803"
+        loading="eager"
+        decoding="async"
+        class="botanical-sway-sprig absolute -top-8 end-2 w-[clamp(96px,13vw,175px)] select-none opacity-65 rtl:scale-x-[-1] sm:end-6 sm:opacity-80"
+      />
+    </div>
+    <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <!-- Intro Header -->
       <div class="mb-12 grid grid-cols-1 gap-6 lg:mb-16 lg:grid-cols-12 lg:items-end">
         <div class="lg:col-span-7">
           <p class="mb-4 text-xs font-medium uppercase tracking-[0.2em] text-muted rtl:normal-case">
             {pageData.eyebrow}
           </p>
-          <h1 class="font-display text-start text-[clamp(2.5rem,5.8vw,4.75rem)] font-normal text-ink">
+          <h1 class="font-display text-start text-[clamp(2.85rem,6.8vw,5.75rem)] leading-[0.9] font-normal text-ink rtl:leading-[1.2]">
             {pageData.title}
           </h1>
           {pageData.scriptAccent && (
@@ -187,7 +204,7 @@ const labelValiasr = locale === 'fa' ? 'محور ولیعصر' : 'VALIASR AVE.';
   </section>
 
   <!-- Stylized Architectural SVG Location Map (Tehran Fereshteh / Alborz Foothills) -->
-  <section class="border-t border-line bg-canvas py-16 sm:py-20">
+  <section data-surface="light" class="border-t border-line bg-canvas py-16 sm:py-20">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div class="text-start">

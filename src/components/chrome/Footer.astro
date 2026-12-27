@@ -56,82 +56,101 @@ const navLinks = [
   { href: localizePath('/floor-plans', locale), label: ui.nav.floorPlans },
   { href: localizePath('/contact', locale), label: ui.nav.contact },
 ];
+const ringText = locale === 'fa' ? 'سولستیس • معماری •' : 'SOLSTICE • ARCHITECTS •';
 ---
 
-<footer class="relative bg-[var(--c-plum)] text-[var(--c-on-plum)] pt-16 sm:pt-24 pb-24 lg:pb-12 overflow-hidden">
-  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 pb-14 border-b border-[var(--c-on-plum)]/15">
-      <!-- Brand column -->
-      <div class="md:col-span-5 space-y-5">
-        <a href={localizePath('/', locale)} class="inline-flex items-center gap-3 text-[var(--c-on-plum)]">
-          <BrandEmblem monogram={monogram} size={40} class="text-[var(--c-on-plum)]" />
-          <span class="font-display text-2xl sm:text-3xl leading-none">{brandFullName}</span>
-        </a>
-        <p class="max-w-sm text-sm sm:text-base text-[var(--c-on-plum)]/80 leading-relaxed">
-          {tagline}
+<footer
+  data-surface="dark"
+  class="relative bg-[var(--c-plum)] text-[var(--c-on-plum)] min-h-[82svh] flex flex-col justify-between pt-20 sm:pt-28 pb-10 overflow-hidden"
+>
+  <!-- Graceful hanging bougainvillea sprig accent -->
+  <img
+    src="/botanicals/bougainvillea-sprig.webp"
+    alt=""
+    aria-hidden="true"
+    data-botanical-parallax="-18"
+    class="botanical-sway-sprig pointer-events-none select-none absolute top-0 end-[-1rem] sm:end-8 w-[120px] sm:w-[190px] lg:w-[230px] opacity-85"
+  />
+
+  <div class="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 flex-1 flex flex-col justify-between gap-14">
+    <!-- Top row: Giant kinetic phone number + rotating emblem -->
+    <div class="space-y-6">
+      <div class="flex items-center justify-between gap-4">
+        <p class="text-[11px] uppercase tracking-[0.24em] text-[var(--c-blush)] rtl:tracking-normal rtl:normal-case">
+          {ui.footer.callLabel}
         </p>
+        <BrandEmblem
+          monogram={monogram}
+          size={68}
+          ringText={ringText}
+          spinning={true}
+          ringId={`footer-emblem-${locale}`}
+          class="text-[var(--c-on-plum)] hidden sm:block"
+        />
+      </div>
+
+      <a
+        href={`tel:${phone.replace(/[^\d+]/g, '')}`}
+        dir="ltr"
+        data-kinetic-title
+        class="inline-block font-condensed-serif text-[clamp(2.4rem,8vw,7.4rem)] leading-[0.95] text-[var(--c-on-plum)] hover:text-[var(--c-blush)] transition-colors tabular-nums text-start"
+      >
+        {phone}
+      </a>
+    </div>
+
+    <!-- Middle row: Editorial sitemap + studio details -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-10 border-t border-[var(--c-on-plum)]/15 pt-12">
+      <div class="md:col-span-5 space-y-5">
+        <p class="font-display text-2xl sm:text-3xl text-[var(--c-on-plum)]">{brandFullName}</p>
+        <p class="max-w-sm text-sm font-body text-[var(--c-on-plum)]/80 leading-relaxed">{tagline}</p>
         <button
           type="button"
           data-open-inquiry
-          class="inline-flex items-center gap-3 px-6 py-3.5 min-h-[44px] rounded-full bg-[var(--c-blush)] text-[#14050E] text-sm font-medium hover:opacity-90 transition-opacity cursor-pointer"
+          class="inline-flex items-center gap-3 px-6 py-3.5 min-h-[44px] rounded-full bg-[var(--c-blush)] text-[#14050E] text-xs font-medium uppercase tracking-[0.12em] hover:opacity-90 transition-opacity cursor-pointer rtl:tracking-normal rtl:normal-case"
         >
           <span>{ui.nav.bookConsultation}</span>
-          <svg viewBox="0 0 16 16" class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
             <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </button>
       </div>
 
-      <!-- Navigation -->
-      <div class="md:col-span-3 space-y-4">
-        <p class="text-xs uppercase tracking-[0.2em] text-[var(--c-on-plum)]/65 rtl:tracking-normal rtl:normal-case">
+      <div class="md:col-span-3 space-y-3">
+        <p class="text-[11px] uppercase tracking-[0.22em] text-[var(--c-on-plum)]/65 rtl:tracking-normal rtl:normal-case">
           {brandName}
         </p>
-        <ul class="space-y-2.5 text-sm">
+        <ul class="space-y-2 text-sm font-body">
           {
             navLinks.map((item) => (
               <li>
-                <a
-                  href={item.href}
-                  class="text-[var(--c-on-plum)]/85 hover:text-[var(--c-blush)] transition-colors inline-flex items-center min-h-[32px]"
-                >
+                <a href={item.href} class="text-[var(--c-on-plum)]/85 hover:text-[var(--c-blush)] transition-colors inline-flex items-center min-h-[30px]">
                   {item.label}
                 </a>
               </li>
             ))
           }
           <li>
-            <a
-              href="/admin/"
-              data-astro-reload
-              class="text-[var(--c-on-plum)]/75 hover:text-[var(--c-blush)] underline underline-offset-4 transition-colors inline-flex items-center min-h-[32px]"
-            >
+            <a href="/admin/" data-astro-reload class="text-[var(--c-on-plum)]/75 hover:text-[var(--c-blush)] underline underline-offset-4 transition-colors inline-flex items-center min-h-[30px]">
               {ui.footer.cmsLink}
             </a>
           </li>
         </ul>
       </div>
 
-      <!-- Studio contact -->
-      <div class="md:col-span-4 space-y-4">
-        <p class="text-xs uppercase tracking-[0.2em] text-[var(--c-on-plum)]/65 rtl:tracking-normal rtl:normal-case">
+      <div class="md:col-span-4 space-y-3 font-body">
+        <p class="text-[11px] uppercase tracking-[0.22em] text-[var(--c-on-plum)]/65 rtl:tracking-normal rtl:normal-case">
           {ui.footer.studioLabel}
         </p>
         <address class="not-italic font-body space-y-2 text-sm text-[var(--c-on-plum)]/85">
           <p>{officeAddress}</p>
           <p class="text-[var(--c-on-plum)]/70">{ui.footer.officeHours}</p>
-          <p dir="ltr" class="text-start pt-1 font-body tabular-nums">
-            <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} class="hover:text-[var(--c-blush)] transition-colors">
-              {phone}
-            </a>
-          </p>
-          <p class="font-body">
+          <p>
             <a href={`mailto:${email}`} class="hover:text-[var(--c-blush)] transition-colors">
               {email}
             </a>
           </p>
         </address>
-
         <div class="flex flex-wrap gap-2 pt-2">
           {
             socials.map((s) => (
@@ -139,7 +158,7 @@ const navLinks = [
                 href={s.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="px-3.5 py-2 rounded-full border border-[var(--c-on-plum)]/20 text-xs text-[var(--c-on-plum)]/90 hover:border-[var(--c-blush)] hover:text-[var(--c-blush)] transition-colors min-h-[36px] inline-flex items-center"
+                class="px-3.5 py-1.5 rounded-full border border-[var(--c-on-plum)]/20 text-xs text-[var(--c-on-plum)]/90 hover:border-[var(--c-blush)] hover:text-[var(--c-blush)] transition-colors min-h-[34px] inline-flex items-center"
               >
                 {s.label}
               </a>
@@ -149,7 +168,7 @@ const navLinks = [
             href={whatsapp}
             target="_blank"
             rel="noopener noreferrer"
-            class="px-3.5 py-2 rounded-full border border-[var(--c-blush)]/45 text-xs text-[var(--c-blush)] hover:bg-[var(--c-blush)] hover:text-[#14050E] transition-colors min-h-[36px] inline-flex items-center"
+            class="px-3.5 py-1.5 rounded-full border border-[var(--c-blush)]/45 text-xs text-[var(--c-blush)] hover:bg-[var(--c-blush)] hover:text-[#14050E] transition-colors min-h-[34px] inline-flex items-center"
           >
             WhatsApp
           </a>
@@ -157,24 +176,11 @@ const navLinks = [
       </div>
     </div>
 
-    <!-- Monumental editorial wordmark -->
-    <div class="py-8 sm:py-12 select-none pointer-events-none text-center" aria-hidden="true">
-      <p class="font-display text-[clamp(3.6rem,15vw,13rem)] leading-[0.95] text-[var(--c-on-plum)]/12 tracking-tight rtl:tracking-normal rtl:leading-[1.2]">
-        {brandName}
-      </p>
-    </div>
-
     <!-- Bottom bar -->
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--c-on-plum)]/70 border-t border-[var(--c-on-plum)]/15 pt-6">
       <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
         <span>{ui.footer.rights}</span>
-        {
-          legal.map((item) => (
-            <a href={item.url} class="hover:text-[var(--c-blush)] transition-colors">
-              {item.label}
-            </a>
-          ))
-        }
+        {legal.map((item) => <a href={item.url} class="hover:text-[var(--c-blush)] transition-colors">{item.label}</a>)}
       </div>
 
       <div class="flex items-center gap-5">
