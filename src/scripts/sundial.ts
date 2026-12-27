@@ -63,6 +63,8 @@ const MIN_SCROLLABLE_PX = 8;
 const TICK_SNAP_TOLERANCE_PX = 7;
 const DRAG_THRESHOLD_PX = 3;
 const FALLBACK_TRACK_HEIGHT = 152;
+const IDLE_FADE_MS = 2200;
+const FOOTER_CLEARANCE_PX = 64;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -168,6 +170,7 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
   let cachedMaxScroll = 0;
   let cachedViewportHeight = document.documentElement.clientHeight || window.innerHeight;
   let cachedTrackHeight = FALLBACK_TRACK_HEIGHT;
+  let cachedFooterTop: number | null = null;
   let surfaceRegions: SurfaceRegion[] = [];
   let chapters: ChapterMetric[] = [];
   let tickEls: HTMLSpanElement[] = [];
@@ -179,6 +182,18 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
   let isScrollable = false;
   let scrollRafId: number | null = null;
   let measureRafId: number | null = null;
+
+  // Auto-fade visibility state
+  let hasScrolledSinceLoad = false;
+  let isScrollActive = false;
+  let isFooterReached = false;
+  let isRootHovered = false;
+  let isRootFocused = false;
+  let isClickAwake = false;
+  let idleTimerId: number | null = null;
+  let clickAwakeTimerId: number | null = null;
+  let lastVisible: boolean | null = null;
+  let lastFooterNear: boolean | null = null;
 
   // Dirty-checking caches (avoid redundant DOM/style writes)
   let lastRenderedProgress = -1;
@@ -219,6 +234,53 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
     const val = ready ? 'true' : 'false';
     if (desktop) desktop.root.dataset.sundialReady = val;
     if (mobile) mobile.root.dataset.sundialReady = val;
+  };
+
+  const syncVisibility = (force = false) => {
+    const isInteracting = isRootHovered || isRootFocused || isDragging || isClickAwake;
+    const visible =
+      isScrollable &&
+      (isInteracting || (hasScrolledSinceLoad && isScrollActive && !isFooterReached));
+
+    if (isFooterReached !== lastFooterNear || force) {
+      const footerVal = isFooterReached ? 'true' : 'false';
+      if (desktop) desktop.root.dataset.footerNear = footerVal;
+      if (mobile) mobile.root.dataset.footerNear = footerVal;
+      lastFooterNear = isFooterReached;
+    }
+
+    if (visible !== lastVisible || force) {
+      const visVal = visible ? 'true' : 'false';
+      if (desktop) desktop.root.dataset.visible = visVal;
+      if (mobile) mobile.root.dataset.visible = visVal;
+      lastVisible = visible;
+    }
+  };
+
+  const markScrollActivity = () => {
+    hasScrolledSinceLoad = true;
+    isScrollActive = true;
+    if (idleTimerId !== null) {
+      window.clearTimeout(idleTimerId);
+    }
+    idleTimerId = window.setTimeout(() => {
+      idleTimerId = null;
+      isScrollActive = false;
+      syncVisibility();
+    }, IDLE_FADE_MS);
+  };
+
+  const wakeFromInteraction = () => {
+    isClickAwake = true;
+    if (clickAwakeTimerId !== null) {
+      window.clearTimeout(clickAwakeTimerId);
+    }
+    clickAwakeTimerId = window.setTimeout(() => {
+      clickAwakeTimerId = null;
+      isClickAwake = false;
+      syncVisibility();
+    }, IDLE_FADE_MS);
+    syncVisibility();
   };
 
   const computeActiveChapterIndex = (scrollY: number, limit: number): number => {
@@ -379,6 +441,8 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
     if (!scrollable) {
       currentProgress = 0;
       currentScrollY = 0;
+      isFooterReached = false;
+      syncVisibility(force);
       return;
     }
 
@@ -397,6 +461,16 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
     ) {
       return;
     }
+
+    const movedByUser = hasInitialized && Math.abs(scrollY - lastRenderedScrollY) >= 0.5;
+    if (movedByUser) {
+      markScrollActivity();
+    }
+
+    isFooterReached =
+      cachedFooterTop !== null &&
+      scrollY + cachedViewportHeight - FOOTER_CLEARANCE_PX >= cachedFooterTop;
+    syncVisibility(force);
 
     lastRenderedProgress = progress;
     lastRenderedScrollY = scrollY;
@@ -539,6 +613,10 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
 
     surfaceRegions = measureSurfaceRegions();
     chapters = measureChapters(maxScroll);
+    const footerEl = document.querySelector<HTMLElement>('body > footer');
+    cachedFooterTop = footerEl
+      ? getFlowMeasureTarget(footerEl).getBoundingClientRect().top + window.scrollY
+      : null;
     syncTickDom();
 
     // Keep Lenis's internal scroll limit synchronized when dynamic heights change
@@ -882,6 +960,62 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
     );
   }
 
+  // Wake & keep visible when hovered, clicked, or focused (even at load, idle, or footer)
+  const attachRootVisibilityListeners = (root: HTMLElement) => {
+    root.addEventListener(
+      'pointerenter',
+      () => {
+        isRootHovered = true;
+        syncVisibility();
+      },
+      { signal },
+    );
+    root.addEventListener(
+      'pointerleave',
+      () => {
+        isRootHovered = false;
+        syncVisibility();
+      },
+      { signal },
+    );
+    root.addEventListener(
+      'pointerdown',
+      () => {
+        wakeFromInteraction();
+      },
+      { signal },
+    );
+    root.addEventListener(
+      'click',
+      () => {
+        wakeFromInteraction();
+      },
+      { signal },
+    );
+    root.addEventListener(
+      'focusin',
+      () => {
+        isRootFocused = true;
+        syncVisibility();
+      },
+      { signal },
+    );
+    root.addEventListener(
+      'focusout',
+      (e: FocusEvent) => {
+        const nextTarget = e.relatedTarget as Node | null;
+        if (!nextTarget || !root.contains(nextTarget)) {
+          isRootFocused = false;
+          syncVisibility();
+        }
+      },
+      { signal },
+    );
+  };
+
+  if (desktop) attachRootVisibilityListeners(desktop.root);
+  if (mobile) attachRootVisibilityListeners(mobile.root);
+
   // Breakpoint change listener
   desktopMql.addEventListener(
     'change',
@@ -936,6 +1070,14 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
       if (measureRafId !== null) {
         window.cancelAnimationFrame(measureRafId);
         measureRafId = null;
+      }
+      if (idleTimerId !== null) {
+        window.clearTimeout(idleTimerId);
+        idleTimerId = null;
+      }
+      if (clickAwakeTimerId !== null) {
+        window.clearTimeout(clickAwakeTimerId);
+        clickAwakeTimerId = null;
       }
       resizeObserver?.disconnect();
       ScrollTrigger.removeEventListener('refresh', scheduleMeasure);

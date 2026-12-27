@@ -188,30 +188,54 @@ test('Hero hotspot pin 2 opens without navigating and morphs to close icon on de
   }
 });
 
-test('SunDialProgress stays visible inside #chapter-story, #chapter-facts, and footer', async ({
+test('SunDialProgress hides native scrollbar, auto-fades at load/idle/footer, and wakes on scroll/hover/click', async ({
   page,
   isMobile,
 }) => {
   await page.goto('/solstice/', { waitUntil: 'load' });
   await dismissPreloader(page);
 
+  const scrollbarWidth = await page.evaluate(() =>
+    window.getComputedStyle(document.documentElement).getPropertyValue('scrollbar-width').trim(),
+  );
+  expect(scrollbarWidth).toBe('none');
+
   const sundial = isMobile
     ? page.locator('button[data-sundial], div[data-sundial]').first()
     : page.locator('aside[data-sundial]').first();
 
+  // Faded on initial page load before scrolling
+  await expect(sundial).toHaveAttribute('data-visible', 'false');
+
+  // Wakes on scroll inside #chapter-story and #chapter-facts
   await page.locator('#chapter-story').scrollIntoViewIfNeeded();
   await page.waitForTimeout(350);
+  await expect(sundial).toHaveAttribute('data-visible', 'true');
   const storyOpacity = await sundial.evaluate((el) => window.getComputedStyle(el).opacity);
   expect(storyOpacity).toBe('1');
 
   await page.locator('#chapter-facts').scrollIntoViewIfNeeded();
   await page.waitForTimeout(350);
+  await expect(sundial).toHaveAttribute('data-visible', 'true');
   const factsOpacity = await sundial.evaluate((el) => window.getComputedStyle(el).opacity);
   expect(factsOpacity).toBe('1');
 
+  // Fades when reaching the footer
   await scrollInstantToRatio(page, 1);
-  const footerOpacity = await sundial.evaluate((el) => window.getComputedStyle(el).opacity);
-  expect(footerOpacity).toBe('1');
+  await expect(sundial).toHaveAttribute('data-footer-near', 'true');
+  await expect(sundial).toHaveAttribute('data-visible', 'false');
+
+  // Wakes on hover (desktop) or pointer interaction (mobile) even in the footer
+  if (isMobile) {
+    await sundial.dispatchEvent('pointerdown');
+    await expect(sundial).toHaveAttribute('data-visible', 'true');
+  } else {
+    await sundial.hover();
+    await expect(sundial).toHaveAttribute('data-visible', 'true');
+    await page.waitForTimeout(300);
+    const hoverOpacity = await sundial.evaluate((el) => window.getComputedStyle(el).opacity);
+    expect(hoverOpacity).toBe('1');
+  }
 });
 
 test('SunDialProgress tracks 0%-100% accurately across pinned #chapter-story and resize', async ({
@@ -297,7 +321,9 @@ test('SunDialProgress tracks 0%-100% accurately across pinned #chapter-story and
     );
 
     const expectedPct = Math.round(metrics.expectedRatio * 100);
-    expect(metrics.opacity).toBe('1');
+    if (ratio > 0 && ratio < 1) {
+      await expect(root).toHaveAttribute('data-visible', 'true');
+    }
     expect(metrics.overflow).toBe(false);
     expect(Math.abs(metrics.ariaNow - expectedPct)).toBeLessThanOrEqual(1);
     expect(Number(metrics.pctVal)).toBe(metrics.ariaNow);

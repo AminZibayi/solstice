@@ -40,6 +40,7 @@ const initialValueText = `${initialDigits}${pctUnit}`;
   data-scrollable="true"
   data-scrubbing="false"
   data-has-chapters="false"
+  data-visible="false"
   aria-label={scrubberLabel}
   class="sundial-root sundial-desktop hidden lg:flex fixed end-5 top-1/2 -translate-y-1/2 z-[35] select-none"
 >
@@ -122,6 +123,7 @@ const initialValueText = `${initialDigits}${pctUnit}`;
   data-at-top="true"
   data-at-end="false"
   data-scrollable="true"
+  data-visible="false"
   class="sundial-root sundial-mobile lg:hidden fixed end-4 z-[35] select-none"
 >
   <progress
@@ -182,6 +184,14 @@ const initialValueText = `${initialDigits}${pctUnit}`;
   --sd-track-h: 152px;
   --sd-tip-shift: 6px;
   color: var(--sd-ink);
+  opacity: 0;
+  transition: opacity 750ms var(--ease-editorial);
+}
+
+.sundial-root[data-visible="true"],
+.sundial-root:hover,
+.sundial-root:focus-within {
+  opacity: 1;
   transition: opacity 220ms var(--ease-editorial);
 }
 

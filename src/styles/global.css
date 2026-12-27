@@ -100,9 +100,16 @@ html {
   line-height: var(--lh-body);
   overflow-x: clip;
   scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 html.lenis,
