@@ -46,6 +46,11 @@ export function syncThemeControls(theme: SolsticeTheme = getTheme()): void {
     el.dataset.theme = theme;
   });
 
+  const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (themeColorMeta) {
+    themeColorMeta.content = theme === 'dusk' ? '#240A19' : '#F3F3EC';
+  }
+
   // Synchronously refresh corner chrome tone so toggling Dawn<->Dusk never leaves a stale frame
   const surfaces = Array.from(document.querySelectorAll<HTMLElement>('[data-surface]'));
   const probeTone = (probeY: number): 'light' | 'dark' => {

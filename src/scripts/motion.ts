@@ -2,7 +2,6 @@ import gsap from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { initHorizontalStory } from './horizontal';
 import { initReveals, type RevealHandles } from './reveals';
 import { initTheme } from './theme';
 
@@ -204,44 +203,74 @@ function initScrollToTop(): (e: Event) => void {
   };
 }
 
-function initInquiryTriggers(): (e: Event) => void {
-  return (event: Event) => {
-    const target = event.target as HTMLElement | null;
-    const trigger = target?.closest<HTMLElement>('[data-open-inquiry]');
-    if (!trigger) return;
+function initInquiryTriggers(signal: AbortSignal): void {
+  let lastTrigger: HTMLElement | null = null;
+  const dialog = document.getElementById('inquiry-dialog') as HTMLDialogElement | null;
 
-    const dialog = document.getElementById('inquiry-dialog') as HTMLDialogElement | null;
-    if (!dialog) return;
+  if (dialog) {
+    dialog.addEventListener(
+      'close',
+      () => {
+        const statusBox = dialog.querySelector<HTMLElement>('[data-form-status]');
+        if (statusBox) statusBox.hidden = true;
+        if (lastTrigger?.isConnected) {
+          lastTrigger.focus();
+        }
+        lastTrigger = null;
+      },
+      { signal },
+    );
+  }
 
-    event.preventDefault();
-    const projectId = trigger.dataset.projectId || '';
-    const projectTitle = trigger.dataset.projectTitle || '';
+  document.addEventListener(
+    'click',
+    (event: Event) => {
+      const target = event.target as HTMLElement | null;
+      const trigger = target?.closest<HTMLElement>('[data-open-inquiry]');
+      if (!trigger) return;
 
-    const form = dialog.querySelector<HTMLFormElement>('form[data-inquiry-form]');
-    if (form) {
-      const idInput = form.querySelector<HTMLInputElement>('input[name="project_id"]');
-      const titleInput = form.querySelector<HTMLInputElement>('input[name="project_title"]');
-      const badge = form.querySelector<HTMLElement>('[data-project-badge]');
-      const badgeText = form.querySelector<HTMLElement>('[data-project-badge-text]');
+      const modal = document.getElementById('inquiry-dialog') as HTMLDialogElement | null;
+      if (!modal) return;
 
-      if (idInput) idInput.value = projectId;
-      if (titleInput) titleInput.value = projectTitle;
+      event.preventDefault();
+      lastTrigger = trigger;
 
-      if (badge && badgeText) {
-        if (projectId || projectTitle) {
-          badgeText.textContent = [projectId, projectTitle].filter(Boolean).join(' · ');
-          badge.hidden = false;
-        } else {
-          badge.hidden = true;
-          badgeText.textContent = '';
+      // Close mobile nav-drawer before opening modal so focus & backdrop never race
+      const drawer = document.getElementById('nav-drawer') as HTMLDialogElement | null;
+      if (drawer?.open) {
+        drawer.close();
+      }
+
+      const projectId = trigger.dataset.projectId || '';
+      const projectTitle = trigger.dataset.projectTitle || '';
+
+      const form = modal.querySelector<HTMLFormElement>('form[data-inquiry-form]');
+      if (form) {
+        const idInput = form.querySelector<HTMLInputElement>('input[name="project_id"]');
+        const titleInput = form.querySelector<HTMLInputElement>('input[name="project_title"]');
+        const badge = form.querySelector<HTMLElement>('[data-project-badge]');
+        const badgeText = form.querySelector<HTMLElement>('[data-project-badge-text]');
+
+        if (idInput) idInput.value = projectId;
+        if (titleInput) titleInput.value = projectTitle;
+
+        if (badge && badgeText) {
+          if (projectId || projectTitle) {
+            badgeText.textContent = [projectId, projectTitle].filter(Boolean).join(' · ');
+            badge.hidden = false;
+          } else {
+            badge.hidden = true;
+            badgeText.textContent = '';
+          }
         }
       }
-    }
 
-    if (typeof dialog.showModal === 'function' && !dialog.open) {
-      dialog.showModal();
-    }
-  };
+      if (typeof modal.showModal === 'function' && !modal.open) {
+        modal.showModal();
+      }
+    },
+    { signal },
+  );
 }
 
 function teardown(): void {
@@ -267,17 +296,37 @@ function teardown(): void {
   });
 }
 
+function scheduleIdle(cb: () => void, timeoutMs = 600): void {
+  const win = window as Window & {
+    requestIdleCallback?: (fn: () => void, opts?: { timeout: number }) => number;
+  };
+  if (typeof win.requestIdleCallback === 'function') {
+    win.requestIdleCallback(cb, { timeout: timeoutMs });
+  } else {
+    window.setTimeout(cb, 0);
+  }
+}
+
+function hydrateVideoPoster(video: HTMLVideoElement): void {
+  const poster = video.dataset.poster;
+  if (poster && !video.poster) {
+    video.poster = poster;
+    delete video.dataset.poster;
+  }
+}
+
 function initLiveFlowerVideos(reducedMotion: boolean): () => void {
   const videos = Array.from(
     document.querySelectorAll<HTMLVideoElement>('[data-live-flower-video]'),
   );
   if (!videos.length) return () => {};
 
-  if (reducedMotion || typeof IntersectionObserver === 'undefined') {
+  if (typeof IntersectionObserver === 'undefined') {
     videos.forEach((v) => {
-      try {
-        v.pause();
-      } catch {}
+      hydrateVideoPoster(v);
+      if (!reducedMotion) {
+        v.play().catch(() => {});
+      }
     });
     return () => {};
   }
@@ -287,15 +336,18 @@ function initLiveFlowerVideos(reducedMotion: boolean): () => void {
       entries.forEach((entry) => {
         const video = entry.target as HTMLVideoElement;
         if (entry.isIntersecting) {
-          video.play().catch(() => {
-            // Silently keep poster visible if autoplay is blocked
-          });
+          hydrateVideoPoster(video);
+          if (!reducedMotion) {
+            video.play().catch(() => {
+              // Keep poster visible if autoplay is blocked
+            });
+          }
         } else {
           video.pause();
         }
       });
     },
-    { rootMargin: '250px 0px', threshold: 0.01 },
+    { rootMargin: '600px 0px', threshold: 0.01 },
   );
 
   videos.forEach((v) => {
@@ -311,6 +363,89 @@ function initLiveFlowerVideos(reducedMotion: boolean): () => void {
   };
 }
 
+function initDeferredClouds(): () => void {
+  const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('img[data-cloud-src]'));
+  if (!imgs.length) return () => {};
+
+  const hydrate = (img: HTMLImageElement) => {
+    const src = img.dataset.cloudSrc;
+    if (src && !img.getAttribute('src')) {
+      img.src = src;
+      delete img.dataset.cloudSrc;
+    }
+  };
+
+  if (typeof IntersectionObserver === 'undefined') {
+    imgs.forEach((img) => {
+      hydrate(img);
+    });
+    return () => {};
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const img = entry.target as HTMLImageElement;
+          hydrate(img);
+          observer.unobserve(img);
+        }
+      });
+    },
+    { rootMargin: '800px 0px', threshold: 0.01 },
+  );
+
+  imgs.forEach((img) => {
+    observer.observe(img);
+  });
+  return () => observer.disconnect();
+}
+
+function initDuskHeroHydration(signal: AbortSignal): void {
+  const duskPicture = document.querySelector<HTMLPictureElement>('[data-hero-dusk-picture]');
+  if (!duskPicture) return;
+
+  let hydrated = false;
+  const hydrate = () => {
+    if (hydrated) return;
+    hydrated = true;
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    duskPicture.querySelectorAll<HTMLSourceElement>('source[data-srcset]').forEach((srcEl) => {
+      if (srcEl.dataset.srcset) {
+        srcEl.srcset = srcEl.dataset.srcset;
+        delete srcEl.dataset.srcset;
+      }
+    });
+    const img = duskPicture.querySelector<HTMLImageElement>('img[data-src]');
+    if (img) {
+      const targetSrc = (isMobile && img.dataset.mobileSrc) || img.dataset.src;
+      if (targetSrc) {
+        img.src = targetSrc;
+      }
+      delete img.dataset.src;
+      delete img.dataset.mobileSrc;
+    }
+  };
+
+  if (document.documentElement.dataset.theme === 'dusk') {
+    hydrate();
+    return;
+  }
+
+  document.addEventListener(
+    'solstice:themechange',
+    (e) => {
+      const detail = (e as CustomEvent<{ theme?: string }>).detail;
+      if (detail?.theme === 'dusk') hydrate();
+    },
+    { signal },
+  );
+
+  scheduleIdle(() => {
+    if (!signal.aborted) hydrate();
+  }, 3500);
+}
+
 export function initMotion(): void {
   teardown();
 
@@ -321,17 +456,20 @@ export function initMotion(): void {
   const { signal } = globalAbort;
 
   document.addEventListener('click', initScrollToTop(), { signal });
-  document.addEventListener('click', initInquiryTriggers(), { signal });
+  initInquiryTriggers(signal);
 
   const stopTone = initHeaderTone();
   const stopSunDial = initSunDial();
   const stopArcs = initMagneticArcs(reducedMotion);
   const stopVideos = initLiveFlowerVideos(reducedMotion);
+  const stopClouds = initDeferredClouds();
+  initDuskHeroHydration(signal);
   signal.addEventListener('abort', () => {
     stopTone();
     stopSunDial();
     stopArcs();
     stopVideos();
+    stopClouds();
   });
 
   // Scroll-velocity-driven continuous emblem rotation (~24deg/s base speed)
@@ -356,7 +494,6 @@ export function initMotion(): void {
     tickerCb = (time: number, deltaTime: number) => {
       activeLenis?.raf(time * 1000);
       const dt = Math.min(deltaTime / 1000, 0.05);
-      // Smoothly decay scroll velocity if Lenis isn't emitting
       const currentY = window.scrollY;
       const dy = currentY - lastScrollY;
       lastScrollY = currentY;
@@ -376,8 +513,20 @@ export function initMotion(): void {
     gsap.ticker.lagSmoothing(0);
   }
 
-  cleanupReveals = initReveals(reducedMotion);
-  cleanupHorizontal = initHorizontalStory(reducedMotion);
+  // Defer scroll-reveal setup & conditional horizontal chunk off the critical initial frame to slash TBT
+  scheduleIdle(() => {
+    if (signal.aborted) return;
+    cleanupReveals = initReveals(reducedMotion);
+    if (document.querySelector('[data-horizontal-chapter]')) {
+      import('./horizontal')
+        .then(({ initHorizontalStory }) => {
+          if (!signal.aborted) {
+            cleanupHorizontal = initHorizontalStory(reducedMotion);
+          }
+        })
+        .catch(() => {});
+    }
+  }, 600);
 
   // Stop Lenis when a modal dialog opens, resume on close
   const syncLenisWithDialogs = () => {

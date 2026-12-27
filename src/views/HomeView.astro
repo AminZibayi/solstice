@@ -20,7 +20,21 @@ interface Props {
 const { locale } = Astro.props;
 
 const homeEntry = await getEntry('pages', `${locale}/home`);
-const home = homeEntry!.data as any;
+if (!homeEntry) {
+  throw new Error(`Missing home page content entry for locale "${locale}".`);
+}
+const home = homeEntry.data as unknown as {
+  seo?: { title?: string; description?: string };
+  hero: Parameters<typeof HeroChapter>[0]['data'];
+  locationArch: Parameters<typeof LocationArchChapter>[0]['data'];
+  horizontalStory: Parameters<typeof HorizontalStoryChapter>[0]['data'];
+  typologyShowcase: Parameters<typeof TypologyShowcase>[0]['data'];
+  disciplines: Parameters<typeof DisciplinesAmenitiesChapter>[0]['data'];
+  materialityArch: Parameters<typeof MaterialityArchChapter>[0]['data'];
+  architectureSplit: Parameters<typeof ArchitectureSplitChapter>[0]['data'];
+  facts: Parameters<typeof FactsAccordion>[0]['data'];
+  rooftopCta: Parameters<typeof RooftopCtaChapter>[0]['data'];
+};
 ---
 
 <BaseLayout

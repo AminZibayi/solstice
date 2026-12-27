@@ -42,26 +42,26 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
   data-surface="light"
   data-location-arch
   data-arch-curtain
-  class="relative z-20 -mt-[16svh] bg-[var(--c-sky)] text-[var(--c-ink)] arch-curtain pt-16 sm:pt-22 lg:pt-26 pb-16 sm:pb-24 lg:pb-28 overflow-x-clip"
+  class="relative z-20 -mt-[16svh] bg-[var(--c-sky)] text-[var(--c-ink)] arch-curtain pt-20 sm:pt-28 lg:pt-32 pb-16 sm:pb-24 lg:pb-28 overflow-x-clip"
 >
-  <!-- Curved SVG textPath riding cleanly along the top arch rim -->
+  <!-- Curved SVG textPath riding cleanly along the top arch rim below floating header pill -->
   <div
-    class="pointer-events-none absolute inset-x-0 top-1 sm:top-2 overflow-hidden flex justify-center"
+    class="pointer-events-none absolute inset-x-0 top-8 sm:top-10 overflow-hidden flex justify-center"
     aria-hidden="true"
   >
     {locale === 'fa' ? (
-      <p class="text-[11px] text-[var(--c-ink)]/75 tracking-normal text-center px-6 pt-2">
+      <p class="text-[11px] text-[var(--c-ink)]/75 tracking-normal text-center px-6 pt-3">
         {data.arcText}
       </p>
     ) : (
       <svg
-        viewBox="0 0 1200 110"
+        viewBox="0 0 1200 120"
         aria-hidden="true"
         class="w-[116vw] max-w-[1500px] h-auto opacity-70"
         fill="none"
       >
         <defs>
-          <path id="location-rim-path" d="M 60,96 Q 600,6 1140,96" />
+          <path id="location-rim-path" d="M 60,104 Q 600,20 1140,104" />
         </defs>
         <text
           data-arch-textpath
@@ -78,7 +78,7 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
     )}
   </div>
 
-  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 pt-5 sm:pt-7">
+  <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 pt-6 sm:pt-8">
     <!-- Monumental region display wordmark with spinning emblem (compact so arch photo appears immediately!) -->
     <div class="text-center space-y-2 mb-7 sm:mb-10">
       <p
@@ -221,10 +221,10 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
             “{data.quote}”
           </p>
           <footer
-            class="text-xs uppercase tracking-[0.16em] text-[var(--c-ink)]/75 rtl:tracking-normal rtl:normal-case"
+            class="text-xs uppercase tracking-[0.16em] text-[var(--c-ink)]/75 space-y-1 rtl:tracking-normal rtl:normal-case"
           >
-            <span class="font-medium text-[var(--c-ink)]">{data.quoteAuthor}</span> —
-            {data.quoteRole}
+            <span class="block font-medium text-[var(--c-ink)]">{data.quoteAuthor}</span>
+            <span class="block">{data.quoteRole}</span>
           </footer>
         </blockquote>
       </div>

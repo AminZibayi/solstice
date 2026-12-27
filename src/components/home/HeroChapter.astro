@@ -1,5 +1,5 @@
 ---
-import { Picture } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import { type Locale, localizePath, withBase } from '@/lib/i18n';
 import { resolveImage } from '@/lib/media';
 
@@ -39,9 +39,27 @@ const imgDawn = resolveImage(data.imageDawn);
 const imgDusk = resolveImage(data.imageDusk);
 const imgMobDawn = resolveImage(data.mobileImageDawn) || imgDawn;
 const imgMobDusk = resolveImage(data.mobileImageDusk) || imgDusk;
+
+const dawnDesktop = imgDawn
+  ? await getImage({ src: imgDawn, format: 'webp', widths: [1024, 1440, 1920], quality: 78 })
+  : undefined;
+const dawnMobile = imgMobDawn
+  ? await getImage({ src: imgMobDawn, format: 'webp', widths: [480, 780], quality: 76 })
+  : undefined;
+const duskDesktop = imgDusk
+  ? await getImage({ src: imgDusk, format: 'webp', widths: [1024, 1440, 1920], quality: 78 })
+  : undefined;
+const duskMobile = imgMobDusk
+  ? await getImage({ src: imgMobDusk, format: 'webp', widths: [480, 780], quality: 76 })
+  : undefined;
+
+const heroAlt =
+  locale === 'fa'
+    ? 'عمارت مدرن آجری و تراورتن سولستیس با طاق‌های ایوان و حوض مرکزی در نور سپیده‌دم'
+    : 'Monumental travertine and buff brick courtyard residence with shaded iwan arches overlooking a calm reflecting pool at dawn';
 ---
 
-<!-- Pinned cinematic hero (210svh scrubbed zoom into the reflecting pool + magnetic circular CTA) -->
+<!-- Pinned cinematic hero (200svh scrubbed zoom into the reflecting pool + magnetic circular CTA) -->
 <section
   id="chapter-hero"
   data-chapter-label={data.eyebrow}
@@ -53,72 +71,49 @@ const imgMobDusk = resolveImage(data.mobileImageDusk) || imgDusk;
     data-hero-stage
     class="sticky top-0 w-full h-[100svh] overflow-hidden flex flex-col justify-between"
   >
-    <!-- Zooming Dawn/Dusk Photography Layers -->
+    <!-- Zooming Dawn/Dusk Photography Layers (ONLY active viewport Dawn image loads eagerly!) -->
     <div data-hero-media class="absolute inset-0 z-0 will-change-transform">
-      {imgDawn && (
-        <div class="hero-layer hero-layer--dawn hidden md:block absolute inset-0">
-          <Picture
-            src={imgDawn}
-            alt={
-              locale === 'fa'
-                ? 'عمارت مدرن آجری و تراورتن سولستیس با طاق‌های ایوان و حوض مرکزی در نور سپیده‌دم'
-                : 'Monumental travertine and buff brick courtyard residence with shaded iwan arches overlooking a calm reflecting pool at dawn'
-            }
-            formats={['webp']}
-            fallbackFormat="webp"
-            widths={[1024, 1440, 1920]}
-            sizes="100vw"
+      {dawnDesktop && dawnMobile && (
+        <picture class="hero-layer hero-layer--dawn absolute inset-0 block w-full h-full">
+          <source media="(min-width: 768px)" srcset={dawnDesktop.srcSet.attribute} sizes="100vw" />
+          <source media="(max-width: 767px)" srcset={dawnMobile.srcSet.attribute} sizes="100vw" />
+          <img
+            src={dawnDesktop.src}
+            alt={heroAlt}
+            width={dawnDesktop.attributes.width}
+            height={dawnDesktop.attributes.height}
             loading="eager"
             fetchpriority="high"
+            decoding="sync"
             class="w-full h-full object-cover object-center"
           />
-        </div>
+        </picture>
       )}
-      {imgDusk && (
-        <div
-          class="hero-layer hero-layer--dusk hidden md:block absolute inset-0"
-          aria-hidden="true"
+      {duskDesktop && duskMobile && (
+        <picture
+          data-hero-dusk-picture
+          class="hero-layer hero-layer--dusk absolute inset-0 block w-full h-full"
         >
-          <Picture
-            src={imgDusk}
-            alt=""
-            formats={['webp']}
-            fallbackFormat="webp"
-            widths={[1024, 1440, 1920]}
+          <source
+            media="(min-width: 768px)"
+            data-srcset={duskDesktop.srcSet.attribute}
             sizes="100vw"
-            loading="eager"
+          />
+          <source
+            media="(max-width: 767px)"
+            data-srcset={duskMobile.srcSet.attribute}
+            sizes="100vw"
+          />
+          <img
+            data-src={duskDesktop.src}
+            data-mobile-src={duskMobile.src}
+            alt=""
+            width={duskDesktop.attributes.width}
+            height={duskDesktop.attributes.height}
+            decoding="async"
             class="w-full h-full object-cover object-center"
           />
-        </div>
-      )}
-      {imgMobDawn && (
-        <div class="hero-layer hero-layer--dawn md:hidden absolute inset-0" aria-hidden="true">
-          <Picture
-            src={imgMobDawn}
-            alt=""
-            formats={['webp']}
-            fallbackFormat="webp"
-            widths={[480, 780, 1080]}
-            sizes="100vw"
-            loading="eager"
-            fetchpriority="high"
-            class="w-full h-full object-cover object-center"
-          />
-        </div>
-      )}
-      {imgMobDusk && (
-        <div class="hero-layer hero-layer--dusk md:hidden absolute inset-0" aria-hidden="true">
-          <Picture
-            src={imgMobDusk}
-            alt=""
-            formats={['webp']}
-            fallbackFormat="webp"
-            widths={[480, 780, 1080]}
-            sizes="100vw"
-            loading="eager"
-            class="w-full h-full object-cover object-center"
-          />
-        </div>
+        </picture>
       )}
       <div class="hero-scrim absolute inset-0 pointer-events-none"></div>
     </div>
@@ -165,7 +160,7 @@ const imgMobDusk = resolveImage(data.mobileImageDusk) || imgDusk;
       <p
         data-reveal
         data-reveal-delay="0.18"
-        class="font-accent text-[clamp(1.9rem,4.4vw,3.6rem)] text-[var(--c-blush)] py-2 leading-[1.35] -mt-1 sm:-mt-2 drop-shadow-md"
+        class="hero-script font-accent text-[clamp(1.9rem,4.4vw,3.6rem)] py-2 leading-[1.35] -mt-1 sm:-mt-2"
       >
         {data.scriptAccent}
       </p>
@@ -399,10 +394,21 @@ const imgMobDusk = resolveImage(data.mobileImageDusk) || imgDusk;
   background: linear-gradient(
     180deg,
     rgba(20, 5, 14, 0.44) 0%,
-    rgba(20, 5, 14, 0.22) 36%,
-    rgba(20, 5, 14, 0.14) 64%,
-    rgba(20, 5, 14, 0.68) 100%
+    rgba(20, 5, 14, 0.28) 32%,
+    rgba(20, 5, 14, 0.34) 46%,
+    rgba(20, 5, 14, 0.26) 58%,
+    rgba(20, 5, 14, 0.7) 100%
   );
+}
+
+.hero-script {
+  color: #ffd4df;
+  text-shadow:
+    0 2px 24px rgba(20, 5, 14, 0.62),
+    0 1px 6px rgba(20, 5, 14, 0.5);
+}
+:global(:root[data-theme="dusk"]) .hero-script {
+  color: #f8bbcb;
 }
 
 .hero-theme-btn {
@@ -514,7 +520,7 @@ const imgMobDusk = resolveImage(data.mobileImageDusk) || imgDusk;
 @media (max-width: 767px) {
   .hero-hotspot-pin {
     left: clamp(14%, var(--pin-x), 86%);
-    top: clamp(54%, var(--pin-y), 78%);
+    top: clamp(50%, var(--pin-y), 71%);
   }
 }
 
@@ -628,6 +634,10 @@ const imgMobDusk = resolveImage(data.mobileImageDusk) || imgDusk;
     color 220ms ease,
     transform 260ms cubic-bezier(0.25, 1, 0.5, 1);
 }
+.hotspot-close:hover {
+  background-color: var(--c-plum);
+  color: var(--c-on-plum);
+}
 .hotspot-card[data-side="right"] .hotspot-close {
   left: -52px;
 }
@@ -647,10 +657,6 @@ const imgMobDusk = resolveImage(data.mobileImageDusk) || imgDusk;
     right: auto;
     transform: translate(-50%, 0);
   }
-}
-.hotspot-close:hover {
-  background-color: var(--c-plum);
-  color: var(--c-on-plum);
 }
 </style>
 

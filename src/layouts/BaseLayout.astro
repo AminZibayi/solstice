@@ -11,6 +11,7 @@ import {
   getDir,
   getOppositeLocale,
   type Locale,
+  localizePath,
   switchLocaleUrl,
   withBase,
 } from '@/lib/i18n';
@@ -20,17 +21,81 @@ interface Props {
   title?: string;
   description?: string;
   showPreloader?: boolean;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
-const { locale, title, description, showPreloader = false } = Astro.props;
+interface BaseUiStrings {
+  nav: {
+    home: string;
+    projects: string;
+    floorPlans: string;
+    contact: string;
+    bookConsultation: string;
+    menu: string;
+    close: string;
+    skipToContent: string;
+    toggleDawn: string;
+    toggleDusk: string;
+    switchLocale: string;
+    backToTop: string;
+  };
+  preloader: {
+    skipLabel: string;
+    subtitle: string;
+  };
+  sundial: {
+    scrollLabel: string;
+    topLabel: string;
+  };
+  footer: {
+    studioLabel: string;
+    callLabel: string;
+    rights: string;
+    cmsLink: string;
+    credit: string;
+    officeHours: string;
+  };
+  form: {
+    title: string;
+    subtitle: string;
+    name: string;
+    email: string;
+    phone: string;
+    projectType: string;
+    budget: string;
+    message: string;
+    submit: string;
+    sending: string;
+    required: string;
+    invalidEmail: string;
+    privacyNote: string;
+    successTitle: string;
+    successDemo: string;
+    successLive: string;
+    errorTitle: string;
+    unitAttached: string;
+    options: {
+      projectType?: Record<string, string>;
+      budget?: Record<string, string>;
+      [key: string]: Record<string, string> | string | undefined;
+    };
+  };
+}
+
+const { locale, title, description, showPreloader = false, noindex = false, jsonLd } = Astro.props;
 
 const siteEntry = await getEntry('siteSettings', 'site');
 const themeEntry = await getEntry('themeSettings', 'theme');
 const uiEntry = await getEntry('uiStrings', locale);
 
-const site = siteEntry!.data;
-const theme = themeEntry!.data;
-const ui = uiEntry!.data as any;
+if (!siteEntry || !themeEntry || !uiEntry) {
+  throw new Error(`Missing required site/theme/ui entries for locale "${locale}"`);
+}
+
+const site = siteEntry.data;
+const theme = themeEntry.data;
+const ui = uiEntry.data as unknown as BaseUiStrings;
 
 const dir = getDir(locale);
 const brand = site.brand[locale];
@@ -40,16 +105,78 @@ const siteOrigin = Astro.site || 'https://aminzibayi.github.io';
 const canonicalUrl = new URL(Astro.url.pathname, siteOrigin);
 const altLocale = getOppositeLocale(locale);
 const altUrl = new URL(switchLocaleUrl(Astro.url, altLocale), siteOrigin);
+const enUrl = new URL(
+  locale === 'en' ? Astro.url.pathname : switchLocaleUrl(Astro.url, 'en'),
+  siteOrigin,
+);
+const homeUrl = new URL(localizePath('/', locale), siteOrigin).href;
 const ogImageUrl = new URL(withBase('/og-cover.jpg'), siteOrigin).href;
 const ogImageAlt = `${brand.fullName} — ${brand.tagline}`;
-const socials = site.socials.map((s) => ({
-  label: s.label,
-  url: s.href,
-}));
+const socials = site.socials
+  .filter((s) => s.href && !s.href.includes('.example'))
+  .map((s) => ({
+    label: s.label,
+    url: s.href,
+  }));
 const legal = site.legal.map((item) => ({
   label: typeof item.label === 'string' ? item.label : item.label[locale],
   url: item.href,
 }));
+
+const activeSameAs = socials.map((s) => s.url);
+const organizationNode: Record<string, unknown> = {
+  '@type': ['Organization', 'ArchitecturalService'],
+  '@id': `${homeUrl}#organization`,
+  name: brand.fullName,
+  description: seoDesc,
+  url: homeUrl,
+  foundingDate: String(site.foundedYear),
+  image: ogImageUrl,
+  logo: new URL(withBase('/icons/icon-512.png'), siteOrigin).href,
+  telephone: site.phone,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.officeAddress[locale],
+    addressLocality: locale === 'fa' ? 'تهران' : 'Tehran',
+    addressCountry: 'IR',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: site.coordinates.lat,
+    longitude: site.coordinates.lng,
+  },
+  areaServed: site.region[locale]
+    .split('·')
+    .map((s) => s.trim())
+    .filter(Boolean),
+  ...(site.email && !site.email.includes('.example') ? { email: site.email } : {}),
+  ...(activeSameAs.length > 0 ? { sameAs: activeSameAs } : {}),
+};
+
+const websiteNode: Record<string, unknown> = {
+  '@type': 'WebSite',
+  '@id': `${homeUrl}#website`,
+  name: brand.fullName,
+  description: brand.tagline,
+  url: homeUrl,
+  inLanguage: locale === 'fa' ? 'fa-IR' : 'en-US',
+  publisher: { '@id': `${homeUrl}#organization` },
+};
+
+const extraNodes = jsonLd
+  ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]).map((node) => {
+      const copy = { ...node };
+      delete copy['@context'];
+      return copy;
+    })
+  : [];
+
+const structuredData = noindex
+  ? null
+  : {
+      '@context': 'https://schema.org',
+      '@graph': [organizationNode, websiteNode, ...extraNodes],
+    };
 ---
 
 <!doctype html>
@@ -58,19 +185,31 @@ const legal = site.legal.map((item) => ({
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content={Astro.generator}>
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="theme-color" content={theme.dawn.canvas}>
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')}>
     <link rel="manifest" href={withBase('/site.webmanifest')}>
     <title>{seoTitle}</title>
     <meta name="description" content={seoDesc}>
-    <link rel="canonical" href={canonicalUrl.href}>
-    <link rel="alternate" hreflang={locale} href={canonicalUrl.href}>
-    <link rel="alternate" hreflang={altLocale} href={altUrl.href}>
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow">
+    ) : (
+      <>
+        <link rel="canonical" href={canonicalUrl.href}>
+        <link rel="alternate" hreflang={locale} href={canonicalUrl.href}>
+        <link rel="alternate" hreflang={altLocale} href={altUrl.href}>
+        <link rel="alternate" hreflang="x-default" href={enUrl.href}>
+      </>
+    )}
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content={brand.fullName}>
     <meta property="og:title" content={seoTitle}>
     <meta property="og:description" content={seoDesc}>
+    {!noindex && <meta property="og:url" content={canonicalUrl.href}>}
     <meta property="og:locale" content={locale === 'fa' ? 'fa_IR' : 'en_US'}>
+    <meta property="og:locale:alternate" content={locale === 'fa' ? 'en_US' : 'fa_IR'}>
     <meta property="og:image" content={ogImageUrl}>
+    <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content={ogImageAlt}>
@@ -78,14 +217,21 @@ const legal = site.legal.map((item) => ({
     <meta name="twitter:title" content={seoTitle}>
     <meta name="twitter:description" content={seoDesc}>
     <meta name="twitter:image" content={ogImageUrl}>
+    {structuredData && (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    )}
 
     <!-- Prevent theme FOUC before first paint -->
-    <script is:inline>
+    <script is:inline define:vars={{ dawnColor: theme.dawn.canvas, duskColor: theme.dusk.canvas }}>
     (() => {
       try {
         const saved = localStorage.getItem('solstice-theme');
         if (saved === 'dusk' || saved === 'dawn') {
           document.documentElement.dataset.theme = saved;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', saved === 'dusk' ? duskColor : dawnColor);
+          }
         }
       } catch {}
     })();

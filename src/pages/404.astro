@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { withBase } from '@/lib/i18n';
+import { localizePath, withBase } from '@/lib/i18n';
 ---
 
 <BaseLayout
   locale="en"
   title="404 — Page Not Found · Solstice Architects"
   description="The requested page could not be found in the Solstice Architects monograph."
+  noindex={true}
 >
   <section
     data-surface="light"
@@ -48,19 +49,19 @@ import { withBase } from '@/lib/i18n';
 
       <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
         <a
-          href={withBase('/')}
+          href={localizePath('/', 'en')}
           class="inline-flex min-h-[48px] items-center justify-center rounded-full bg-plum px-6 text-sm font-medium text-on-plum transition-opacity hover:opacity-90"
         >
           Back to Home
         </a>
         <a
-          href={withBase('/projects')}
+          href={localizePath('/projects/', 'en')}
           class="inline-flex min-h-[48px] items-center justify-center rounded-full border border-line bg-canvas px-6 text-sm font-medium text-ink transition-colors hover:border-ink/40"
         >
           Explore Projects
         </a>
         <a
-          href={withBase('/fa/')}
+          href={localizePath('/', 'fa')}
           dir="rtl"
           lang="fa"
           class="inline-flex min-h-[48px] items-center justify-center rounded-full border border-line bg-canvas px-6 text-sm font-medium text-ink transition-colors hover:border-ink/40"

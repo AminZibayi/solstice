@@ -14,14 +14,55 @@ const pageEntry = await getEntry('pages', `${locale}/floor-plans`);
 const uiEntry = await getEntry('uiStrings', locale);
 const planEntries = await getCollection('floorPlans', ({ data }) => data.locale === locale);
 
-const pageData = pageEntry!.data as unknown as {
+if (!pageEntry || !uiEntry) {
+  throw new Error(`Missing content entries for ${locale}/floor-plans`);
+}
+
+const pageData = pageEntry.data as unknown as {
   seo: { title: string; description: string };
   eyebrow: string;
   title: string;
   subtitle: string;
   scriptAccent?: string;
 };
-const ui = uiEntry!.data as any;
+const ui = uiEntry.data as unknown as {
+  nav: { bookConsultation: string };
+  project: { breadcrumbHome: string; backToProjects: string };
+  floorPlans: {
+    levelSelect: string;
+    zoomIn: string;
+    zoomOut: string;
+    resetZoom: string;
+    roomSchedule: string;
+    code: string;
+    roomName: string;
+    areaSqm: string;
+    viewProject: string;
+    compassNorth: string;
+    scale: string;
+    hotspotsHint: string;
+  };
+};
+
+const siteOrigin = Astro.site || 'https://aminzibayi.github.io';
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: ui.project.breadcrumbHome,
+      item: new URL(localizePath('/', locale), siteOrigin).href,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: pageData.title,
+      item: new URL(localizePath('/floor-plans/', locale), siteOrigin).href,
+    },
+  ],
+};
 
 const ORDER = ['ground-courtyard', 'terrace-level', 'rooftop-pavilion'];
 const plans = planEntries
@@ -42,7 +83,12 @@ const ctaDesc =
     : 'Complete permit drawings, solar daylighting studies, and tailored program layouts are prepared following a private briefing.';
 ---
 
-<BaseLayout locale={locale} title={pageData.seo.title} description={pageData.seo.description}>
+<BaseLayout
+  locale={locale}
+  title={pageData.seo.title}
+  description={pageData.seo.description}
+  jsonLd={breadcrumbJsonLd}
+>
   <!-- Editorial Floor Plans Header -->
   <section
     data-surface="light"

@@ -3,7 +3,7 @@ import { getCollection, getEntry } from 'astro:content';
 import ProjectCard from '@/components/projects/ProjectCard.astro';
 import ProjectFilters from '@/components/projects/ProjectFilters.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { formatNumber, type Locale, withBase } from '@/lib/i18n';
+import { formatNumber, type Locale, localizePath, withBase } from '@/lib/i18n';
 import { filterAndSortProjects } from '@/lib/projects';
 
 interface Props {
@@ -16,14 +16,62 @@ const pageEntry = await getEntry('pages', `${locale}/projects`);
 const uiEntry = await getEntry('uiStrings', locale);
 const allEntries = await getCollection('projects', ({ data }) => data.locale === locale);
 
-const pageData = pageEntry!.data as unknown as {
+if (!pageEntry || !uiEntry) {
+  throw new Error(`Missing content entries for ${locale}/projects`);
+}
+
+const pageData = pageEntry.data as unknown as {
   seo: { title: string; description: string };
   eyebrow: string;
   title: string;
   subtitle: string;
   scriptAccent?: string;
 };
-const ui = uiEntry!.data as any;
+const ui = uiEntry.data as unknown as {
+  project: {
+    area: string;
+    bedrooms: string;
+    year: string;
+    breadcrumbHome: string;
+    viewFloorPlan?: string;
+  };
+  filters: {
+    all: string;
+    typology: string;
+    status: string;
+    location: string;
+    bedrooms: string;
+    sort: string;
+    sortNewest: string;
+    sortAreaDesc: string;
+    sortAreaAsc: string;
+    reset: string;
+    resultsCount: string;
+    resultsCountOne?: string;
+    emptyTitle: string;
+    emptyDesc: string;
+  };
+};
+
+const siteOrigin = Astro.site || 'https://aminzibayi.github.io';
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: ui.project.breadcrumbHome,
+      item: new URL(localizePath('/', locale), siteOrigin).href,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: pageData.title,
+      item: new URL(localizePath('/projects/', locale), siteOrigin).href,
+    },
+  ],
+};
 
 const sortedProjects = filterAndSortProjects(
   allEntries.map((e) => e.data),
@@ -57,7 +105,12 @@ const bedroomOptions = Array.from(bedroomSet).sort((a, b) => a - b);
 const archiveMetricLabel = locale === 'fa' ? 'اثر ثبت‌شده در آرشیو' : 'Works in archive';
 ---
 
-<BaseLayout locale={locale} title={pageData.seo.title} description={pageData.seo.description}>
+<BaseLayout
+  locale={locale}
+  title={pageData.seo.title}
+  description={pageData.seo.description}
+  jsonLd={breadcrumbJsonLd}
+>
   <!-- Editorial Portfolio Header -->
   <section
     data-surface="light"
@@ -141,8 +194,6 @@ const archiveMetricLabel = locale === 'fa' ? 'اثر ثبت‌شده در آرش
       <div
         class="mx-auto hidden max-w-xl border border-line bg-surface px-6 py-16 text-center sm:px-10"
         data-projects-empty
-        role="status"
-        aria-live="polite"
       >
         <div
           class="arch-top mx-auto mb-6 flex h-20 w-16 items-center justify-center border border-line bg-sky-soft/60 text-ink"
@@ -204,10 +255,18 @@ interface FilterState {
   sort: string;
 }
 
+type MoveBeforeElement = HTMLElement & {
+  moveBefore: (node: Node, child: Node | null) => void;
+};
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (callback: () => void) => void;
+};
+
 function reorderNodes(container: HTMLElement, ordered: HTMLElement[]) {
   const move =
     'moveBefore' in Element.prototype
-      ? (node: HTMLElement) => (container as any).moveBefore(node, null)
+      ? (node: HTMLElement) => (container as MoveBeforeElement).moveBefore(node, null)
       : (node: HTMLElement) => container.append(node);
   for (const node of ordered) move(node);
 }
@@ -353,7 +412,12 @@ function initProjectsPortfolio() {
         const oneTemplate =
           filterRoot.dataset.countTemplateOne || countTemplate.replace(/\bworks\b/i, 'work');
         const tpl = visibleCount === 1 ? oneTemplate : countTemplate;
-        countEl.textContent = tpl.replace('{count}', formatNumber(visibleCount, locale));
+        const baseText = tpl.replace('{count}', formatNumber(visibleCount, locale));
+        const sortOptionLabel =
+          selects.sort && state.sort && state.sort !== 'newest'
+            ? selects.sort.selectedOptions[0]?.textContent?.trim()
+            : '';
+        countEl.textContent = sortOptionLabel ? `${baseText} — ${sortOptionLabel}` : baseText;
       }
 
       if (emptyState) {
@@ -363,8 +427,9 @@ function initProjectsPortfolio() {
     };
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (animate && !prefersReduced && typeof (document as any).startViewTransition === 'function') {
-      (document as any).startViewTransition(updateDom);
+    const vtDoc = document as ViewTransitionDocument;
+    if (animate && !prefersReduced && typeof vtDoc.startViewTransition === 'function') {
+      vtDoc.startViewTransition(updateDom);
     } else {
       updateDom();
     }

@@ -40,6 +40,8 @@ const hintSelectLabel = locale === 'fa' ? 'پین‌های روی نقشه' : 'D
   data-floorplan-explorer
   data-locale={locale}
   data-initial-plan={activePlanId}
+  data-zoom-prefix={locale === 'fa' ? 'بزرگ‌نمایی' : 'Zoom'}
+  data-code-prefix={ui.floorPlans.code}
 >
   <!-- Accessible Level Selector Tabs -->
   <div class="border-b border-line pb-1">
@@ -120,10 +122,10 @@ const hintSelectLabel = locale === 'fa' ? 'پین‌های روی نقشه' : 'D
                       </button>
                       <span
                         data-zoom-readout
-                        class="min-w-[3.5rem] text-center text-xs font-medium text-ink tabular-nums"
+                        class="min-w-[5rem] text-center text-xs font-medium text-ink tabular-nums"
                         aria-live="polite"
                       >
-                        {formatNumber(100, locale)}%
+                        {locale === 'fa' ? 'بزرگ‌نمایی' : 'Zoom'} {formatNumber(100, locale)}%
                       </span>
                       <button
                         type="button"
@@ -512,6 +514,8 @@ function initFloorPlanExplorers() {
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-plan-tab]'));
     const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-plan-panel]'));
     const isRtl = document.documentElement.dir === 'rtl';
+    const zoomPrefix = root.dataset.zoomPrefix || (locale === 'fa' ? 'بزرگ‌نمایی' : 'Zoom');
+    const codePrefix = root.dataset.codePrefix || (locale === 'fa' ? 'کد' : 'Ref');
 
     const activatePlan = (planId: string, updateUrl = true, focusTab = false) => {
       let found = false;
@@ -544,12 +548,18 @@ function initFloorPlanExplorers() {
       }
     };
 
-    // Check URL param on mount
-    const params = new URLSearchParams(window.location.search);
-    const paramPlan = params.get('plan');
-    if (paramPlan && tabs.some((t) => t.dataset.planTab === paramPlan)) {
-      activatePlan(paramPlan, false, false);
-    }
+    const syncPlanFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const paramPlan = params.get('plan');
+      if (paramPlan && tabs.some((t) => t.dataset.planTab === paramPlan)) {
+        activatePlan(paramPlan, false, false);
+      } else if (root.dataset.initialPlan) {
+        activatePlan(root.dataset.initialPlan, false, false);
+      }
+    };
+
+    syncPlanFromUrl();
+    window.addEventListener('popstate', syncPlanFromUrl);
 
     tabs.forEach((tab, index) => {
       tab.addEventListener('click', () => {
@@ -596,7 +606,7 @@ function initFloorPlanExplorers() {
           stage.style.width = `${Math.round(zoom * 100)}%`;
         }
         if (readout) {
-          readout.textContent = `${formatNumber(Math.round(zoom * 100), locale)}%`;
+          readout.textContent = `${zoomPrefix} ${formatNumber(Math.round(zoom * 100), locale)}%`;
         }
         if (btnOut) btnOut.disabled = zoom <= MIN + 0.01;
         if (btnIn) btnIn.disabled = zoom >= MAX - 0.01;
@@ -609,6 +619,21 @@ function initFloorPlanExplorers() {
       btnReset?.addEventListener('click', () => {
         applyZoom(1);
         viewport?.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
+      });
+
+      // Keyboard zoom shortcuts (+ / = / - / 0) inside the blueprint viewport
+      viewport?.addEventListener('keydown', (e) => {
+        if (e.key === '+' || e.key === '=') {
+          e.preventDefault();
+          applyZoom(zoom + STEP);
+        } else if (e.key === '-' || e.key === '_') {
+          e.preventDefault();
+          applyZoom(zoom - STEP);
+        } else if (e.key === '0') {
+          e.preventDefault();
+          applyZoom(1);
+          viewport.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
+        }
       });
 
       // Pointer drag-to-pan when zoomed
@@ -656,6 +681,13 @@ function initFloorPlanExplorers() {
       const detailBody = panel.querySelector<HTMLElement>('[data-detail-body]');
       const detailLink = panel.querySelector<HTMLAnchorElement>('[data-detail-link]');
 
+      const clearHotspot = () => {
+        hotspotBtns.forEach((b) => {
+          b.setAttribute('aria-pressed', 'false');
+        });
+        detailCard?.classList.add('hidden');
+      };
+
       const selectHotspot = (btn: HTMLButtonElement) => {
         hotspotBtns.forEach((b) => {
           b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
@@ -663,11 +695,10 @@ function initFloorPlanExplorers() {
         if (!detailCard) return;
 
         const idx = Number(btn.dataset.hotspotIndex || '0');
-        if (detailNum)
-          detailNum.textContent = formatNumber(idx + 1, locale).padStart(
-            2,
-            locale === 'fa' ? '۰' : '0',
-          );
+        if (detailNum) {
+          const numStr = formatNumber(idx + 1, locale).padStart(2, locale === 'fa' ? '۰' : '0');
+          detailNum.textContent = `${codePrefix} ${numStr}`;
+        }
         if (detailTitle) detailTitle.textContent = btn.dataset.hotspotLabel || '';
         if (detailBody) detailBody.textContent = btn.dataset.hotspotDetail || '';
         if (detailLink) {
@@ -681,6 +712,12 @@ function initFloorPlanExplorers() {
         }
         detailCard.classList.remove('hidden');
       };
+
+      panel.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && detailCard && !detailCard.classList.contains('hidden')) {
+          clearHotspot();
+        }
+      });
 
       hotspotBtns.forEach((btn) => {
         btn.addEventListener('click', () => selectHotspot(btn));

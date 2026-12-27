@@ -183,18 +183,30 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       }
     });
 
-    // 2. Persian-safe Typography Reveals (SplitText)
+    // 2. Persian-safe Typography Reveals (SplitText for below-fold; non-blocking immediate settle for hero LCP!)
     document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
       const requested = el.dataset.split || 'lines';
       const mode: 'lines' | 'words' = !rtl && requested === 'words' ? 'words' : 'lines';
       const immediate = el.dataset.splitImmediate === 'true';
 
-      const fallbackTimer = window.setTimeout(
-        () => {
-          makeVisible(el);
-        },
-        immediate ? 1200 : 3800,
-      );
+      if (immediate) {
+        el.style.opacity = '1';
+        gsap.fromTo(
+          el,
+          { y: 14 },
+          {
+            y: 0,
+            duration: 0.72,
+            ease: 'power3.out',
+            clearProps: 'transform',
+          },
+        );
+        return;
+      }
+
+      const fallbackTimer = window.setTimeout(() => {
+        makeVisible(el);
+      }, 3800);
 
       try {
         const split = SplitText.create(el, {
@@ -207,23 +219,6 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
             if (!targets.length) {
               makeVisible(el);
               window.clearTimeout(fallbackTimer);
-              return;
-            }
-
-            if (immediate) {
-              gsap.fromTo(
-                targets,
-                { yPercent: 108, opacity: 0.001 },
-                {
-                  yPercent: 0,
-                  opacity: 1,
-                  duration: 0.9,
-                  ease: 'power3.out',
-                  stagger: mode === 'words' ? 0.05 : 0.08,
-                  clearProps: 'transform,opacity',
-                  onComplete: () => window.clearTimeout(fallbackTimer),
-                },
-              );
               return;
             }
 

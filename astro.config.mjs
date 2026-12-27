@@ -11,7 +11,10 @@ export default defineConfig({
   trailingSlash: 'ignore',
   prefetch: {
     prefetchAll: true,
-    defaultStrategy: 'viewport',
+    defaultStrategy: 'hover',
+  },
+  build: {
+    inlineStylesheets: 'auto',
   },
   i18n: {
     defaultLocale: 'en',

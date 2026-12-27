@@ -1,6 +1,9 @@
 {
+  "id": "/solstice/",
   "name": "Solstice Architects",
   "short_name": "Solstice",
+  "description": "Bilingual contemporary Iranian architectural monograph & sanctuary template.",
+  "lang": "en",
   "start_url": "/solstice/",
   "scope": "/solstice/",
   "display": "standalone",
