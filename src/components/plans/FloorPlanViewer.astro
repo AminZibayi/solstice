@@ -4,8 +4,7 @@ import {
   formatArea,
   formatNumber,
   localizePath,
-  type Locale,
-} from '@/lib/i18n';
+  type Locale, withBase } from '@/lib/i18n';
 
 type FloorPlanData = CollectionEntry<'floorPlans'>['data'];
 
@@ -156,7 +155,7 @@ const hintSelectLabel =
                     </div>
 
                     <a
-                      href={plan.svgPath}
+                      href={withBase(plan.svgPath)}
                       download
                       class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-plum bg-plum px-4 text-xs font-medium text-on-plum transition-opacity hover:opacity-90"
                     >
@@ -182,7 +181,7 @@ const hintSelectLabel =
                     style="width: 100%; min-width: 100%;"
                   >
                     <img
-                      src={plan.svgPath}
+                      src={withBase(plan.svgPath)}
                       alt={plan.title}
                       width="1200"
                       height="800"

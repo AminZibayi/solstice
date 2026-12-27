@@ -11,8 +11,45 @@ export function getDir(locale: Locale): 'ltr' | 'rtl' {
   return isRTL(locale) ? 'rtl' : 'ltr';
 }
 
+function getBasePrefix(): string {
+  const raw = import.meta.env.BASE_URL || '/';
+  const normalized = raw.startsWith('/') ? raw : `/${raw}`;
+  return normalized.length > 1 ? normalized.replace(/\/+$/, '') : '';
+}
+
+export function stripBasePrefix(pathname: string): string {
+  const normalized = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  const base = getBasePrefix();
+  if (!base) return normalized;
+  if (normalized === base || normalized === `${base}/`) return '/';
+  if (normalized.startsWith(`${base}/`)) {
+    return normalized.slice(base.length) || '/';
+  }
+  return normalized;
+}
+
+export function withBase(path: string): string {
+  if (!path) return getBasePrefix() || '/';
+  if (
+    path.startsWith('http://') ||
+    path.startsWith('https://') ||
+    path.startsWith('mailto:') ||
+    path.startsWith('tel:') ||
+    path.startsWith('#') ||
+    path.startsWith('data:')
+  ) {
+    return path;
+  }
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  const base = getBasePrefix();
+  if (!base) return normalized;
+  if (normalized === base || normalized.startsWith(`${base}/`)) return normalized;
+  return normalized === '/' ? `${base}/` : `${base}${normalized}`;
+}
+
 export function getLocaleFromUrl(url: URL | string): Locale {
-  const pathname = typeof url === 'string' ? new URL(url, 'https://solstice-template.example').pathname : url.pathname;
+  const rawPathname = typeof url === 'string' ? new URL(url, 'https://solstice-template.example').pathname : url.pathname;
+  const pathname = stripBasePrefix(rawPathname);
   const firstSegment = pathname.split('/').filter(Boolean)[0];
   return firstSegment === 'fa' ? 'fa' : 'en';
 }
@@ -22,7 +59,7 @@ export function getOppositeLocale(locale: Locale): Locale {
 }
 
 export function stripLocalePrefix(pathname: string): string {
-  const normalized = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  const normalized = stripBasePrefix(pathname);
   if (normalized === '/fa' || normalized === '/fa/') {
     return '/';
   }
@@ -33,7 +70,7 @@ export function stripLocalePrefix(pathname: string): string {
 }
 
 export function localizePath(path: string, locale: Locale): string {
-  if (!path) return locale === 'fa' ? '/fa' : '/';
+  if (!path) return withBase(locale === 'fa' ? '/fa/' : '/');
   if (
     path.startsWith('http://') ||
     path.startsWith('https://') ||
@@ -56,12 +93,12 @@ export function localizePath(path: string, locale: Locale): string {
 
   let localized: string;
   if (locale === 'fa') {
-    localized = basePath === '/' ? '/fa' : `/fa${basePath}`;
+    localized = basePath === '/' ? '/fa/' : `/fa${basePath}`;
   } else {
     localized = basePath;
   }
 
-  return `${localized}${search}${hash}`;
+  return `${withBase(localized)}${search}${hash}`;
 }
 
 export function switchLocaleUrl(url: URL | string, targetLocale: Locale): string {
@@ -69,7 +106,7 @@ export function switchLocaleUrl(url: URL | string, targetLocale: Locale): string
     typeof url === 'string' ? new URL(url, 'https://solstice-template.example') : url;
   const basePath = stripLocalePrefix(parsed.pathname).replace(/\/+$/, '');
   if (basePath === '/404' || basePath === '/404.html') {
-    return targetLocale === 'fa' ? '/fa/' : '/';
+    return withBase(targetLocale === 'fa' ? '/fa/' : '/');
   }
   const targetPath = localizePath(parsed.pathname, targetLocale);
   return `${targetPath}${parsed.search}${parsed.hash}`;

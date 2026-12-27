@@ -2,7 +2,7 @@
 import { Picture } from 'astro:assets';
 import { resolveImage } from '@/lib/media';
 import BrandEmblem from '@/components/chrome/BrandEmblem.astro';
-import { localizePath, type Locale } from '@/lib/i18n';
+import { localizePath, type Locale, withBase } from '@/lib/i18n';
 
 interface Beat {
   index: string;
@@ -86,7 +86,7 @@ const petals = [
           <video
             data-live-flower-video
             data-h-botanical="160"
-            poster="/era-assets/flowers/bougainvillea-01-poster.webp"
+            poster={withBase('/era-assets/flowers/bougainvillea-01-poster.webp')}
             loop
             muted
             playsinline
@@ -94,13 +94,13 @@ const petals = [
             aria-hidden="true"
             class="pointer-events-none select-none absolute -top-10 start-[-4.2rem] sm:start-[-3rem] w-[240px] sm:w-[390px] lg:w-[460px] h-auto z-20 object-contain"
           >
-            <source src="/era-assets/flowers/bougainvillea-01.webm" type="video/webm" />
+            <source src={withBase('/era-assets/flowers/bougainvillea-01.webm')} type="video/webm" />
           </video>
 
           <video
             data-live-flower-video
             data-h-botanical="-130"
-            poster="/era-assets/flowers/bougainvillea-02-poster.webp"
+            poster={withBase('/era-assets/flowers/bougainvillea-02-poster.webp')}
             loop
             muted
             playsinline
@@ -108,7 +108,7 @@ const petals = [
             aria-hidden="true"
             class="pointer-events-none select-none hidden md:block absolute -top-12 end-[-4.5rem] w-[300px] lg:w-[400px] h-auto z-20 opacity-92 object-contain"
           >
-            <source src="/era-assets/flowers/bougainvillea-02.webm" type="video/webm" />
+            <source src={withBase('/era-assets/flowers/bougainvillea-02.webm')} type="video/webm" />
           </video>
 
           <div class="relative z-10 max-w-[1080px] mx-auto text-center space-y-4">
@@ -149,7 +149,7 @@ const petals = [
           <video
             data-live-flower-video
             data-h-botanical="110"
-            poster="/era-assets/flowers/bougainvillea-04-poster.webp"
+            poster={withBase('/era-assets/flowers/bougainvillea-04-poster.webp')}
             loop
             muted
             playsinline
@@ -157,7 +157,7 @@ const petals = [
             aria-hidden="true"
             class="pointer-events-none select-none absolute -top-8 end-0 sm:end-8 w-[180px] sm:w-[270px] lg:w-[320px] h-auto z-20 object-contain"
           >
-            <source src="/era-assets/flowers/bougainvillea-04.webm" type="video/webm" />
+            <source src={withBase('/era-assets/flowers/bougainvillea-04.webm')} type="video/webm" />
           </video>
 
           <div class="lg:col-span-6 space-y-5 relative z-10 order-2 lg:order-1">
@@ -258,7 +258,7 @@ const petals = [
           class="relative w-[100vw] min-h-[100svh] shrink-0 flex flex-col justify-center px-6 sm:px-12 lg:px-20 pt-24 pb-16 overflow-hidden"
         >
           <img
-            src="/botanicals/bougainvillea-right.webp"
+            src={withBase('/botanicals/bougainvillea-right.webp')}
             alt=""
             aria-hidden="true"
             data-h-botanical="-110"

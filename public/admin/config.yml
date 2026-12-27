@@ -1,9 +1,9 @@
 backend:
   name: github
-  repo: YOUR_ORG/YOUR_REPO
+  repo: AminZibayi/solstice
   branch: main
 
-site_url: https://solstice-template.example
+site_url: https://aminzibayi.github.io/solstice
 display_url: https://solstice-template.example
 logo_url: /favicon.svg
 

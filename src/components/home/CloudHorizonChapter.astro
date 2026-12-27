@@ -1,4 +1,5 @@
 ---
+import { withBase } from '@/lib/i18n';
 import { Picture } from 'astro:assets';
 import { resolveImage } from '@/lib/media';
 import type { Locale } from '@/lib/i18n';
@@ -50,7 +51,7 @@ const headline =
   <!-- Real Cloud Bank Layer 1: Distant high horizon drift (64s) -->
   <div class="pointer-events-none select-none absolute inset-x-0 top-[2%] z-[2] h-[62%] overflow-hidden opacity-85" aria-hidden="true">
     <img
-      src="/era-assets/clouds/clouds-03.webp"
+      src={withBase('/era-assets/clouds/clouds-03.webp')}
       alt=""
       loading="lazy"
       decoding="async"
@@ -65,7 +66,7 @@ const headline =
     aria-hidden="true"
   >
     <img
-      src="/era-assets/clouds/clouds-02.webp"
+      src={withBase('/era-assets/clouds/clouds-02.webp')}
       alt=""
       loading="lazy"
       decoding="async"
@@ -80,7 +81,7 @@ const headline =
     aria-hidden="true"
   >
     <img
-      src="/era-assets/clouds/clouds-01.webp"
+      src={withBase('/era-assets/clouds/clouds-01.webp')}
       alt=""
       loading="lazy"
       decoding="async"

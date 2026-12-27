@@ -6,7 +6,7 @@ import Footer from '@/components/chrome/Footer.astro';
 import Preloader from '@/components/chrome/Preloader.astro';
 import SunDialProgress from '@/components/chrome/SunDialProgress.astro';
 import InquiryDialog from '@/components/chrome/InquiryDialog.astro';
-import { getDir, getOppositeLocale, switchLocaleUrl, formatPercent, type Locale } from '@/lib/i18n';
+import { getDir, getOppositeLocale, switchLocaleUrl, formatPercent, type Locale, withBase } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -49,7 +49,7 @@ const legal = site.legal.map((item) => ({
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content={theme.dawn.canvas} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <title>{seoTitle}</title>
     <meta name="description" content={seoDesc} />
     <link rel="canonical" href={canonicalUrl.href} />

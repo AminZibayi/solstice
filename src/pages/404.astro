@@ -1,4 +1,5 @@
 ---
+import { withBase } from '@/lib/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
@@ -16,7 +17,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
       aria-hidden="true"
     >
       <img
-        src="/botanicals/bougainvillea-sprig.webp"
+        src={withBase('/botanicals/bougainvillea-sprig.webp')}
         alt=""
         width="390"
         height="803"
@@ -50,19 +51,19 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 
       <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
         <a
-          href="/"
+          href={withBase('/')}
           class="inline-flex min-h-[48px] items-center justify-center rounded-full bg-plum px-6 text-sm font-medium text-on-plum transition-opacity hover:opacity-90"
         >
           Back to Home
         </a>
         <a
-          href="/projects"
+          href={withBase('/projects')}
           class="inline-flex min-h-[48px] items-center justify-center rounded-full border border-line bg-canvas px-6 text-sm font-medium text-ink transition-colors hover:border-ink/40"
         >
           Explore Projects
         </a>
         <a
-          href="/fa"
+          href={withBase('/fa/')}
           dir="rtl"
           lang="fa"
           class="inline-flex min-h-[48px] items-center justify-center rounded-full border border-line bg-canvas px-6 text-sm font-medium text-ink transition-colors hover:border-ink/40"

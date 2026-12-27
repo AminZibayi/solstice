@@ -1,7 +1,7 @@
 ---
 import BrandEmblem from './BrandEmblem.astro';
 import type { Locale } from '@/lib/i18n';
-import { localizePath } from '@/lib/i18n';
+import { localizePath, withBase } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -65,7 +65,7 @@ const ringText = locale === 'fa' ? 'سولستیس • معماری •' : 'SOLS
 >
   <!-- Graceful hanging bougainvillea sprig accent -->
   <img
-    src="/botanicals/bougainvillea-sprig.webp"
+    src={withBase('/botanicals/bougainvillea-sprig.webp')}
     alt=""
     aria-hidden="true"
     data-botanical-parallax="-18"
@@ -131,7 +131,7 @@ const ringText = locale === 'fa' ? 'سولستیس • معماری •' : 'SOLS
             ))
           }
           <li>
-            <a href="/admin/" data-astro-reload class="text-[var(--c-on-plum)]/75 hover:text-[var(--c-blush)] underline underline-offset-4 transition-colors inline-flex items-center min-h-[30px]">
+            <a href={withBase('/admin/')} data-astro-reload class="text-[var(--c-on-plum)]/75 hover:text-[var(--c-blush)] underline underline-offset-4 transition-colors inline-flex items-center min-h-[30px]">
               {ui.footer.cmsLink}
             </a>
           </li>

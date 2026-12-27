@@ -1,7 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import { resolveImage } from '@/lib/media';
-import { localizePath, getOppositeLocale, switchLocaleUrl, type Locale } from '@/lib/i18n';
+import { localizePath, getOppositeLocale, switchLocaleUrl, type Locale, withBase } from '@/lib/i18n';
 
 interface Hotspot {
   id: string;
@@ -128,14 +128,14 @@ const localeHref = switchLocaleUrl(currentUrl, otherLocale);
 
     <!-- Cascading upper-corner bougainvillea drapes with scroll parallax -->
     <img
-      src="/botanicals/bougainvillea-left.webp"
+      src={withBase('/botanicals/bougainvillea-left.webp')}
       alt=""
       aria-hidden="true"
       data-hero-branch="left"
       class="botanical-sway-a pointer-events-none select-none absolute -top-10 start-[-3.5rem] sm:-top-14 sm:start-[-2rem] z-10 w-[180px] sm:w-[270px] lg:w-[340px] opacity-85"
     />
     <img
-      src="/botanicals/bougainvillea-right.webp"
+      src={withBase('/botanicals/bougainvillea-right.webp')}
       alt=""
       aria-hidden="true"
       data-hero-branch="right"

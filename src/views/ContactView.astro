@@ -2,7 +2,7 @@
 import { getEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import InquiryForm from '@/components/chrome/InquiryForm.astro';
-import { formatNumber, type Locale } from '@/lib/i18n';
+import { formatNumber, type Locale, withBase } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -58,7 +58,7 @@ const labelValiasr = locale === 'fa' ? 'محور ولیعصر' : 'VALIASR AVE.';
       aria-hidden="true"
     >
       <img
-        src="/botanicals/bougainvillea-sprig.webp"
+        src={withBase('/botanicals/bougainvillea-sprig.webp')}
         alt=""
         width="390"
         height="803"

@@ -3,7 +3,7 @@ import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProjectFilters from '@/components/projects/ProjectFilters.astro';
 import ProjectCard from '@/components/projects/ProjectCard.astro';
-import { formatNumber, type Locale } from '@/lib/i18n';
+import { formatNumber, type Locale, withBase } from '@/lib/i18n';
 import { filterAndSortProjects } from '@/lib/projects';
 
 interface Props {
@@ -73,7 +73,7 @@ const archiveMetricLabel =
       aria-hidden="true"
     >
       <img
-        src="/botanicals/bougainvillea-right.webp"
+        src={withBase('/botanicals/bougainvillea-right.webp')}
         alt=""
         width="816"
         height="740"

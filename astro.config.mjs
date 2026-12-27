@@ -2,8 +2,12 @@ import { defineConfig, sharpImageService } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
+const site = process.env.SITE_URL || 'https://aminzibayi.github.io';
+const base = process.env.BASE_PATH || '/';
+
 export default defineConfig({
-  site: 'https://solstice-template.example',
+  site,
+  base,
   trailingSlash: 'ignore',
   i18n: {
     defaultLocale: 'en',

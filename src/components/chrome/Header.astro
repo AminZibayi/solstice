@@ -1,7 +1,7 @@
 ---
 import BrandEmblem from './BrandEmblem.astro';
 import type { Locale } from '@/lib/i18n';
-import { localizePath, getOppositeLocale, switchLocaleUrl } from '@/lib/i18n';
+import { localizePath, getOppositeLocale, switchLocaleUrl, withBase } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -181,7 +181,7 @@ const isActive = (href: string, key: string) => {
   <div class="relative flex flex-col min-h-full w-full justify-between px-5 sm:px-10 lg:px-16 py-5 sm:py-8 overflow-hidden">
     <!-- Subtle botanical drape inside drawer -->
     <img
-      src="/botanicals/bougainvillea-right.webp"
+      src={withBase('/botanicals/bougainvillea-right.webp')}
       alt=""
       aria-hidden="true"
       class="botanical-sway-b pointer-events-none select-none absolute -top-6 end-[-2.5rem] w-[200px] sm:w-[300px] opacity-55"
@@ -325,7 +325,7 @@ const isActive = (href: string, key: string) => {
 
     <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--c-on-plum)]/65 border-t border-[var(--c-on-plum)]/15 pt-4">
       <span>{brandFullName}</span>
-      <a href="/admin/" data-astro-reload class="hover:text-[var(--c-blush)] underline underline-offset-4 transition-colors">
+      <a href={withBase('/admin/')} data-astro-reload class="hover:text-[var(--c-blush)] underline underline-offset-4 transition-colors">
         CMS
       </a>
     </div>
