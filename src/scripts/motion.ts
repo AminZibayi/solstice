@@ -102,7 +102,7 @@ function initSunDial(): () => void {
     topBtn: el.querySelector<HTMLButtonElement>('[data-sundial-top]'),
   }));
 
-  const footer = document.querySelector<HTMLElement>('footer');
+  const footer = document.querySelector<HTMLElement>('[data-site-footer], body > footer');
 
   const update = () => {
     const doc = document.documentElement;
