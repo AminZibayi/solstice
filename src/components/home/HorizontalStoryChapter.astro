@@ -37,17 +37,31 @@ const ringText = locale === 'fa' ? 'سولستیس • معماری •' : 'SOLS
 
 const leftDists = data.distances.slice(0, 3);
 const rightDists = data.distances.slice(3, 6);
+
+// 18 multi-depth realistic drifting bougainvillea petals across 3 parallax planes
 const petals = [
-  { start: '18%', top: '12%', delay: '0s', dur: '11s' },
-  { start: '34%', top: '26%', delay: '2.2s', dur: '13s' },
-  { start: '51%', top: '8%', delay: '4.1s', dur: '10.5s' },
-  { start: '67%', top: '22%', delay: '1.4s', dur: '12.5s' },
-  { start: '79%', top: '14%', delay: '3.3s', dur: '11.8s' },
-  { start: '90%', top: '28%', delay: '0.8s', dur: '14s' },
+  { left: '7%', top: '8%', size: 15, delay: '0s', dur: '12.5s', variant: 'a', color: '#C82A72', opacity: 0.9, blur: 0 },
+  { left: '14%', top: '-4%', size: 10, delay: '3.2s', dur: '15.2s', variant: 'b', color: '#DF5594', opacity: 0.72, blur: 1 },
+  { left: '21%', top: '14%', size: 18, delay: '6.1s', dur: '11.4s', variant: 'c', color: '#B42264', opacity: 0.85, blur: 0 },
+  { left: '29%', top: '-2%', size: 11, delay: '1.8s', dur: '16.8s', variant: 'a', color: '#F094BC', opacity: 0.62, blur: 1.4 },
+  { left: '36%', top: '6%', size: 14, delay: '4.6s', dur: '13.4s', variant: 'b', color: '#D3387D', opacity: 0.84, blur: 0 },
+  { left: '43%', top: '-5%', size: 9, delay: '7.4s', dur: '14.5s', variant: 'c', color: '#E86DA4', opacity: 0.68, blur: 0.8 },
+  { left: '51%', top: '10%', size: 16, delay: '2.1s', dur: '12.8s', variant: 'b', color: '#BC2469', opacity: 0.88, blur: 0 },
+  { left: '58%', top: '-3%', size: 12, delay: '5.5s', dur: '16.2s', variant: 'a', color: '#F4A9C9', opacity: 0.58, blur: 1.6 },
+  { left: '65%', top: '4%', size: 17, delay: '0.9s', dur: '11.9s', variant: 'a', color: '#D4357D', opacity: 0.86, blur: 0 },
+  { left: '72%', top: '-6%', size: 10, delay: '8.2s', dur: '15.8s', variant: 'c', color: '#E25E9B', opacity: 0.68, blur: 0.9 },
+  { left: '78%', top: '12%', size: 15, delay: '3.9s', dur: '13.1s', variant: 'b', color: '#A91F5D', opacity: 0.82, blur: 0 },
+  { left: '85%', top: '-2%', size: 13, delay: '6.8s', dur: '14.2s', variant: 'a', color: '#EA74A9', opacity: 0.74, blur: 0.5 },
+  { left: '92%', top: '7%', size: 16, delay: '1.4s', dur: '12.2s', variant: 'c', color: '#C62870', opacity: 0.88, blur: 0 },
+  { left: '25%', top: '24%', size: 9, delay: '9.1s', dur: '17.4s', variant: 'b', color: '#F6B8D3', opacity: 0.52, blur: 1.8 },
+  { left: '47%', top: '22%', size: 13, delay: '4.1s', dur: '13.9s', variant: 'a', color: '#CD3077', opacity: 0.78, blur: 0 },
+  { left: '69%', top: '18%', size: 11, delay: '2.7s', dur: '15.6s', variant: 'c', color: '#EB7BAE', opacity: 0.64, blur: 1.2 },
+  { left: '88%', top: '20%', size: 12, delay: '5.1s', dur: '14.8s', variant: 'b', color: '#D84086', opacity: 0.75, blur: 0.4 },
+  { left: '11%', top: '28%', size: 11, delay: '7.9s', dur: '16.5s', variant: 'a', color: '#EE8AB6', opacity: 0.6, blur: 1.2 },
 ];
 ---
 
-<!-- THE SIGNATURE SHOWSTOPPER: Edge-to-edge open-canvas horizontal manifesto with cascading magenta bougainvillea (ZERO white cards!) -->
+<!-- THE SIGNATURE SHOWSTOPPER: Edge-to-edge open-canvas horizontal manifesto with uncropped live alpha bougainvillea framing ALL sheets -->
 <section
   id="chapter-story"
   data-chapter-label={data.chapterLabel}
@@ -58,64 +72,90 @@ const petals = [
 >
   <div
     data-horizontal-pin
-    class="relative min-h-[100svh] flex flex-col justify-between overflow-hidden"
+    class="relative h-[100svh] flex flex-col justify-between overflow-hidden"
   >
-    <!-- Delicate floating CSS magenta petals -->
-    <div class="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden="true">
+    <!-- Uncropped LIVE bougainvillea canopies anchored flush to outer physical viewport edges (visible across ALL sheets, zero straight mid-page cuts in EN or FA!) -->
+    <div class="pointer-events-none select-none absolute inset-0 z-20 overflow-hidden" aria-hidden="true">
+      <video
+        data-live-flower-video
+        data-flower-swap="01"
+        poster={withBase('/era-assets/flowers/bougainvillea-01-poster.webp')}
+        loop
+        muted
+        playsinline
+        preload="none"
+        class="story-flower story-flower--left story-flower--a w-[clamp(140px,19vw,265px)] h-auto object-contain"
+      >
+        <source src={withBase('/era-assets/flowers/bougainvillea-01.webm')} type="video/webm" />
+      </video>
+
+      <video
+        data-live-flower-video
+        data-flower-swap="04"
+        poster={withBase('/era-assets/flowers/bougainvillea-04-poster.webp')}
+        loop
+        muted
+        playsinline
+        preload="none"
+        class="story-flower story-flower--left story-flower--b w-[clamp(145px,21vw,285px)] h-auto object-contain"
+      >
+        <source src={withBase('/era-assets/flowers/bougainvillea-04.webm')} type="video/webm" />
+      </video>
+
+      <video
+        data-live-flower-video
+        data-flower-swap="02"
+        poster={withBase('/era-assets/flowers/bougainvillea-02-poster.webp')}
+        loop
+        muted
+        playsinline
+        preload="none"
+        class="story-flower story-flower--right hidden sm:block w-[clamp(145px,19vw,260px)] h-auto object-contain"
+      >
+        <source src={withBase('/era-assets/flowers/bougainvillea-02.webm')} type="video/webm" />
+      </video>
+    </div>
+
+    <!-- Multi-depth drifting organic bougainvillea bract petals -->
+    <div class="pointer-events-none absolute inset-0 z-15 overflow-hidden" aria-hidden="true">
       {
-        petals.map((p) => (
-          <span
-            class="botanical-petal absolute w-2.5 h-1.5 rounded-full bg-[#B42A66]/65"
-            style={`inset-inline-start: ${p.start}; top: ${p.top}; animation-delay: ${p.delay}; animation-duration: ${p.dur};`}
-          />
+        petals.map((p, i) => (
+          <svg
+            viewBox="0 0 24 18"
+            class:list={['botanical-petal', `botanical-petal--${p.variant}`]}
+            style={`left: ${p.left}; top: ${p.top}; width: ${p.size}px; height: ${Math.round(p.size * 0.75)}px; color: ${p.color}; --petal-opacity: ${p.opacity}; animation-delay: ${p.delay}; animation-duration: ${p.dur};${p.blur ? ` filter: blur(${p.blur}px);` : ''}`}
+            fill="currentColor"
+          >
+            {
+              i % 3 === 0 ? (
+                <path d="M2 10.5C3.5 4.2 10.8 0.8 18.6 2.8C21.8 3.6 23.2 6.8 20.8 10.6C17.8 15.2 10.4 17.6 4.8 14.8C2.4 13.6 1.5 12.1 2 10.5Z" />
+              ) : i % 3 === 1 ? (
+                <path d="M1.5 8.8C4.8 2.4 13.6 0.4 20.5 4.6C23.5 6.4 22.8 11.4 18.4 14.6C13.6 18 5.8 16.4 2.4 12.4C1.2 11 1 9.8 1.5 8.8Z" />
+              ) : (
+                <path d="M2.6 12.2C1.2 7.2 6.4 1.6 13.8 1.4C19.6 1.2 23.2 5.4 21.8 9.8C20.2 14.8 12.4 17.4 6.2 15.4C4.2 14.8 3.1 13.6 2.6 12.2Z" />
+              )
+            }
+          </svg>
         ))
       }
     </div>
 
     <!-- Horizontal Track Viewport -->
-    <div data-horizontal-viewport class="relative z-10 w-full flex-1 flex items-center overflow-hidden">
+    <div data-horizontal-viewport class="relative z-10 w-full flex-1 min-h-0 flex items-center overflow-hidden">
       <div
         data-horizontal-track
         class="horizontal-track flex flex-nowrap items-stretch h-full w-max"
       >
-        <!-- SPREAD 1: Iconic towering condensed manifesto beneath real live-moving alpha bougainvillea videos -->
+        <!-- SPREAD 1: Iconic towering condensed manifesto centered cleanly below corner bougainvillea -->
         <div
           data-h-spread
-          class="relative w-[100vw] min-h-[100svh] shrink-0 flex flex-col justify-center px-8 sm:px-14 lg:px-20 pt-24 pb-16 overflow-hidden"
+          class="relative w-[100vw] h-full shrink-0 flex flex-col justify-center px-8 sm:px-16 lg:px-24 pt-20 sm:pt-24 pb-6"
         >
-          <video
-            data-live-flower-video
-            data-h-botanical="160"
-            poster={withBase('/era-assets/flowers/bougainvillea-01-poster.webp')}
-            loop
-            muted
-            playsinline
-            preload="none"
-            aria-hidden="true"
-            class="pointer-events-none select-none absolute -top-10 start-[-4.2rem] sm:start-[-3rem] w-[240px] sm:w-[390px] lg:w-[460px] h-auto z-20 object-contain"
-          >
-            <source src={withBase('/era-assets/flowers/bougainvillea-01.webm')} type="video/webm" />
-          </video>
-
-          <video
-            data-live-flower-video
-            data-h-botanical="-130"
-            poster={withBase('/era-assets/flowers/bougainvillea-02-poster.webp')}
-            loop
-            muted
-            playsinline
-            preload="none"
-            aria-hidden="true"
-            class="pointer-events-none select-none hidden md:block absolute -top-12 end-[-4.5rem] w-[300px] lg:w-[400px] h-auto z-20 opacity-92 object-contain"
-          >
-            <source src={withBase('/era-assets/flowers/bougainvillea-02.webm')} type="video/webm" />
-          </video>
-
-          <div class="relative z-10 max-w-[1080px] mx-auto text-center space-y-4">
+          <div class="relative z-10 max-w-[1000px] mx-auto text-center space-y-4">
             <p class="text-[11px] uppercase tracking-[0.26em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
               {data.chapterLabel}
             </p>
-            <h2 class="font-condensed-serif text-[clamp(2.9rem,8.6vw,8rem)] leading-[0.86] text-[var(--c-ink)] rtl:leading-[1.2]">
+            <h2 class="font-condensed-serif text-[clamp(2.55rem,7.2vw,6.8rem)] leading-[0.88] text-[var(--c-ink)] rtl:leading-[1.22]">
               {
                 locale === 'fa' ? (
                   <>
@@ -132,7 +172,7 @@ const petals = [
                 )
               }
             </h2>
-            <p class="font-accent text-[clamp(2rem,4.5vw,3.5rem)] text-[var(--c-plum)] py-1 dusk-blush">
+            <p class="font-accent text-[clamp(1.9rem,4.2vw,3.3rem)] text-[var(--c-plum)] py-1 dusk-blush">
               {data.beats[0]?.scriptWord || (locale === 'fa' ? 'هشتی و حوض' : 'hashti & silence')}
             </p>
             <p class="mx-auto max-w-lg text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
@@ -141,30 +181,16 @@ const petals = [
           </div>
         </div>
 
-        <!-- SPREAD 2: Sculptural full-height arch photo + live alpha bougainvillea video -->
+        <!-- SPREAD 2: Sculptural full-height arch photo -->
         <div
           data-h-spread
-          class="relative w-[96vw] sm:w-[92vw] lg:w-[88vw] min-h-[100svh] shrink-0 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-14 px-6 sm:px-12 lg:px-16 pt-24 pb-16 overflow-hidden"
+          class="relative w-[96vw] sm:w-[92vw] lg:w-[88vw] h-full shrink-0 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-14 px-6 sm:px-14 lg:px-20 pt-28 sm:pt-32 pb-16"
         >
-          <video
-            data-live-flower-video
-            data-h-botanical="110"
-            poster={withBase('/era-assets/flowers/bougainvillea-04-poster.webp')}
-            loop
-            muted
-            playsinline
-            preload="none"
-            aria-hidden="true"
-            class="pointer-events-none select-none absolute -top-8 end-0 sm:end-8 w-[180px] sm:w-[270px] lg:w-[320px] h-auto z-20 object-contain"
-          >
-            <source src={withBase('/era-assets/flowers/bougainvillea-04.webm')} type="video/webm" />
-          </video>
-
           <div class="lg:col-span-6 space-y-5 relative z-10 order-2 lg:order-1">
             <p class="text-[11px] uppercase tracking-[0.22em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
               {data.beats[1]?.index} — {data.beats[1]?.eyebrow}
             </p>
-            <h3 class="font-condensed-serif text-[clamp(2.4rem,6vw,5.4rem)] leading-[0.9] text-[var(--c-ink)] rtl:leading-[1.25]">
+            <h3 class="font-condensed-serif text-[clamp(2.3rem,5.6vw,5rem)] leading-[0.9] text-[var(--c-ink)] rtl:leading-[1.25]">
               {data.beats[1]?.title}
             </h3>
             <p class="max-w-md text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
@@ -173,7 +199,7 @@ const petals = [
           </div>
 
           <div class="lg:col-span-6 order-1 lg:order-2 flex justify-center">
-            <div class="arch-top relative w-full max-w-[460px] aspect-[4/5] max-h-[58svh] sm:max-h-[68svh] overflow-hidden bg-[var(--c-sky-soft)]">
+            <div class="arch-top relative w-full max-w-[460px] aspect-[4/5] max-h-[56svh] sm:max-h-[66svh] overflow-hidden bg-[var(--c-sky-soft)]">
               {
                 imgCourtyard && (
                   <div data-h-parallax="8" class="w-[116%] h-full -ms-[8%]">
@@ -193,12 +219,12 @@ const petals = [
           </div>
         </div>
 
-        <!-- SPREAD 3: Dramatic horizon photo + HUGE thin circular magnetic data-arc ring -->
+        <!-- SPREAD 3: Dramatic horizon photo + circular magnetic data-arc ring -->
         <div
           data-h-spread
-          class="relative w-[96vw] sm:w-[92vw] lg:w-[88vw] min-h-[100svh] shrink-0 flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-14 px-6 sm:px-12 lg:px-16 pt-24 pb-16 overflow-hidden"
+          class="relative w-[96vw] sm:w-[92vw] lg:w-[88vw] h-full shrink-0 flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-14 px-6 sm:px-14 lg:px-20 pt-28 sm:pt-32 pb-16"
         >
-          <div class="relative w-full lg:w-[62%] aspect-[16/10] max-h-[58svh] overflow-hidden bg-[var(--c-sky)]">
+          <div class="relative w-full lg:w-[62%] aspect-[16/10] max-h-[56svh] overflow-hidden bg-[var(--c-sky)]">
             {
               imgHorizon && (
                 <div data-h-parallax="-8" class="w-[116%] h-full -ms-[8%]">
@@ -230,7 +256,7 @@ const petals = [
               class="btn-circle-arc relative flex flex-col items-center justify-center w-36 h-36 sm:w-44 sm:h-44 rounded-full text-[var(--c-ink)] group"
             >
               <svg viewBox="0 0 160 160" class="absolute inset-0 w-full h-full -rotate-90" aria-hidden="true">
-                <circle cx="80" cy="80" r="76" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+                <circle cx="80" cy="80" r="76" fill="none" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" />
                 <circle
                   data-arc
                   cx="80"
@@ -238,10 +264,10 @@ const petals = [
                   r="76"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="1.5"
+                  stroke-width="1.6"
                   stroke-linecap="round"
                   stroke-dasharray="477.5"
-                  stroke-dashoffset="410"
+                  stroke-dashoffset="477.5"
                   class="arc-ring"
                 />
               </svg>
@@ -255,25 +281,17 @@ const petals = [
         <!-- SPREAD 4: Monumental closing typography + continuous single-line proximity timeline -->
         <div
           data-h-spread
-          class="relative w-[100vw] min-h-[100svh] shrink-0 flex flex-col justify-center px-6 sm:px-12 lg:px-20 pt-24 pb-16 overflow-hidden"
+          class="relative w-[100vw] h-full shrink-0 flex flex-col justify-center px-6 sm:px-14 lg:px-20 pt-28 sm:pt-32 pb-16"
         >
-          <img
-            src={withBase('/botanicals/bougainvillea-right.webp')}
-            alt=""
-            aria-hidden="true"
-            data-h-botanical="-110"
-            class="botanical-sway-b pointer-events-none select-none absolute -top-10 end-[-3rem] w-[200px] sm:w-[320px] lg:w-[400px] opacity-85"
-          />
-
           <div class="relative z-10 max-w-[1280px] mx-auto w-full text-center space-y-12 sm:space-y-16">
             <div class="space-y-1">
-              <p class="font-condensed-serif text-[clamp(2.8rem,8.4vw,7.8rem)] leading-[0.86] text-[var(--c-ink)] rtl:leading-[1.2]">
+              <p class="font-condensed-serif text-[clamp(2.6rem,7.8vw,7.4rem)] leading-[0.86] text-[var(--c-ink)] rtl:leading-[1.2]">
                 {locale === 'fa' ? 'پناهگاه معماری' : 'THE SANCTUARY'}
               </p>
-              <p class="font-accent text-[clamp(2.2rem,5.2vw,4.2rem)] text-[var(--c-plum)] dusk-blush">
+              <p class="font-accent text-[clamp(2.2rem,5vw,4rem)] text-[var(--c-plum)] dusk-blush">
                 {locale === 'fa' ? 'برای همیشه' : 'yours'}
               </p>
-              <p class="font-condensed-serif text-[clamp(2.8rem,8.4vw,7.8rem)] leading-[0.86] text-[var(--c-ink)] rtl:leading-[1.2]">
+              <p class="font-condensed-serif text-[clamp(2.6rem,7.8vw,7.4rem)] leading-[0.86] text-[var(--c-ink)] rtl:leading-[1.2]">
                 {locale === 'fa' ? 'امسال' : 'THIS YEAR'}
               </p>
             </div>
@@ -334,6 +352,24 @@ const petals = [
   :global(:root[data-theme='dusk']) .dusk-blush {
     color: var(--c-blush);
   }
+  .story-flower {
+    position: absolute;
+    top: -18px;
+    will-change: opacity, transform;
+    transition: opacity 650ms cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .story-flower--left {
+    left: -26px;
+  }
+  .story-flower--right {
+    right: -26px;
+  }
+  .story-flower--a {
+    opacity: 0.94;
+  }
+  .story-flower--b {
+    opacity: 0;
+  }
   .origin-start {
     transform-origin: left center;
   }
@@ -341,10 +377,14 @@ const petals = [
     transform-origin: right center;
   }
   .arc-ring {
-    transition: stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity: 0;
+    transition:
+      stroke-dashoffset 680ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 260ms ease;
   }
   .btn-circle-arc:is(:hover, :focus-visible) .arc-ring {
-    stroke-dashoffset: 165;
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
   [data-horizontal-chapter][data-horizontal-mode='static'] [data-horizontal-viewport] {
     overflow-x: auto;

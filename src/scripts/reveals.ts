@@ -38,17 +38,26 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       return;
     }
 
-    // 1. Pinned Hero Cinematic Zoom & Pool CTA Reveal
+    // 1. Pinned Hero Cinematic Zoom, Bottom Bar Fade & Pool CTA Activation
     document.querySelectorAll<HTMLElement>('[data-hero-chapter]').forEach((hero) => {
       const stage = hero.querySelector<HTMLElement>('[data-hero-stage]');
       const media = hero.querySelector<HTMLElement>('[data-hero-media]');
       const titleGroup = hero.querySelector<HTMLElement>('[data-hero-title-group]');
       const poolCta = hero.querySelector<HTMLElement>('[data-hero-pool-cta]');
+      const poolLink = poolCta?.querySelector<HTMLAnchorElement>('[data-arc-cta]');
       const hotspots = hero.querySelector<HTMLElement>('[data-hero-hotspots]');
+      const bottomBar = hero.querySelector<HTMLElement>('[data-hero-bottom]');
       const leftBranch = hero.querySelector<HTMLElement>('[data-hero-branch="left"]');
       const rightBranch = hero.querySelector<HTMLElement>('[data-hero-branch="right"]');
 
       if (!stage) return;
+
+      const setPoolActive = (active: boolean) => {
+        if (!poolCta) return;
+        poolCta.dataset.poolActive = active ? 'true' : 'false';
+        if (poolLink) poolLink.tabIndex = active ? 0 : -1;
+      };
+      setPoolActive(false);
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -57,14 +66,17 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
           end: 'bottom bottom',
           scrub: 0.65,
           invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            setPoolActive(self.progress >= 0.24);
+          },
         },
       });
 
       if (media) {
-        tl.fromTo(media, { scale: 1, yPercent: 0 }, { scale: 1.13, yPercent: 6, ease: 'none' }, 0);
+        tl.fromTo(media, { scale: 1, yPercent: 0 }, { scale: 1.12, yPercent: 5, ease: 'none' }, 0);
       }
       if (titleGroup) {
-        tl.fromTo(titleGroup, { yPercent: 0, opacity: 1 }, { yPercent: -24, opacity: 0.15, ease: 'none' }, 0);
+        tl.fromTo(titleGroup, { yPercent: 0, opacity: 1 }, { yPercent: -24, opacity: 0.08, ease: 'none' }, 0);
       }
       if (hotspots) {
         tl.fromTo(
@@ -74,7 +86,7 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
             opacity: 0,
             pointerEvents: 'none',
             ease: 'power1.out',
-            duration: 0.22,
+            duration: 0.18,
           },
           0.08,
         );
@@ -82,16 +94,20 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       if (poolCta) {
         tl.fromTo(
           poolCta,
-          { scale: 0.72, opacity: 0, y: 36 },
-          { scale: 1, opacity: 1, y: 0, ease: 'power2.out' },
-          0.18,
+          { scale: 0.72, opacity: 0, y: 32 },
+          { scale: 1, opacity: 1, y: 0, ease: 'power2.out', duration: 0.34 },
+          0.22,
         );
+        tl.to(poolCta, { opacity: 0, scale: 0.94, ease: 'power1.in', duration: 0.22 }, 0.76);
+      }
+      if (bottomBar) {
+        tl.fromTo(bottomBar, { opacity: 1, y: 0 }, { opacity: 0, y: -18, ease: 'power1.out', duration: 0.28 }, 0.62);
       }
       if (leftBranch) {
-        tl.to(leftBranch, { xPercent: -12, yPercent: -10, ease: 'none' }, 0);
+        tl.to(leftBranch, { xPercent: -10, yPercent: -8, ease: 'none' }, 0);
       }
       if (rightBranch) {
-        tl.to(rightBranch, { xPercent: 12, yPercent: -8, ease: 'none' }, 0);
+        tl.to(rightBranch, { xPercent: 10, yPercent: -8, ease: 'none' }, 0);
       }
     });
 
@@ -288,21 +304,21 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       }
     });
 
-    // 6. Arched Photo Aperture Reveal
+    // 6. Arched Photo Aperture Reveal (opens early so courtyard photo is immediately prominent!)
     document.querySelectorAll<HTMLElement>('[data-arch-reveal]').forEach((el) => {
       const innerImg = el.querySelector<HTMLElement>('img, picture img');
       gsap.fromTo(
         el,
-        { clipPath: 'inset(10% 4% 0% 4% round 50% 50% 0% 0%)' },
+        { clipPath: 'inset(3% 1.5% 0% 1.5% round 50% 50% 0% 0%)' },
         {
           clipPath: 'inset(0% 0% 0% 0% round clamp(9rem, 26vw, 24rem) clamp(9rem, 26vw, 24rem) 0% 0%)',
-          duration: 1.05,
+          duration: 0.9,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: el,
-            start: 'top 88%',
-            end: 'top 30%',
-            scrub: 0.6,
+            start: 'top 96%',
+            end: 'top 62%',
+            scrub: 0.45,
           },
         },
       );
@@ -310,10 +326,10 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       if (innerImg) {
         gsap.fromTo(
           innerImg,
-          { scale: 1.12, yPercent: -6 },
+          { scale: 1.09, yPercent: -4 },
           {
             scale: 1,
-            yPercent: 6,
+            yPercent: 4,
             ease: 'none',
             scrollTrigger: {
               trigger: el,

@@ -48,6 +48,10 @@ export function initHorizontalStory(reducedMotion: boolean): () => void {
     const locale = document.documentElement.lang === 'fa' ? 'fa-IR' : 'en-US';
     const formatter = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2 });
 
+    const flower01 = pinWrap.querySelector<HTMLElement>('[data-flower-swap="01"]');
+    const flower04 = pinWrap.querySelector<HTMLElement>('[data-flower-swap="04"]');
+    const flower02 = pinWrap.querySelector<HTMLElement>('[data-flower-swap="02"]');
+
     const scrollTween = gsap.to(track, {
       x: () => (isRTL ? getDistance() : -getDistance()),
       ease: 'none',
@@ -61,12 +65,26 @@ export function initHorizontalStory(reducedMotion: boolean): () => void {
         anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
+          const p = self.progress;
           if (progressBar) {
-            progressBar.style.transform = `scaleX(${Math.max(0.03, self.progress)})`;
+            progressBar.style.transform = `scaleX(${Math.max(0.03, p)})`;
           }
           if (indexReadout) {
-            const current = Math.min(totalBeats, Math.max(1, Math.floor(self.progress * totalBeats) + 1));
+            const current = Math.min(totalBeats, Math.max(1, Math.floor(p * totalBeats) + 1));
             indexReadout.textContent = formatter.format(current);
+          }
+          // Subtle living crossfade between bougainvillea-01 and 04 on the pinned left edge (zero cut edges!)
+          if (flower01 && flower04) {
+            const show04 = Math.max(0, Math.min(1, (p - 0.24) / 0.22));
+            const fadeOut04 = Math.max(0, Math.min(1, (p - 0.72) / 0.2));
+            const op04 = Math.min(show04, 1 - fadeOut04);
+            flower01.style.opacity = String((0.94 * (1 - op04)).toFixed(3));
+            flower04.style.opacity = String((0.94 * op04).toFixed(3));
+            flower01.style.transform = `translate3d(${(-p * 18).toFixed(1)}px, ${(Math.sin(p * Math.PI) * -6).toFixed(1)}px, 0)`;
+            flower04.style.transform = `translate3d(${(-Math.max(0, p - 0.25) * 14).toFixed(1)}px, 0, 0)`;
+          }
+          if (flower02) {
+            flower02.style.transform = `translate3d(${(p * 18).toFixed(1)}px, ${(Math.sin(p * Math.PI) * -5).toFixed(1)}px, 0)`;
           }
         },
       },
@@ -77,30 +95,9 @@ export function initHorizontalStory(reducedMotion: boolean): () => void {
       triggers.push(scrollTween.scrollTrigger);
     }
 
-    // Multi-speed depth parallax for botanical drapes & spread photography inside containerAnimation
+    // Horizontal parallax strictly on spread photography inside containerAnimation
     const cStart = isRTL ? 'right left' : 'left right';
     const cEnd = isRTL ? 'left right' : 'right left';
-
-    track.querySelectorAll<HTMLElement>('[data-h-botanical]').forEach((branch) => {
-      const speed = Number(branch.dataset.hBotanical || '120');
-      const t = gsap.fromTo(
-        branch,
-        { x: isRTL ? -speed * 0.4 : speed * 0.4 },
-        {
-          x: isRTL ? speed * 0.6 : -speed * 0.6,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: branch.closest('[data-h-spread]') || branch,
-            containerAnimation: scrollTween,
-            start: cStart,
-            end: cEnd,
-            scrub: true,
-          },
-        },
-      );
-      tweens.push(t);
-      if (t.scrollTrigger) triggers.push(t.scrollTrigger);
-    });
 
     track.querySelectorAll<HTMLElement>('[data-h-parallax]').forEach((imgWrap) => {
       const shift = Number(imgWrap.dataset.hParallax || '8');

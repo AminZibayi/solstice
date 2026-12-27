@@ -43,12 +43,11 @@ function initHeaderTone(): () => void {
 
     let tone: 'light' | 'dark' = isDusk ? 'dark' : 'light';
     if (!isDusk && surfaces.length) {
-      const probeY = 48;
+      const probeY = 56;
       for (const sec of surfaces) {
         const rect = sec.getBoundingClientRect();
         if (rect.top <= probeY && rect.bottom >= probeY) {
           tone = sec.dataset.surface === 'dark' ? 'dark' : 'light';
-          break;
         }
       }
     }
@@ -61,7 +60,6 @@ function initHeaderTone(): () => void {
         const rect = sec.getBoundingClientRect();
         if (rect.top <= midY && rect.bottom >= midY) {
           railTone = sec.dataset.surface === 'dark' ? 'dark' : 'light';
-          break;
         }
       }
     }

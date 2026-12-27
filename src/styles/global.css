@@ -189,10 +189,11 @@ body {
 }
 
 .arch-curtain {
-  border-top-left-radius: 50% clamp(4rem, 11vw, 10.5rem);
-  border-top-right-radius: 50% clamp(4rem, 11vw, 10.5rem);
+  border-top-left-radius: 50% clamp(3.5rem, 9.5vw, 8.5rem);
+  border-top-right-radius: 50% clamp(3.5rem, 9.5vw, 8.5rem);
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
+  box-shadow: 0 -22px 60px rgba(20, 5, 14, 0.22);
   overflow: clip;
 }
 
@@ -244,7 +245,7 @@ body {
   }
 }
 
-/* Magnetic circular SVG data-arc CTA ring base */
+/* Magnetic circular SVG data-arc CTA ring base — always complete hairline, full 360° sweep on hover */
 .btn-circle-arc {
   position: relative;
   display: inline-flex;
@@ -256,6 +257,7 @@ body {
   transition:
     transform 420ms var(--ease-editorial),
     color 260ms var(--ease-editorial),
+    background-color 320ms var(--ease-editorial),
     opacity 260ms var(--ease-editorial);
 }
 
@@ -267,15 +269,20 @@ body {
 .btn-circle-arc [data-arc] {
   stroke-linecap: round;
   transition:
-    stroke-dashoffset 560ms var(--ease-editorial),
+    stroke-dashoffset 680ms var(--ease-editorial),
     stroke-width 280ms var(--ease-editorial),
     opacity 320ms var(--ease-editorial);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .btn-circle-arc:hover {
-    transform: scale(1.03);
+    transform: scale(1.035);
   }
+}
+
+.btn-circle-arc:is(:hover, :focus-visible) [data-arc] {
+  stroke-dashoffset: 0 !important;
+  opacity: 1;
 }
 
 .btn-circle-arc:focus-visible {
@@ -283,7 +290,7 @@ body {
   outline-offset: 6px;
 }
 
-/* GPU-composited living botanical breeze & drifting petal animations */
+/* GPU-composited living botanical breeze & drifting multi-depth petal animations */
 @keyframes breeze-sway-a {
   0%,
   100% {
@@ -314,20 +321,71 @@ body {
   }
 }
 
-@keyframes petal-drift {
+@keyframes petal-drift-a {
   0% {
-    transform: translate3d(0, -10px, 0) rotate(0deg) scale(0.95);
+    transform: translate3d(0, -18px, 0) rotate3d(1, 0.5, 0.2, 0deg) scale(0.92);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--petal-opacity, 0.85);
+  }
+  38% {
+    transform: translate3d(46px, 24vh, 0) rotate3d(0.4, 1, 0.3, 140deg) scale(1.02);
+    opacity: var(--petal-opacity, 0.85);
+  }
+  68% {
+    transform: translate3d(-24px, 56vh, 0) rotate3d(1, 0.2, 0.7, 275deg) scale(0.96);
+    opacity: calc(var(--petal-opacity, 0.85) * 0.85);
+  }
+  92% {
+    opacity: calc(var(--petal-opacity, 0.85) * 0.35);
+  }
+  100% {
+    transform: translate3d(32px, 94vh, 0) rotate3d(0.5, 0.8, 0.4, 420deg) scale(0.84);
+    opacity: 0;
+  }
+}
+
+@keyframes petal-drift-b {
+  0% {
+    transform: translate3d(0, -18px, 0) rotate3d(0.3, 1, 0.2, 18deg) scale(0.95);
     opacity: 0;
   }
   15% {
-    opacity: 0.78;
+    opacity: var(--petal-opacity, 0.75);
   }
-  55% {
-    transform: translate3d(26px, 52px, 0) rotate(135deg) scale(1);
-    opacity: 0.72;
+  42% {
+    transform: translate3d(-52px, 28vh, 0) rotate3d(1, 0.4, 0.6, -155deg) scale(1.04);
+    opacity: var(--petal-opacity, 0.75);
+  }
+  74% {
+    transform: translate3d(28px, 64vh, 0) rotate3d(0.2, 1, 0.5, -290deg) scale(0.9);
+    opacity: calc(var(--petal-opacity, 0.75) * 0.8);
   }
   100% {
-    transform: translate3d(-14px, 118px, 0) rotate(290deg) scale(0.88);
+    transform: translate3d(-38px, 98vh, 0) rotate3d(0.8, 0.3, 1, -430deg) scale(0.82);
+    opacity: 0;
+  }
+}
+
+@keyframes petal-drift-c {
+  0% {
+    transform: translate3d(0, -24px, 0) rotate(0deg) scale(0.9);
+    opacity: 0;
+  }
+  20% {
+    opacity: var(--petal-opacity, 0.6);
+  }
+  50% {
+    transform: translate3d(22px, 38vh, 0) rotate(125deg) scale(1.08);
+    opacity: var(--petal-opacity, 0.6);
+  }
+  80% {
+    transform: translate3d(-18px, 72vh, 0) rotate(245deg) scale(0.95);
+    opacity: calc(var(--petal-opacity, 0.6) * 0.7);
+  }
+  100% {
+    transform: translate3d(14px, 102vh, 0) rotate(360deg) scale(0.86);
     opacity: 0;
   }
 }
@@ -339,7 +397,7 @@ body {
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-  will-change: transform;
+  will-change: transform, opacity;
 }
 
 .botanical-sway-a {
@@ -359,12 +417,18 @@ body {
 
 .botanical-petal {
   position: absolute;
-  width: 0.55rem;
-  height: 0.35rem;
-  border-radius: 75% 25% 75% 25%;
-  background: radial-gradient(circle at 35% 35%, #e85f99 0%, #b42264 72%, #7d1546 100%);
   opacity: 0;
-  animation: petal-drift 8.5s ease-in-out infinite;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.botanical-petal--a {
+  animation-name: petal-drift-a;
+}
+.botanical-petal--b {
+  animation-name: petal-drift-b;
+}
+.botanical-petal--c {
+  animation-name: petal-drift-c;
 }
 
 /* Accessibility utilities */

@@ -23,22 +23,22 @@
     "hotspots": [
       {
         "id": "iwan-vault",
-        "x": 28,
-        "y": 46,
+        "x": 20,
+        "y": 60,
         "title": "Deep Shaded Iwan",
         "text": "A monumental travertine arch tempered to cut high-altitude midday glare while inviting winter morning sun deep into the main salon."
       },
       {
         "id": "howz-mirror",
-        "x": 52,
-        "y": 58,
+        "x": 47,
+        "y": 79,
         "title": "Central Howz Mirror",
         "text": "Hand-dressed turquoise and basalt basin that cools incoming mountain breezes by up to 4°C across the threshold."
       },
       {
         "id": "brick-screen",
-        "x": 76,
-        "y": 42,
+        "x": 78,
+        "y": 62,
         "title": "Pierced Brickwork Screen",
         "text": "Hand-laid Kazakh buff brick geometry filters western twilight into soft latticed warmth across walnut interior walls."
       }
