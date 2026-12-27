@@ -264,7 +264,7 @@ const petals = [
       <video
         data-live-flower-video
         data-flower-swap="01"
-        poster={withBase('/era-assets/flowers/bougainvillea-01-poster.webp')}
+        data-poster={withBase('/era-assets/flowers/bougainvillea-01-poster.webp')}
         loop
         muted
         playsinline
@@ -277,7 +277,7 @@ const petals = [
       <video
         data-live-flower-video
         data-flower-swap="04"
-        poster={withBase('/era-assets/flowers/bougainvillea-04-poster.webp')}
+        data-poster={withBase('/era-assets/flowers/bougainvillea-04-poster.webp')}
         loop
         muted
         playsinline
@@ -290,7 +290,7 @@ const petals = [
       <video
         data-live-flower-video
         data-flower-swap="02"
-        poster={withBase('/era-assets/flowers/bougainvillea-02-poster.webp')}
+        data-poster={withBase('/era-assets/flowers/bougainvillea-02-poster.webp')}
         loop
         muted
         playsinline
@@ -519,7 +519,7 @@ const petals = [
                 <div class="grid grid-cols-3 gap-4 sm:gap-6 flex-1 w-full text-center">
                   {leftDists.map((d) => (
                     <div class="space-y-1 min-w-0">
-                      <p class="text-xs sm:text-sm font-medium text-[var(--c-ink)] truncate">
+                      <p class="text-xs sm:text-sm font-medium text-[var(--c-ink)] text-balance leading-tight">
                         {d.place}
                       </p>
                       <p class="text-xs text-[var(--c-muted)] tabular-nums">{d.time}</p>
@@ -538,7 +538,7 @@ const petals = [
                 <div class="grid grid-cols-3 gap-4 sm:gap-6 flex-1 w-full text-center">
                   {rightDists.map((d) => (
                     <div class="space-y-1 min-w-0">
-                      <p class="text-xs sm:text-sm font-medium text-[var(--c-ink)] truncate">
+                      <p class="text-xs sm:text-sm font-medium text-[var(--c-ink)] text-balance leading-tight">
                         {d.place}
                       </p>
                       <p class="text-xs text-[var(--c-muted)] tabular-nums">{d.time}</p>
@@ -586,6 +586,14 @@ const petals = [
 }
 .story-flower--right {
   right: -26px;
+}
+@media (min-width: 1024px) {
+  .story-flower--left {
+    left: -42px;
+  }
+  .story-flower--right {
+    right: -42px;
+  }
 }
 .story-flower--a {
   opacity: 0.94;

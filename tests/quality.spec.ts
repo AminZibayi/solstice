@@ -18,12 +18,7 @@ async function dismissPreloader(page: Page): Promise<void> {
     .isVisible()
     .catch(() => false);
   if (isVisible) {
-    const skipBtn = page.locator('[data-preloader-skip]');
-    if (await skipBtn.isVisible().catch(() => false)) {
-      await skipBtn.click().catch(() => {});
-    } else {
-      await page.keyboard.press('Escape').catch(() => {});
-    }
+    await page.keyboard.press('Escape').catch(() => {});
   }
 
   await page
@@ -39,7 +34,7 @@ async function dismissPreloader(page: Page): Promise<void> {
           Number.parseFloat(style.opacity || '1') < 0.05
         );
       },
-      { timeout: 4000 },
+      { timeout: 3000 },
     )
     .catch(() => {});
 }
@@ -65,11 +60,17 @@ for (const { path: routePath, dir } of ROUTES) {
     );
     expect(hasOverflow).toBe(false);
 
-    // Zero broken images
+    // Zero broken images (skip intentionally deferred placeholders without src before scroll hydration)
     const brokenImgs = await page.evaluate(() =>
       [...document.querySelectorAll('img')]
-        .filter((img) => img.complete && img.naturalWidth === 0)
-        .map((img) => img.src),
+        .filter((img) => {
+          const src = img.getAttribute('src');
+          if (!src && (img.hasAttribute('data-cloud-src') || img.hasAttribute('data-src'))) {
+            return false;
+          }
+          return img.complete && img.naturalWidth === 0;
+        })
+        .map((img) => img.src || img.outerHTML.slice(0, 80)),
     );
     expect(brokenImgs).toEqual([]);
 
@@ -103,13 +104,13 @@ test('Footer legal links resolve cleanly with /solstice base path', async ({ pag
   await page.goto('/solstice/', { waitUntil: 'load' });
   await dismissPreloader(page);
 
-  const privacyLink = page.locator('footer a[href$="/contact#privacy"]').first();
-  const termsLink = page.locator('footer a[href$="/contact#terms"]').first();
+  const privacyLink = page.locator('footer a[href$="/contact/#privacy"]').first();
+  const termsLink = page.locator('footer a[href$="/contact/#terms"]').first();
 
-  await expect(privacyLink).toHaveAttribute('href', /\/solstice\/contact#privacy$/);
-  await expect(termsLink).toHaveAttribute('href', /\/solstice\/contact#terms$/);
+  await expect(privacyLink).toHaveAttribute('href', /\/solstice\/contact\/#privacy$/);
+  await expect(termsLink).toHaveAttribute('href', /\/solstice\/contact\/#terms$/);
 
-  const privacyRes = await request.get('/solstice/contact');
+  const privacyRes = await request.get('/solstice/contact/');
   expect(privacyRes.status()).toBe(200);
 });
 

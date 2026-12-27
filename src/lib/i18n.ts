@@ -99,6 +99,10 @@ export function localizePath(path: string, locale: Locale): string {
     localized = basePath;
   }
 
+  if (!localized.endsWith('/') && !/\.[a-z0-9]+$/i.test(localized)) {
+    localized = `${localized}/`;
+  }
+
   return `${withBase(localized)}${search}${hash}`;
 }
 

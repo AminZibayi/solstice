@@ -15,7 +15,7 @@ const {
   monogram = 'S',
   subtitle,
   skipLabel,
-  durationMs = 550,
+  durationMs = 220,
   enabled = true,
 } = Astro.props;
 ---
@@ -76,9 +76,9 @@ const {
 <style>
 .preloader {
   transition:
-    opacity 480ms cubic-bezier(0.76, 0, 0.24, 1),
-    transform 560ms cubic-bezier(0.76, 0, 0.24, 1),
-    visibility 480ms;
+    opacity 280ms cubic-bezier(0.76, 0, 0.24, 1),
+    transform 320ms cubic-bezier(0.76, 0, 0.24, 1),
+    visibility 280ms;
 }
 .preloader-spin {
   animation: preloader-rotate 9s linear infinite;
@@ -95,7 +95,7 @@ const {
 }
 @media (prefers-reduced-motion: reduce) {
   .preloader {
-    display: none !important;
+    display: none;
   }
 }
 </style>
@@ -116,7 +116,7 @@ const {
     return;
   }
 
-  const duration = Number(el.dataset.duration || '550');
+  const duration = Math.min(Number(el.dataset.duration || '220'), 280);
   el.hidden = false;
   el.dataset.state = 'entering';
 
@@ -129,10 +129,10 @@ const {
     if (dismissed) return;
     dismissed = true;
     el.dataset.state = 'leaving';
-    window.setTimeout(() => el.remove(), 580);
+    window.setTimeout(() => el.remove(), 340);
   };
 
-  const timer = window.setTimeout(dismiss, duration + 160);
+  const timer = window.setTimeout(dismiss, duration + 60);
   el.addEventListener('click', () => {
     window.clearTimeout(timer);
     dismiss();

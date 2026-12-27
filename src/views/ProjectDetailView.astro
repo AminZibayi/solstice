@@ -16,8 +16,36 @@ const { locale, entry } = Astro.props;
 const project = entry.data;
 const { Content } = await render(entry);
 
+const siteEntry = await getEntry('siteSettings', 'site');
 const uiEntry = await getEntry('uiStrings', locale);
-const ui = uiEntry!.data as any;
+if (!siteEntry || !uiEntry) {
+  throw new Error(`Missing content entries for ${locale} project detail`);
+}
+const site = siteEntry.data;
+const ui = uiEntry.data as unknown as {
+  nav: { close: string };
+  project: {
+    area: string;
+    terrace: string;
+    garden: string;
+    bedrooms: string;
+    floors: string;
+    year: string;
+    client: string;
+    location: string;
+    status: string;
+    highlights: string;
+    specs: string;
+    viewFloorPlan: string;
+    requestDossier: string;
+    similarTitle: string;
+    backToProjects: string;
+    breadcrumbHome: string;
+    breadcrumbProjects: string;
+    gallery: string;
+    brochureNote: string;
+  };
+};
 
 const allEntries = await getCollection('projects', ({ data }) => data.locale === locale);
 const similar = getSimilarProjects(
@@ -42,8 +70,55 @@ const prevLabel = locale === 'fa' ? 'نگاره قبلی' : 'Previous plate';
 const nextLabel = locale === 'fa' ? 'نگاره بعدی' : 'Next plate';
 
 const floorPlanHref = project.floorPlanId
-  ? localizePath(`/floor-plans?plan=${encodeURIComponent(project.floorPlanId)}`, locale)
-  : localizePath('/floor-plans', locale);
+  ? localizePath(`/floor-plans/?plan=${encodeURIComponent(project.floorPlanId)}`, locale)
+  : localizePath('/floor-plans/', locale);
+
+const siteOrigin = Astro.site || 'https://aminzibayi.github.io';
+const detailUrl = new URL(localizePath(`/projects/${project.slug}/`, locale), siteOrigin).href;
+const projectJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: ui.project.breadcrumbHome,
+        item: new URL(localizePath('/', locale), siteOrigin).href,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: ui.project.breadcrumbProjects,
+        item: new URL(localizePath('/projects/', locale), siteOrigin).href,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: project.title,
+        item: detailUrl,
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: project.title,
+    identifier: project.code,
+    description: project.summary,
+    url: detailUrl,
+    dateCreated: String(project.year),
+    locationCreated: {
+      '@type': 'Place',
+      name: project.location,
+    },
+    ...(heroImg ? { image: new URL(heroImg.src, siteOrigin).href } : {}),
+    creator: {
+      '@type': 'Organization',
+      name: site.brand[locale].fullName,
+    },
+  },
+];
 
 const quickSpecs: { label: string; value: string }[] = [
   { label: ui.project.area, value: formatArea(project.area, locale) },
@@ -66,8 +141,9 @@ const quickSpecs: { label: string; value: string }[] = [
 
 <BaseLayout
   locale={locale}
-  title={`${project.title} (${project.code}) — ${locale === 'fa' ? 'گروه معماری سولستیس' : 'Solstice Architects'}`}
+  title={`${project.title} (${project.code}) — ${site.brand[locale].fullName}`}
   description={project.summary}
+  jsonLd={projectJsonLd}
 >
   <article data-surface="light" class="bg-canvas pt-32 pb-16 sm:pt-36 sm:pb-24 lg:pt-40">
     <!-- Breadcrumb Bar -->

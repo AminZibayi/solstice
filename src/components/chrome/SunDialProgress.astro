@@ -115,9 +115,11 @@ const { scrollLabel, topLabel, initialPct = '00' } = Astro.props;
 }
 .edge-rail[data-header-tone="light"] {
   color: #17233b;
+  text-shadow: 0 1px 10px rgba(243, 243, 236, 0.92);
 }
 .edge-rail[data-header-tone="dark"] {
   color: #f3f3ec;
+  text-shadow: 0 1px 10px rgba(20, 5, 14, 0.8);
 }
 .edge-rail[data-footer-near="true"] {
   opacity: 0;
@@ -141,8 +143,8 @@ const { scrollLabel, topLabel, initialPct = '00' } = Astro.props;
   color: #17233b;
   border-color: rgba(23, 35, 59, 0.2);
 }
-:global(:root[data-theme="dusk"]) .mobile-sundial-ring,
-[data-sundial][data-header-tone="dark"] .mobile-sundial-ring {
+[data-sundial][data-header-tone="dark"] .mobile-sundial-ring,
+:global(:root[data-theme="dusk"]) .mobile-sundial-ring {
   background-color: rgba(20, 5, 14, 0.72);
   color: #f3f3ec;
   border-color: rgba(243, 243, 236, 0.28);

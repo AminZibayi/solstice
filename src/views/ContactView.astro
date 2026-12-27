@@ -2,7 +2,7 @@
 import { getEntry } from 'astro:content';
 import InquiryForm from '@/components/chrome/InquiryForm.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { formatNumber, type Locale, withBase } from '@/lib/i18n';
+import { formatNumber, type Locale, localizePath, withBase } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -14,8 +14,12 @@ const siteEntry = await getEntry('siteSettings', 'site');
 const pageEntry = await getEntry('pages', `${locale}/contact`);
 const uiEntry = await getEntry('uiStrings', locale);
 
-const site = siteEntry!.data;
-const pageData = pageEntry!.data as unknown as {
+if (!siteEntry || !pageEntry || !uiEntry) {
+  throw new Error(`Missing content entries for ${locale}/contact`);
+}
+
+const site = siteEntry.data;
+const pageData = pageEntry.data as unknown as {
   seo: { title: string; description: string };
   eyebrow: string;
   title: string;
@@ -26,7 +30,54 @@ const pageData = pageEntry!.data as unknown as {
   whatsappCta: { label: string; note: string };
   legalSections: { privacy: string; terms: string };
 };
-const ui = uiEntry!.data as any;
+const ui = uiEntry.data as unknown as {
+  project: { breadcrumbHome: string };
+  form: {
+    title: string;
+    subtitle: string;
+    name: string;
+    email: string;
+    phone: string;
+    projectType: string;
+    budget: string;
+    message: string;
+    submit: string;
+    sending: string;
+    required: string;
+    invalidEmail: string;
+    privacyNote: string;
+    successTitle: string;
+    successDemo: string;
+    successLive: string;
+    errorTitle: string;
+    unitAttached: string;
+    options: {
+      projectType?: Record<string, string>;
+      budget?: Record<string, string>;
+      [key: string]: Record<string, string> | string | undefined;
+    };
+  };
+};
+
+const siteOrigin = Astro.site || 'https://aminzibayi.github.io';
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: ui.project.breadcrumbHome,
+      item: new URL(localizePath('/', locale), siteOrigin).href,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: locale === 'fa' ? 'تماس' : 'Contact',
+      item: new URL(localizePath('/contact/', locale), siteOrigin).href,
+    },
+  ],
+};
 
 const labelEmail = locale === 'fa' ? 'ایمیل مستقیم' : 'Direct Email';
 const labelPhone = locale === 'fa' ? 'تلفن دفتر' : 'Studio Telephone';
@@ -44,7 +95,12 @@ const labelPin = locale === 'fa' ? 'استودیو سولستیس' : 'SOLSTICE S
 const labelValiasr = locale === 'fa' ? 'محور ولیعصر' : 'VALIASR AVE.';
 ---
 
-<BaseLayout locale={locale} title={pageData.seo.title} description={pageData.seo.description}>
+<BaseLayout
+  locale={locale}
+  title={pageData.seo.title}
+  description={pageData.seo.description}
+  jsonLd={breadcrumbJsonLd}
+>
   <!-- Luminous Powder-Sky Editorial Canvas (Zero right-edge gap bug) -->
   <section
     data-surface="light"

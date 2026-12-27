@@ -56,9 +56,8 @@ const headline = locale === 'fa' ? 'میان ابرها و نور کوهستان
     aria-hidden="true"
   >
     <img
-      src={withBase('/era-assets/clouds/clouds-03.webp')}
+      data-cloud-src={withBase('/era-assets/clouds/clouds-03.webp')}
       alt=""
-      loading="lazy"
       decoding="async"
       class="cloud-img cloud-track cloud-track--slow w-[160%] sm:w-[140%] max-w-none h-full object-cover object-center"
     >
@@ -71,9 +70,8 @@ const headline = locale === 'fa' ? 'میان ابرها و نور کوهستان
     aria-hidden="true"
   >
     <img
-      src={withBase('/era-assets/clouds/clouds-02.webp')}
+      data-cloud-src={withBase('/era-assets/clouds/clouds-02.webp')}
       alt=""
-      loading="lazy"
       decoding="async"
       class="cloud-img cloud-drift-mid w-full h-full object-contain object-left opacity-92"
     >
@@ -86,9 +84,8 @@ const headline = locale === 'fa' ? 'میان ابرها و نور کوهستان
     aria-hidden="true"
   >
     <img
-      src={withBase('/era-assets/clouds/clouds-01.webp')}
+      data-cloud-src={withBase('/era-assets/clouds/clouds-01.webp')}
       alt=""
-      loading="lazy"
       decoding="async"
       class="cloud-img cloud-drift-fg w-full h-full object-contain object-right opacity-95"
     >
@@ -264,7 +261,7 @@ const headline = locale === 'fa' ? 'میان ابرها و نور کوهستان
   .cloud-track--slow,
   .cloud-drift-mid,
   .cloud-drift-fg {
-    animation: none !important;
+    animation: none;
   }
 }
 </style>
