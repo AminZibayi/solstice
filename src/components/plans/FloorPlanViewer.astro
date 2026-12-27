@@ -1,10 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import {
-  formatArea,
-  formatNumber,
-  localizePath,
-  type Locale, withBase } from '@/lib/i18n';
+import { formatArea, formatNumber, type Locale, localizePath, withBase } from '@/lib/i18n';
 
 type FloorPlanData = CollectionEntry<'floorPlans'>['data'];
 
@@ -32,14 +28,11 @@ interface Props {
 
 const { locale, ui, plans, initialPlanId } = Astro.props;
 
-const activePlanId =
-  plans.find((p) => p.planId === initialPlanId)?.planId ?? plans[0]?.planId;
+const activePlanId = plans.find((p) => p.planId === initialPlanId)?.planId ?? plans[0]?.planId;
 
-const downloadLabel =
-  locale === 'fa' ? 'دانلود نقشه SVG' : 'Download SVG Blueprint';
+const downloadLabel = locale === 'fa' ? 'دانلود نقشه SVG' : 'Download SVG Blueprint';
 const totalLabel = locale === 'fa' ? 'جمع کل زیربنا' : 'Total Program Area';
-const hintSelectLabel =
-  locale === 'fa' ? 'پین‌های روی نقشه' : 'Drawing References';
+const hintSelectLabel = locale === 'fa' ? 'پین‌های روی نقشه' : 'Drawing References';
 ---
 
 <div
@@ -70,12 +63,8 @@ const hintSelectLabel =
             tabindex={isSelected ? 0 : -1}
             class="plan-tab relative flex min-h-[48px] shrink-0 flex-col items-start justify-center px-5 py-2 text-start transition-colors duration-200"
           >
-            <span class="text-xs font-medium text-muted">
-              {plan.levelLabel}
-            </span>
-            <span class="font-display text-lg text-ink">
-              {plan.title}
-            </span>
+            <span class="text-xs font-medium text-muted">{plan.levelLabel}</span>
+            <span class="font-display text-lg text-ink">{plan.title}</span>
           </button>
         );
       })}
@@ -103,27 +92,29 @@ const hintSelectLabel =
                 <!-- Blueprint Header & Zoom Controls -->
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
                   <div class="min-w-0">
-                    <h2 class="font-display text-xl text-ink sm:text-2xl">
-                      {plan.title}
-                    </h2>
-                    <p class="mt-0.5 text-xs text-muted sm:text-sm">
-                      {plan.subtitle}
-                    </p>
+                    <h2 class="font-display text-xl text-ink sm:text-2xl">{plan.title}</h2>
+                    <p class="mt-0.5 text-xs text-muted sm:text-sm">{plan.subtitle}</p>
                   </div>
 
                   <div class="flex flex-wrap items-center gap-2">
-                    <div
-                      class="inline-flex items-center rounded-full border border-line bg-canvas p-1"
-                      role="group"
-                      aria-label={ui.floorPlans.zoomIn}
-                    >
+                    <fieldset class="m-0 inline-flex items-center rounded-full border border-line bg-canvas p-1">
+                      <legend class="sr-only">
+                        {locale === 'fa' ? 'کنترل بزرگ‌نمایی' : 'Zoom controls'}
+                      </legend>
                       <button
                         type="button"
                         data-zoom-out
                         aria-label={ui.floorPlans.zoomOut}
                         class="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface disabled:opacity-40"
                       >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4" aria-hidden="true">
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          class="h-4 w-4"
+                          aria-hidden="true"
+                        >
                           <path d="M5 12h14" stroke-linecap="round" />
                         </svg>
                       </button>
@@ -140,7 +131,14 @@ const hintSelectLabel =
                         aria-label={ui.floorPlans.zoomIn}
                         class="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface disabled:opacity-40"
                       >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4" aria-hidden="true">
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          class="h-4 w-4"
+                          aria-hidden="true"
+                        >
                           <path d="M12 5v14M5 12h14" stroke-linecap="round" />
                         </svg>
                       </button>
@@ -152,15 +150,26 @@ const hintSelectLabel =
                       >
                         {ui.floorPlans.resetZoom}
                       </button>
-                    </div>
+                    </fieldset>
 
                     <a
                       href={withBase(plan.svgPath)}
                       download
                       class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-plum bg-plum px-4 text-xs font-medium text-on-plum transition-opacity hover:opacity-90"
                     >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4" aria-hidden="true">
-                        <path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" stroke-linecap="round" stroke-linejoin="round" />
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        class="h-4 w-4"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
                       </svg>
                       <span>{downloadLabel}</span>
                     </a>
@@ -168,11 +177,10 @@ const hintSelectLabel =
                 </div>
 
                 <!-- Scrollable & Pannable Vector Canvas (dir="ltr" so architectural X/Y pin coordinates never mirror) -->
-                <div
+                <section
                   class="blueprint-viewport relative overflow-auto bg-[#FAF9F4] p-4 sm:p-6"
                   dir="ltr"
                   data-blueprint-viewport
-                  tabindex="0"
                   aria-label={`${plan.title} — ${plan.scaleLabel}`}
                 >
                   <div
@@ -213,7 +221,7 @@ const hintSelectLabel =
                       </button>
                     ))}
                   </div>
-                </div>
+                </section>
 
                 <!-- Blueprint Metadata & Active Hotspot Drawer -->
                 <div class="border-t border-line bg-canvas/70 px-4 py-4 sm:px-5">
@@ -232,7 +240,8 @@ const hintSelectLabel =
                       </span>
                       <span class="h-4 w-px bg-line" aria-hidden="true"></span>
                       <span class="tabular-nums">
-                        {ui.floorPlans.scale}: <strong class="font-medium text-ink">{plan.scaleLabel}</strong>
+                        {ui.floorPlans.scale}:{' '}
+                        <strong class="font-medium text-ink">{plan.scaleLabel}</strong>
                       </span>
                     </div>
                   </div>
@@ -247,17 +256,28 @@ const hintSelectLabel =
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div class="min-w-0">
                         <p class="text-xs font-medium text-muted" data-detail-num></p>
-                        <h3 class="font-display text-lg text-ink" data-detail-title></h3>
+                        <p class="font-display text-lg text-ink" data-detail-title></p>
                         <p class="mt-1 text-sm text-muted" data-detail-body></p>
                       </div>
                       <a
-                        href="#"
+                        href={localizePath('/projects', locale)}
                         data-detail-link
                         class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-plum px-5 text-sm font-medium text-on-plum transition-opacity hover:opacity-90"
                       >
                         <span>{ui.floorPlans.viewProject}</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4 rtl:rotate-180" aria-hidden="true">
-                          <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          class="h-4 w-4 rtl:rotate-180"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M5 12h14M13 6l6 6-6 6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          />
                         </svg>
                       </a>
                     </div>
@@ -281,8 +301,19 @@ const hintSelectLabel =
                                   </span>
                                   <span class="truncate font-medium">{spot.label}</span>
                                 </span>
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 shrink-0 text-muted rtl:rotate-180" aria-hidden="true">
-                                  <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="1.5"
+                                  class="h-4 w-4 shrink-0 text-muted rtl:rotate-180"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    d="M5 12h14M13 6l6 6-6 6"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                  />
                                 </svg>
                               </a>
                             ) : (
@@ -310,20 +341,19 @@ const hintSelectLabel =
             <aside class="lg:col-span-4">
               <div class="border border-line bg-surface">
                 <div class="border-b border-line px-5 py-4">
-                  <h3
-                    id={`schedule-caption-${plan.planId}`}
-                    class="font-display text-xl text-ink"
-                  >
+                  <h3 id={`schedule-caption-${plan.planId}`} class="font-display text-xl text-ink">
                     {ui.floorPlans.roomSchedule}
                   </h3>
                   <p class="mt-1 text-sm text-muted tabular-nums">
-                    {totalLabel}: <strong class="font-semibold text-ink">{formatArea(plan.totalArea, locale)}</strong>
+                    {totalLabel}:{' '}
+                    <strong class="font-semibold text-ink">
+                      {formatArea(plan.totalArea, locale)}
+                    </strong>
                   </p>
                 </div>
 
-                <div
-                  tabindex="0"
-                  role="region"
+                <section
+                  data-schedule-scroll
                   aria-labelledby={`schedule-caption-${plan.planId}`}
                   class="schedule-table-wrapper overflow-auto"
                 >
@@ -336,10 +366,16 @@ const hintSelectLabel =
                     </caption>
                     <thead class="sticky top-0 z-10 bg-canvas text-xs text-muted">
                       <tr>
-                        <th scope="col" class="border-b border-line px-4 py-3 text-start font-medium">
+                        <th
+                          scope="col"
+                          class="border-b border-line px-4 py-3 text-start font-medium"
+                        >
                           {ui.floorPlans.code}
                         </th>
-                        <th scope="col" class="border-b border-line px-4 py-3 text-start font-medium">
+                        <th
+                          scope="col"
+                          class="border-b border-line px-4 py-3 text-start font-medium"
+                        >
                           {ui.floorPlans.roomName}
                         </th>
                         <th scope="col" class="border-b border-line px-4 py-3 text-end font-medium">
@@ -356,9 +392,7 @@ const hintSelectLabel =
                           >
                             {room.code}
                           </th>
-                          <td class="px-4 py-3 text-start text-ink">
-                            {room.name}
-                          </td>
+                          <td class="px-4 py-3 text-start text-ink">{room.name}</td>
                           <td class="whitespace-nowrap px-4 py-3 text-end font-medium text-ink tabular-nums">
                             {formatNumber(room.area, locale)}
                           </td>
@@ -367,7 +401,11 @@ const hintSelectLabel =
                     </tbody>
                     <tfoot class="bg-sky-soft/45">
                       <tr>
-                        <th scope="row" colspan="2" class="border-t border-line px-4 py-3.5 text-start text-sm font-medium text-ink">
+                        <th
+                          scope="row"
+                          colspan="2"
+                          class="border-t border-line px-4 py-3.5 text-start text-sm font-medium text-ink"
+                        >
                           {totalLabel}
                         </th>
                         <td class="border-t border-line px-4 py-3.5 text-end font-semibold text-ink tabular-nums">
@@ -376,7 +414,7 @@ const hintSelectLabel =
                       </tr>
                     </tfoot>
                   </table>
-                </div>
+                </section>
               </div>
             </aside>
           </div>
@@ -387,279 +425,298 @@ const hintSelectLabel =
 </div>
 
 <style>
-  .no-scrollbar {
-    scrollbar-width: none;
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.plan-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  border-block-end: 3px solid var(--c-plum);
+}
+
+:global(:root[data-theme="dusk"]) .plan-tab[aria-selected="true"]::after {
+  border-block-end-color: var(--c-blush);
+}
+
+.plan-tab[aria-selected="true"] {
+  background-color: var(--c-surface);
+}
+
+.blueprint-viewport {
+  cursor: grab;
+  max-block-size: min(72vh, 720px);
+  overscroll-behavior: contain;
+}
+.blueprint-viewport.is-panning {
+  cursor: grabbing;
+}
+
+.hotspot-pin[aria-pressed="true"] {
+  transform: translate(-50%, -50%) scale(1.18);
+  background-color: #17233b;
+  box-shadow: 0 0 0 4px rgba(181, 206, 219, 0.85);
+}
+
+.schedule-table-wrapper {
+  container-type: inline-size;
+}
+
+@container (width < 320px) {
+  .schedule-table,
+  .schedule-table thead,
+  .schedule-table tbody,
+  .schedule-table tfoot,
+  .schedule-table tr,
+  .schedule-table th,
+  .schedule-table td {
+    display: block;
   }
-  .no-scrollbar::-webkit-scrollbar {
+
+  .schedule-table thead {
     display: none;
   }
 
-  .plan-tab[aria-selected='true']::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    border-block-end: 3px solid var(--c-plum);
+  .schedule-table tbody tr {
+    padding: 0.75rem 1rem;
   }
 
-  :global(:root[data-theme='dusk']) .plan-tab[aria-selected='true']::after {
-    border-block-end-color: var(--c-blush);
+  .schedule-table tbody th,
+  .schedule-table tbody td {
+    padding: 0.15rem 0;
+    text-align: start;
   }
 
-  .plan-tab[aria-selected='true'] {
-    background-color: var(--c-surface);
+  .schedule-table tbody td:nth-child(3)::before {
+    content: var(--label-area) ": ";
+    color: var(--c-muted);
+    font-weight: 400;
   }
-
-  .blueprint-viewport {
-    cursor: grab;
-    max-block-size: min(72vh, 720px);
-    overscroll-behavior: contain;
-  }
-  .blueprint-viewport.is-panning {
-    cursor: grabbing;
-  }
-
-  .hotspot-pin[aria-pressed='true'] {
-    transform: translate(-50%, -50%) scale(1.18);
-    background-color: #17233b;
-    box-shadow: 0 0 0 4px rgba(181, 206, 219, 0.85);
-  }
-
-  .schedule-table-wrapper {
-    container-type: inline-size;
-    max-block-size: 560px;
-  }
-
-  @container (width < 320px) {
-    .schedule-table,
-    .schedule-table thead,
-    .schedule-table tbody,
-    .schedule-table tfoot,
-    .schedule-table tr,
-    .schedule-table th,
-    .schedule-table td {
-      display: block;
-    }
-
-    .schedule-table thead {
-      display: none;
-    }
-
-    .schedule-table tbody tr {
-      padding: 0.75rem 1rem;
-    }
-
-    .schedule-table tbody th,
-    .schedule-table tbody td {
-      padding: 0.15rem 0;
-      text-align: start;
-    }
-
-    .schedule-table tbody td:nth-child(3)::before {
-      content: var(--label-area) ": ";
-      color: var(--c-muted);
-      font-weight: 400;
-    }
-  }
+}
 </style>
 
 <script>
-  import { formatNumber } from '@/lib/i18n';
+import { formatNumber } from '@/lib/i18n';
 
-  function initFloorPlanExplorers() {
-    document
-      .querySelectorAll<HTMLElement>('[data-floorplan-explorer]')
-      .forEach((root) => {
-        if (root.dataset.initialized === 'true') return;
-        root.dataset.initialized = 'true';
+function initFloorPlanExplorers() {
+  document.querySelectorAll<HTMLElement>('[data-floorplan-explorer]').forEach((root) => {
+    if (root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
 
-        const locale = (root.dataset.locale === 'fa' ? 'fa' : 'en') as 'en' | 'fa';
-        const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-plan-tab]'));
-        const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-plan-panel]'));
-        const isRtl = document.documentElement.dir === 'rtl';
+    const locale = (root.dataset.locale === 'fa' ? 'fa' : 'en') as 'en' | 'fa';
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-plan-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-plan-panel]'));
+    const isRtl = document.documentElement.dir === 'rtl';
 
-        const activatePlan = (planId: string, updateUrl = true, focusTab = false) => {
-          let found = false;
-          tabs.forEach((tab) => {
-            const match = tab.dataset.planTab === planId;
-            if (match) found = true;
-            tab.setAttribute('aria-selected', match ? 'true' : 'false');
-            tab.tabIndex = match ? 0 : -1;
-            if (match && focusTab) {
-              tab.focus();
-              tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-            }
-          });
-          if (!found) return;
+    const activatePlan = (planId: string, updateUrl = true, focusTab = false) => {
+      let found = false;
+      tabs.forEach((tab) => {
+        const match = tab.dataset.planTab === planId;
+        if (match) found = true;
+        tab.setAttribute('aria-selected', match ? 'true' : 'false');
+        tab.tabIndex = match ? 0 : -1;
+        if (match && focusTab) {
+          tab.focus();
+          tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+      });
+      if (!found) return;
 
-          panels.forEach((panel) => {
-            const match = panel.dataset.planPanel === planId;
-            panel.hidden = !match;
-            if (match) {
-              panel.tabIndex = 0;
-            } else {
-              panel.removeAttribute('tabindex');
-            }
-          });
+      panels.forEach((panel) => {
+        const match = panel.dataset.planPanel === planId;
+        panel.hidden = !match;
+        if (match) {
+          panel.tabIndex = 0;
+        } else {
+          panel.removeAttribute('tabindex');
+        }
+      });
 
-          if (updateUrl) {
-            const url = new URL(window.location.href);
-            url.searchParams.set('plan', planId);
-            window.history.replaceState({}, '', url.toString());
-          }
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('plan', planId);
+        window.history.replaceState({}, '', url.toString());
+      }
+    };
+
+    // Check URL param on mount
+    const params = new URLSearchParams(window.location.search);
+    const paramPlan = params.get('plan');
+    if (paramPlan && tabs.some((t) => t.dataset.planTab === paramPlan)) {
+      activatePlan(paramPlan, false, false);
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.planTab) {
+          activatePlan(tab.dataset.planTab, true, false);
+        }
+      });
+
+      tab.addEventListener('keydown', (e) => {
+        const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+        const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+        let targetIndex = -1;
+
+        if (e.key === nextKey) targetIndex = (index + 1) % tabs.length;
+        else if (e.key === prevKey) targetIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') targetIndex = 0;
+        else if (e.key === 'End') targetIndex = tabs.length - 1;
+
+        if (targetIndex >= 0) {
+          e.preventDefault();
+          const nextPlanId = tabs[targetIndex].dataset.planTab;
+          if (nextPlanId) activatePlan(nextPlanId, true, true);
+        }
+      });
+    });
+
+    // Per-panel zoom, pan & hotspot interactivity
+    panels.forEach((panel) => {
+      const viewport = panel.querySelector<HTMLElement>('[data-blueprint-viewport]');
+      const stage = panel.querySelector<HTMLElement>('[data-blueprint-stage]');
+      const btnIn = panel.querySelector<HTMLButtonElement>('[data-zoom-in]');
+      const btnOut = panel.querySelector<HTMLButtonElement>('[data-zoom-out]');
+      const btnReset = panel.querySelector<HTMLButtonElement>('[data-zoom-reset]');
+      const readout = panel.querySelector<HTMLElement>('[data-zoom-readout]');
+
+      let zoom = 1;
+      const MIN = 1;
+      const MAX = 2.6;
+      const STEP = 0.35;
+
+      const applyZoom = (next: number) => {
+        zoom = Math.max(MIN, Math.min(MAX, Number(next.toFixed(2))));
+        if (stage) {
+          stage.style.width = `${Math.round(zoom * 100)}%`;
+        }
+        if (readout) {
+          readout.textContent = `${formatNumber(Math.round(zoom * 100), locale)}%`;
+        }
+        if (btnOut) btnOut.disabled = zoom <= MIN + 0.01;
+        if (btnIn) btnIn.disabled = zoom >= MAX - 0.01;
+      };
+
+      applyZoom(1);
+
+      btnIn?.addEventListener('click', () => applyZoom(zoom + STEP));
+      btnOut?.addEventListener('click', () => applyZoom(zoom - STEP));
+      btnReset?.addEventListener('click', () => {
+        applyZoom(1);
+        viewport?.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
+      });
+
+      // Pointer drag-to-pan when zoomed
+      if (viewport) {
+        let isDown = false;
+        let startX = 0;
+        let startY = 0;
+        let scrollLeft = 0;
+        let scrollTop = 0;
+
+        viewport.addEventListener('pointerdown', (e) => {
+          if ((e.target as HTMLElement).closest('button, a')) return;
+          if (zoom <= 1.01) return;
+          isDown = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          scrollLeft = viewport.scrollLeft;
+          scrollTop = viewport.scrollTop;
+          viewport.classList.add('is-panning');
+          viewport.setPointerCapture(e.pointerId);
+        });
+
+        viewport.addEventListener('pointermove', (e) => {
+          if (!isDown) return;
+          viewport.scrollLeft = scrollLeft - (e.clientX - startX);
+          viewport.scrollTop = scrollTop - (e.clientY - startY);
+        });
+
+        const endPan = () => {
+          isDown = false;
+          viewport.classList.remove('is-panning');
         };
 
-        // Check URL param on mount
-        const params = new URLSearchParams(window.location.search);
-        const paramPlan = params.get('plan');
-        if (paramPlan && tabs.some((t) => t.dataset.planTab === paramPlan)) {
-          activatePlan(paramPlan, false, false);
-        }
+        viewport.addEventListener('pointerup', endPan);
+        viewport.addEventListener('pointercancel', endPan);
+      }
 
-        tabs.forEach((tab, index) => {
-          tab.addEventListener('click', () => {
-            if (tab.dataset.planTab) {
-              activatePlan(tab.dataset.planTab, true, false);
-            }
-          });
+      // Interactive Hotspots
+      const hotspotBtns = Array.from(
+        panel.querySelectorAll<HTMLButtonElement>('[data-hotspot-btn]'),
+      );
+      const detailCard = panel.querySelector<HTMLElement>('[data-hotspot-detail-card]');
+      const detailNum = panel.querySelector<HTMLElement>('[data-detail-num]');
+      const detailTitle = panel.querySelector<HTMLElement>('[data-detail-title]');
+      const detailBody = panel.querySelector<HTMLElement>('[data-detail-body]');
+      const detailLink = panel.querySelector<HTMLAnchorElement>('[data-detail-link]');
 
-          tab.addEventListener('keydown', (e) => {
-            const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
-            const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
-            let targetIndex = -1;
-
-            if (e.key === nextKey) targetIndex = (index + 1) % tabs.length;
-            else if (e.key === prevKey) targetIndex = (index - 1 + tabs.length) % tabs.length;
-            else if (e.key === 'Home') targetIndex = 0;
-            else if (e.key === 'End') targetIndex = tabs.length - 1;
-
-            if (targetIndex >= 0) {
-              e.preventDefault();
-              const nextPlanId = tabs[targetIndex].dataset.planTab;
-              if (nextPlanId) activatePlan(nextPlanId, true, true);
-            }
-          });
+      const selectHotspot = (btn: HTMLButtonElement) => {
+        hotspotBtns.forEach((b) => {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
         });
+        if (!detailCard) return;
 
-        // Per-panel zoom, pan & hotspot interactivity
-        panels.forEach((panel) => {
-          const viewport = panel.querySelector<HTMLElement>('[data-blueprint-viewport]');
-          const stage = panel.querySelector<HTMLElement>('[data-blueprint-stage]');
-          const btnIn = panel.querySelector<HTMLButtonElement>('[data-zoom-in]');
-          const btnOut = panel.querySelector<HTMLButtonElement>('[data-zoom-out]');
-          const btnReset = panel.querySelector<HTMLButtonElement>('[data-zoom-reset]');
-          const readout = panel.querySelector<HTMLElement>('[data-zoom-readout]');
-
-          let zoom = 1;
-          const MIN = 1;
-          const MAX = 2.6;
-          const STEP = 0.35;
-
-          const applyZoom = (next: number) => {
-            zoom = Math.max(MIN, Math.min(MAX, Number(next.toFixed(2))));
-            if (stage) {
-              stage.style.width = `${Math.round(zoom * 100)}%`;
-            }
-            if (readout) {
-              readout.textContent = `${formatNumber(Math.round(zoom * 100), locale)}%`;
-            }
-            if (btnOut) btnOut.disabled = zoom <= MIN + 0.01;
-            if (btnIn) btnIn.disabled = zoom >= MAX - 0.01;
-          };
-
-          applyZoom(1);
-
-          btnIn?.addEventListener('click', () => applyZoom(zoom + STEP));
-          btnOut?.addEventListener('click', () => applyZoom(zoom - STEP));
-          btnReset?.addEventListener('click', () => {
-            applyZoom(1);
-            viewport?.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
-          });
-
-          // Pointer drag-to-pan when zoomed
-          if (viewport) {
-            let isDown = false;
-            let startX = 0;
-            let startY = 0;
-            let scrollLeft = 0;
-            let scrollTop = 0;
-
-            viewport.addEventListener('pointerdown', (e) => {
-              if ((e.target as HTMLElement).closest('button, a')) return;
-              if (zoom <= 1.01) return;
-              isDown = true;
-              startX = e.clientX;
-              startY = e.clientY;
-              scrollLeft = viewport.scrollLeft;
-              scrollTop = viewport.scrollTop;
-              viewport.classList.add('is-panning');
-              viewport.setPointerCapture(e.pointerId);
-            });
-
-            viewport.addEventListener('pointermove', (e) => {
-              if (!isDown) return;
-              viewport.scrollLeft = scrollLeft - (e.clientX - startX);
-              viewport.scrollTop = scrollTop - (e.clientY - startY);
-            });
-
-            const endPan = () => {
-              isDown = false;
-              viewport.classList.remove('is-panning');
-            };
-
-            viewport.addEventListener('pointerup', endPan);
-            viewport.addEventListener('pointercancel', endPan);
+        const idx = Number(btn.dataset.hotspotIndex || '0');
+        if (detailNum)
+          detailNum.textContent = formatNumber(idx + 1, locale).padStart(
+            2,
+            locale === 'fa' ? '۰' : '0',
+          );
+        if (detailTitle) detailTitle.textContent = btn.dataset.hotspotLabel || '';
+        if (detailBody) detailBody.textContent = btn.dataset.hotspotDetail || '';
+        if (detailLink) {
+          const href = btn.dataset.hotspotHref || '';
+          if (href) {
+            detailLink.href = href;
+            detailLink.classList.remove('hidden');
+          } else {
+            detailLink.classList.add('hidden');
           }
+        }
+        detailCard.classList.remove('hidden');
+      };
 
-          // Interactive Hotspots
-          const hotspotBtns = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-hotspot-btn]'));
-          const detailCard = panel.querySelector<HTMLElement>('[data-hotspot-detail-card]');
-          const detailNum = panel.querySelector<HTMLElement>('[data-detail-num]');
-          const detailTitle = panel.querySelector<HTMLElement>('[data-detail-title]');
-          const detailBody = panel.querySelector<HTMLElement>('[data-detail-body]');
-          const detailLink = panel.querySelector<HTMLAnchorElement>('[data-detail-link]');
+      hotspotBtns.forEach((btn) => {
+        btn.addEventListener('click', () => selectHotspot(btn));
+      });
 
-          const selectHotspot = (btn: HTMLButtonElement) => {
-            hotspotBtns.forEach((b) =>
-              b.setAttribute('aria-pressed', b === btn ? 'true' : 'false')
-            );
-            if (!detailCard) return;
-
-            const idx = Number(btn.dataset.hotspotIndex || '0');
-            if (detailNum) detailNum.textContent = formatNumber(idx + 1, locale).padStart(2, locale === 'fa' ? '۰' : '0');
-            if (detailTitle) detailTitle.textContent = btn.dataset.hotspotLabel || '';
-            if (detailBody) detailBody.textContent = btn.dataset.hotspotDetail || '';
-            if (detailLink) {
-              const href = btn.dataset.hotspotHref || '';
-              if (href) {
-                detailLink.href = href;
-                detailLink.classList.remove('hidden');
-              } else {
-                detailLink.classList.add('hidden');
-              }
-            }
-            detailCard.classList.remove('hidden');
-          };
-
-          hotspotBtns.forEach((btn) => {
-            btn.addEventListener('click', () => selectHotspot(btn));
-          });
-
-          panel.querySelectorAll<HTMLButtonElement>('[data-hotspot-trigger]').forEach((trig) => {
-            trig.addEventListener('click', () => {
-              const target = hotspotBtns.find(
-                (b) => b.dataset.hotspotIndex === trig.dataset.hotspotTrigger
-              );
-              if (target) {
-                selectHotspot(target);
-                target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
-              }
-            });
-          });
+      panel.querySelectorAll<HTMLButtonElement>('[data-hotspot-trigger]').forEach((trig) => {
+        trig.addEventListener('click', () => {
+          const target = hotspotBtns.find(
+            (b) => b.dataset.hotspotIndex === trig.dataset.hotspotTrigger,
+          );
+          if (target) {
+            selectHotspot(target);
+            target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+          }
         });
       });
-  }
+      const syncScrollableFocus = () => {
+        for (const el of panel.querySelectorAll<HTMLElement>(
+          '[data-blueprint-viewport], [data-schedule-scroll]',
+        )) {
+          const overflows =
+            el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+          if (overflows) el.setAttribute('tabindex', '0');
+          else el.removeAttribute('tabindex');
+        }
+      };
 
-  initFloorPlanExplorers();
-  document.addEventListener('astro:page-load', initFloorPlanExplorers);
+      syncScrollableFocus();
+      window.addEventListener('resize', syncScrollableFocus, { passive: true });
+      btnIn?.addEventListener('click', syncScrollableFocus);
+      btnOut?.addEventListener('click', syncScrollableFocus);
+      btnReset?.addEventListener('click', syncScrollableFocus);
+    });
+  });
+}
+
+initFloorPlanExplorers();
+document.addEventListener('astro:page-load', initFloorPlanExplorers);
 </script>

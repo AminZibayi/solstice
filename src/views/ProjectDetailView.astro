@@ -1,15 +1,9 @@
 ---
 import { Picture } from 'astro:assets';
-import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
-import BaseLayout from '@/layouts/BaseLayout.astro';
+import { type CollectionEntry, getCollection, getEntry, render } from 'astro:content';
 import ProjectCard from '@/components/projects/ProjectCard.astro';
-import {
-  formatArea,
-  formatNumber,
-  formatYear,
-  localizePath,
-  type Locale,
-} from '@/lib/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatArea, formatNumber, formatYear, type Locale, localizePath } from '@/lib/i18n';
 import { resolveImage } from '@/lib/media';
 import { getSimilarProjects } from '@/lib/projects';
 
@@ -29,19 +23,17 @@ const allEntries = await getCollection('projects', ({ data }) => data.locale ===
 const similar = getSimilarProjects(
   project,
   allEntries.map((e) => e.data),
-  3
+  3,
 );
 
 const heroImg = resolveImage(project.heroImage);
 
 // Unique gallery images resolved cleanly
-const galleryKeys = Array.from(
-  new Set([project.heroImage, ...(project.gallery || [])])
-);
+const galleryKeys = Array.from(new Set([project.heroImage, ...(project.gallery || [])]));
 const galleryItems = galleryKeys
   .map((key) => ({ key, image: resolveImage(key) }))
   .filter((item): item is { key: string; image: NonNullable<ReturnType<typeof resolveImage>> } =>
-    Boolean(item.image)
+    Boolean(item.image),
   );
 
 const overviewLabel = locale === 'fa' ? 'معرفی و روایت' : 'Overview';
@@ -80,26 +72,37 @@ const quickSpecs: { label: string; value: string }[] = [
   <article data-surface="light" class="bg-canvas pt-32 pb-16 sm:pt-36 sm:pb-24 lg:pt-40">
     <!-- Breadcrumb Bar -->
     <div class="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
-      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-muted sm:text-sm">
-        <a
-          href={localizePath('/', locale)}
-          class="transition-colors hover:text-ink"
-        >
+      <nav
+        aria-label="Breadcrumb"
+        class="flex flex-wrap items-center gap-2 text-xs text-muted sm:text-sm"
+      >
+        <a href={localizePath('/', locale)} class="transition-colors hover:text-ink">
           {ui.project.breadcrumbHome}
         </a>
         <span aria-hidden="true" class="inline-flex text-muted/70">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" class="h-3.5 w-3.5 rtl:rotate-180">
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            class="h-3.5 w-3.5 rtl:rotate-180"
+            aria-hidden="true"
+          >
             <path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </span>
-        <a
-          href={localizePath('/projects', locale)}
-          class="transition-colors hover:text-ink"
-        >
+        <a href={localizePath('/projects', locale)} class="transition-colors hover:text-ink">
           {ui.project.breadcrumbProjects}
         </a>
         <span aria-hidden="true" class="inline-flex text-muted/70">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" class="h-3.5 w-3.5 rtl:rotate-180">
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            class="h-3.5 w-3.5 rtl:rotate-180"
+            aria-hidden="true"
+          >
             <path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </span>
@@ -123,7 +126,9 @@ const quickSpecs: { label: string; value: string }[] = [
             <span class="h-1 w-1 rounded-full bg-line" aria-hidden="true"></span>
             <span class="text-muted">{project.location}</span>
           </div>
-          <h1 class="font-display text-start text-[clamp(2.25rem,5.4vw,4.5rem)] font-normal text-ink">
+          <h1
+            class="font-display text-start text-[clamp(2.25rem,5.4vw,4.5rem)] font-normal text-ink"
+          >
             {project.title}
           </h1>
           <p class="mt-4 max-w-2xl text-start text-base text-muted sm:text-lg">
@@ -152,7 +157,9 @@ const quickSpecs: { label: string; value: string }[] = [
 
       <!-- Full-bleed Arch-accented Hero Image -->
       <div class="border border-line bg-sky-soft/45 p-3 pb-0 sm:p-5 sm:pb-0">
-        <div class="arch-top-sm relative aspect-[16/10] w-full overflow-hidden bg-sky-soft sm:aspect-[16/9]">
+        <div
+          class="arch-top-sm relative aspect-[16/10] w-full overflow-hidden bg-sky-soft sm:aspect-[16/9]"
+        >
           {heroImg ? (
             <Picture
               src={heroImg}
@@ -240,10 +247,14 @@ const quickSpecs: { label: string; value: string }[] = [
             tabindex={0}
             class="pt-8"
           >
-            <p class="mb-6 border-s-2 themed-border-accent ps-5 font-display text-xl text-ink sm:text-2xl">
+            <p
+              class="mb-6 border-s-2 themed-border-accent ps-5 font-display text-xl text-ink sm:text-2xl"
+            >
               {project.summary}
             </p>
-            <div class="prose-editorial space-y-5 text-start text-base text-muted sm:text-[1.0625rem]">
+            <div
+              class="prose-editorial space-y-5 text-start text-base text-muted sm:text-[1.0625rem]"
+            >
               <Content />
             </div>
           </div>
@@ -261,7 +272,9 @@ const quickSpecs: { label: string; value: string }[] = [
               {quickSpecs.map((item) => (
                 <div class="grid grid-cols-1 gap-1 px-5 py-4 sm:grid-cols-3 sm:gap-4">
                   <dt class="text-xs font-medium text-muted sm:text-sm">{item.label}</dt>
-                  <dd class="text-start font-medium text-ink tabular-nums sm:col-span-2">{item.value}</dd>
+                  <dd class="text-start font-medium text-ink tabular-nums sm:col-span-2">
+                    {item.value}
+                  </dd>
                 </div>
               ))}
               {project.specs.map((spec) => (
@@ -318,15 +331,26 @@ const quickSpecs: { label: string; value: string }[] = [
                       src={item.image}
                       alt={`${project.title} — ${formatNumber(idx + 1, locale)}`}
                       formats={['webp']}
-              fallbackFormat="webp"
+                      fallbackFormat="webp"
                       widths={[480, 800]}
                       sizes="(max-width: 640px) 100vw, 40vw"
                       loading="lazy"
                       class="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.04]"
                     />
                     <span class="pointer-events-none absolute bottom-3 end-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-[#14050E]/75 text-[#F3F3EC] backdrop-blur-sm transition-transform duration-300 group-hover:scale-105">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4" aria-hidden="true">
-                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        class="h-4 w-4"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
                       </svg>
                     </span>
                   </button>
@@ -353,7 +377,14 @@ const quickSpecs: { label: string; value: string }[] = [
                       aria-label={closeLabel}
                       class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-on-plum transition-colors hover:bg-white/15"
                     >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        class="h-5 w-5"
+                        aria-hidden="true"
+                      >
                         <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
                       </svg>
                     </button>
@@ -371,7 +402,7 @@ const quickSpecs: { label: string; value: string }[] = [
                         src={item.image}
                         alt={`${project.title} — ${formatNumber(idx + 1, locale)}`}
                         formats={['webp']}
-              fallbackFormat="webp"
+                        fallbackFormat="webp"
                         widths={[800, 1280]}
                         sizes="90vw"
                         loading="lazy"
@@ -388,7 +419,14 @@ const quickSpecs: { label: string; value: string }[] = [
                         aria-label={prevLabel}
                         class="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#14050E]/80 text-[#F3F3EC] backdrop-blur-sm transition-colors hover:bg-white/20"
                       >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5 rtl:rotate-180" aria-hidden="true">
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          class="h-5 w-5 rtl:rotate-180"
+                          aria-hidden="true"
+                        >
                           <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                       </button>
@@ -398,7 +436,14 @@ const quickSpecs: { label: string; value: string }[] = [
                         aria-label={nextLabel}
                         class="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#14050E]/80 text-[#F3F3EC] backdrop-blur-sm transition-colors hover:bg-white/20"
                       >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5 rtl:rotate-180" aria-hidden="true">
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          class="h-5 w-5 rtl:rotate-180"
+                          aria-hidden="true"
+                        >
                           <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                       </button>
@@ -415,7 +460,9 @@ const quickSpecs: { label: string; value: string }[] = [
           <div class="border border-line bg-surface p-6 sm:p-7">
             <div class="mb-5 flex items-center justify-between border-b border-line pb-4">
               <span class="font-display text-xl text-ink">{project.code}</span>
-              <span class="rounded-full border border-line bg-canvas px-3 py-1 text-xs font-medium text-ink">
+              <span
+                class="rounded-full border border-line bg-canvas px-3 py-1 text-xs font-medium text-ink"
+              >
                 {project.typologyLabel}
               </span>
             </div>
@@ -443,7 +490,14 @@ const quickSpecs: { label: string; value: string }[] = [
                 href={floorPlanHref}
                 class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-line bg-canvas px-5 text-sm font-medium text-ink transition-colors hover:border-ink/40"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                >
                   <rect x="3" y="4" width="18" height="16" rx="1" />
                   <path d="M9 4v16M9 12h12" />
                 </svg>
@@ -461,7 +515,10 @@ const quickSpecs: { label: string; value: string }[] = [
 
     <!-- Similar Projects (Strictly excludes current project) -->
     {similar.length > 0 && (
-      <section data-surface="light" class="mt-20 border-t border-line bg-sky-soft/40 py-16 sm:mt-24 sm:py-20">
+      <section
+        data-surface="light"
+        class="mt-20 border-t border-line bg-sky-soft/40 py-16 sm:mt-24 sm:py-20"
+      >
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
             <h2 class="font-display text-[clamp(1.875rem,3.5vw,2.75rem)] font-normal text-ink">
@@ -472,7 +529,14 @@ const quickSpecs: { label: string; value: string }[] = [
               class="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-ink underline underline-offset-4 transition-colors hover:text-muted"
             >
               <span>{ui.project.backToProjects}</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-4 w-4 rtl:rotate-180" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                class="h-4 w-4 rtl:rotate-180"
+                aria-hidden="true"
+              >
                 <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </a>
@@ -490,147 +554,147 @@ const quickSpecs: { label: string; value: string }[] = [
 </BaseLayout>
 
 <style>
-  .no-scrollbar {
-    scrollbar-width: none;
-  }
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
 
-  .detail-tab[aria-selected='true'] {
-    color: var(--c-ink);
-  }
-  .detail-tab[aria-selected='true']::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    border-block-end: 2.5px solid var(--c-plum);
-  }
-  :global(:root[data-theme='dusk']) .detail-tab[aria-selected='true']::after {
-    border-block-end-color: var(--c-blush);
-  }
+.detail-tab[aria-selected="true"] {
+  color: var(--c-ink);
+}
+.detail-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  border-block-end: 2.5px solid var(--c-plum);
+}
+:global(:root[data-theme="dusk"]) .detail-tab[aria-selected="true"]::after {
+  border-block-end-color: var(--c-blush);
+}
 
-  .themed-border-accent {
-    border-color: var(--c-plum);
-  }
-  :global(:root[data-theme='dusk']) .themed-border-accent {
-    border-color: var(--c-blush);
-  }
+.themed-border-accent {
+  border-color: var(--c-plum);
+}
+:global(:root[data-theme="dusk"]) .themed-border-accent {
+  border-color: var(--c-blush);
+}
 
-  .prose-editorial :global(p) {
-    line-height: var(--lh-body);
-  }
+.prose-editorial :global(p) {
+  line-height: var(--lh-body);
+}
 </style>
 
 <script>
-  import { formatNumber } from '@/lib/i18n';
+import { formatNumber } from '@/lib/i18n';
 
-  function initProjectDetail() {
-    // Accessible Tabs (RTL-aware keyboard arrows)
-    document.querySelectorAll<HTMLElement>('[data-detail-tabs]').forEach((root) => {
-      if (root.dataset.tabsInit === 'true') return;
-      root.dataset.tabsInit = 'true';
+function initProjectDetail() {
+  // Accessible Tabs (RTL-aware keyboard arrows)
+  document.querySelectorAll<HTMLElement>('[data-detail-tabs]').forEach((root) => {
+    if (root.dataset.tabsInit === 'true') return;
+    root.dataset.tabsInit = 'true';
 
-      const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-detail-tab]'));
-      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-detail-panel]'));
-      const isRtl = document.documentElement.dir === 'rtl';
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-detail-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-detail-panel]'));
+    const isRtl = document.documentElement.dir === 'rtl';
 
-      const selectTab = (key: string, focus = false) => {
-        tabs.forEach((tab) => {
-          const match = tab.dataset.detailTab === key;
-          tab.setAttribute('aria-selected', match ? 'true' : 'false');
-          tab.tabIndex = match ? 0 : -1;
-          if (match && focus) tab.focus();
-        });
-        panels.forEach((panel) => {
-          const match = panel.dataset.detailPanel === key;
-          panel.hidden = !match;
-          if (match) panel.tabIndex = 0;
-          else panel.removeAttribute('tabindex');
-        });
-      };
-
-      tabs.forEach((tab, idx) => {
-        tab.addEventListener('click', () => {
-          if (tab.dataset.detailTab) selectTab(tab.dataset.detailTab);
-        });
-        tab.addEventListener('keydown', (e) => {
-          const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
-          const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
-          let target = -1;
-          if (e.key === nextKey) target = (idx + 1) % tabs.length;
-          else if (e.key === prevKey) target = (idx - 1 + tabs.length) % tabs.length;
-          else if (e.key === 'Home') target = 0;
-          else if (e.key === 'End') target = tabs.length - 1;
-          if (target >= 0) {
-            e.preventDefault();
-            const key = tabs[target].dataset.detailTab;
-            if (key) selectTab(key, true);
-          }
-        });
+    const selectTab = (key: string, focus = false) => {
+      tabs.forEach((tab) => {
+        const match = tab.dataset.detailTab === key;
+        tab.setAttribute('aria-selected', match ? 'true' : 'false');
+        tab.tabIndex = match ? 0 : -1;
+        if (match && focus) tab.focus();
       });
-    });
+      panels.forEach((panel) => {
+        const match = panel.dataset.detailPanel === key;
+        panel.hidden = !match;
+        if (match) panel.tabIndex = 0;
+        else panel.removeAttribute('tabindex');
+      });
+    };
 
-    // Interactive Gallery Lightbox (<dialog closedby="any"> + Safari fallback)
-    document.querySelectorAll<HTMLElement>('[data-gallery-root]').forEach((root) => {
-      if (root.dataset.lbInit === 'true') return;
-      root.dataset.lbInit = 'true';
-
-      const dialog = root.querySelector<HTMLDialogElement>('[data-gallery-lightbox]');
-      if (!dialog) return;
-
-      const locale = document.documentElement.lang === 'fa' ? 'fa' : 'en';
-      const slides = Array.from(dialog.querySelectorAll<HTMLElement>('[data-lightbox-slide]'));
-      const counter = dialog.querySelector<HTMLElement>('[data-lightbox-counter]');
-      const prevBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
-      const nextBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-next]');
-      let current = 0;
-
-      const showSlide = (idx: number) => {
-        current = (idx + slides.length) % slides.length;
-        slides.forEach((s, i) => {
-          s.hidden = i !== current;
-        });
-        if (counter) {
-          counter.textContent = `${formatNumber(current + 1, locale)} / ${formatNumber(slides.length, locale)}`;
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.detailTab) selectTab(tab.dataset.detailTab);
+      });
+      tab.addEventListener('keydown', (e) => {
+        const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+        const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+        let target = -1;
+        if (e.key === nextKey) target = (idx + 1) % tabs.length;
+        else if (e.key === prevKey) target = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') target = 0;
+        else if (e.key === 'End') target = tabs.length - 1;
+        if (target >= 0) {
+          e.preventDefault();
+          const key = tabs[target].dataset.detailTab;
+          if (key) selectTab(key, true);
         }
-      };
-
-      root.querySelectorAll<HTMLButtonElement>('[data-lightbox-open]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.lightboxOpen || '0');
-          showSlide(idx);
-          dialog.showModal();
-        });
       });
-
-      prevBtn?.addEventListener('click', () => showSlide(current - 1));
-      nextBtn?.addEventListener('click', () => showSlide(current + 1));
-
-      dialog.addEventListener('keydown', (e) => {
-        if (slides.length <= 1) return;
-        const isRtl = document.documentElement.dir === 'rtl';
-        if (e.key === 'ArrowRight') showSlide(isRtl ? current - 1 : current + 1);
-        else if (e.key === 'ArrowLeft') showSlide(isRtl ? current + 1 : current - 1);
-      });
-
-      // Fallback for browsers without <dialog closedby="any"> support (e.g., Safari)
-      if (!('closedBy' in HTMLDialogElement.prototype)) {
-        dialog.addEventListener('click', (event) => {
-          if (event.target !== dialog) return;
-          const rect = dialog.getBoundingClientRect();
-          const inside =
-            rect.top <= event.clientY &&
-            event.clientY <= rect.top + rect.height &&
-            rect.left <= event.clientX &&
-            event.clientX <= rect.left + rect.width;
-          if (!inside) dialog.close();
-        });
-      }
     });
-  }
+  });
 
-  initProjectDetail();
-  document.addEventListener('astro:page-load', initProjectDetail);
+  // Interactive Gallery Lightbox (<dialog closedby="any"> + Safari fallback)
+  document.querySelectorAll<HTMLElement>('[data-gallery-root]').forEach((root) => {
+    if (root.dataset.lbInit === 'true') return;
+    root.dataset.lbInit = 'true';
+
+    const dialog = root.querySelector<HTMLDialogElement>('[data-gallery-lightbox]');
+    if (!dialog) return;
+
+    const locale = document.documentElement.lang === 'fa' ? 'fa' : 'en';
+    const slides = Array.from(dialog.querySelectorAll<HTMLElement>('[data-lightbox-slide]'));
+    const counter = dialog.querySelector<HTMLElement>('[data-lightbox-counter]');
+    const prevBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
+    const nextBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-next]');
+    let current = 0;
+
+    const showSlide = (idx: number) => {
+      current = (idx + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        s.hidden = i !== current;
+      });
+      if (counter) {
+        counter.textContent = `${formatNumber(current + 1, locale)} / ${formatNumber(slides.length, locale)}`;
+      }
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-lightbox-open]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.lightboxOpen || '0');
+        showSlide(idx);
+        dialog.showModal();
+      });
+    });
+
+    prevBtn?.addEventListener('click', () => showSlide(current - 1));
+    nextBtn?.addEventListener('click', () => showSlide(current + 1));
+
+    dialog.addEventListener('keydown', (e) => {
+      if (slides.length <= 1) return;
+      const isRtl = document.documentElement.dir === 'rtl';
+      if (e.key === 'ArrowRight') showSlide(isRtl ? current - 1 : current + 1);
+      else if (e.key === 'ArrowLeft') showSlide(isRtl ? current + 1 : current - 1);
+    });
+
+    // Fallback for browsers without <dialog closedby="any"> support (e.g., Safari)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const inside =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!inside) dialog.close();
+      });
+    }
+  });
+}
+
+initProjectDetail();
+document.addEventListener('astro:page-load', initProjectDetail);
 </script>

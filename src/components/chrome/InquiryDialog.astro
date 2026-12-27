@@ -1,7 +1,7 @@
 ---
-import InquiryForm from './InquiryForm.astro';
-import type { Locale } from '@/lib/i18n';
 import type { InquiryFormConfig } from '@/lib/form';
+import type { Locale } from '@/lib/i18n';
+import InquiryForm from './InquiryForm.astro';
 
 interface Props {
   locale: Locale;
@@ -47,9 +47,9 @@ const { locale, contactConfig, ui } = Astro.props;
 >
   <div class="flex items-start justify-between gap-4 border-b border-[var(--c-line)] pb-5 mb-6">
     <div class="space-y-1.5">
-      <h1 id="inquiry-dialog-title" class="font-display text-2xl sm:text-3xl text-[var(--c-ink)]">
+      <h2 id="inquiry-dialog-title" class="font-display text-2xl sm:text-3xl text-[var(--c-ink)]">
         {ui.form.title}
-      </h1>
+      </h2>
       <p class="text-sm text-[var(--c-muted)] max-w-md">{ui.form.subtitle}</p>
     </div>
 
@@ -59,7 +59,14 @@ const { locale, contactConfig, ui } = Astro.props;
         aria-label={ui.nav.close}
         class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-[var(--c-line)] text-[var(--c-ink)] hover:bg-[var(--c-plum)] hover:text-[var(--c-on-plum)] hover:border-[var(--c-plum)] transition-colors cursor-pointer shrink-0"
       >
-        <svg viewBox="0 0 16 16" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <svg
+          viewBox="0 0 16 16"
+          class="w-4 h-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
           <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke-linecap="round" />
         </svg>
       </button>
@@ -76,27 +83,27 @@ const { locale, contactConfig, ui } = Astro.props;
 </dialog>
 
 <script is:inline>
-  (() => {
-    const dialog = document.getElementById('inquiry-dialog');
-    if (!dialog) return;
+(() => {
+  const dialog = document.getElementById('inquiry-dialog');
+  if (!dialog) return;
 
-    // Fallback light dismiss for browsers without closedby attribute (e.g., Safari)
-    if (!('closedBy' in HTMLDialogElement.prototype)) {
-      const outside = (e) => {
-        const r = dialog.getBoundingClientRect();
-        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-      };
-      let pressedOutside = false;
-      dialog.addEventListener('pointerdown', (e) => {
-        pressedOutside = outside(e);
-      });
-      dialog.addEventListener('pointerup', (e) => {
-        if (pressedOutside && outside(e)) dialog.close();
-      });
-    }
-
-    dialog.addEventListener('close', () => {
-      dialog.returnValue = '';
+  // Fallback light dismiss for browsers without closedby attribute (e.g., Safari)
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const outside = (e) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', (e) => {
+      pressedOutside = outside(e);
     });
-  })();
+    dialog.addEventListener('pointerup', (e) => {
+      if (pressedOutside && outside(e)) dialog.close();
+    });
+  }
+
+  dialog.addEventListener('close', () => {
+    dialog.returnValue = '';
+  });
+})();
 </script>

@@ -1,8 +1,8 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
-import BaseLayout from '@/layouts/BaseLayout.astro';
 import FloorPlanViewer from '@/components/plans/FloorPlanViewer.astro';
-import { localizePath, type Locale } from '@/lib/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { type Locale, localizePath } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -42,24 +42,25 @@ const ctaDesc =
     : 'Complete permit drawings, solar daylighting studies, and tailored program layouts are prepared following a private briefing.';
 ---
 
-<BaseLayout
-  locale={locale}
-  title={pageData.seo.title}
-  description={pageData.seo.description}
->
+<BaseLayout locale={locale} title={pageData.seo.title} description={pageData.seo.description}>
   <!-- Editorial Floor Plans Header -->
   <section
     data-surface="light"
     class="relative overflow-hidden bg-sky-soft/55 pt-32 pb-12 sm:pt-36 sm:pb-16 lg:pt-40"
   >
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-line" aria-hidden="true"></div>
+    <div
+      class="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-line"
+      aria-hidden="true"
+    ></div>
     <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
         <div class="lg:col-span-8">
           <p class="mb-4 text-xs font-medium uppercase tracking-[0.2em] text-muted rtl:normal-case">
             {pageData.eyebrow}
           </p>
-          <h1 class="font-display text-start text-[clamp(3rem,7vw,5.75rem)] leading-[0.9] font-normal text-ink rtl:leading-[1.2]">
+          <h1
+            class="font-display text-start text-[clamp(3rem,7vw,5.75rem)] leading-[0.9] font-normal text-ink rtl:leading-[1.2]"
+          >
             {pageData.title}
           </h1>
           {pageData.scriptAccent && (
@@ -86,7 +87,9 @@ const ctaDesc =
 
   <!-- Quiet Dossier CTA Band -->
   <section data-surface="light" class="border-t border-line bg-surface py-14 sm:py-18">
-    <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
+    <div
+      class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8"
+    >
       <div class="max-w-2xl text-start">
         <h2 class="font-display text-2xl text-ink sm:text-3xl">{ctaTitle}</h2>
         <p class="mt-2 text-sm text-muted sm:text-base">{ctaDesc}</p>
@@ -113,10 +116,10 @@ const ctaDesc =
 </BaseLayout>
 
 <style>
-  .themed-accent {
-    color: var(--c-plum);
-  }
-  :global(:root[data-theme='dusk']) .themed-accent {
-    color: var(--c-blush);
-  }
+.themed-accent {
+  color: var(--c-plum);
+}
+:global(:root[data-theme="dusk"]) .themed-accent {
+  color: var(--c-blush);
+}
 </style>

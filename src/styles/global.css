@@ -128,7 +128,8 @@ body {
     letter-spacing: var(--ls-display);
   }
 
-  :root[dir="rtl"] :is(h1, h2, h3, h4, h5, h6, p, span, a, button, label, li, th, td, input, select, textarea) {
+  :root[dir="rtl"]
+    :is(h1, h2, h3, h4, h5, h6, p, span, a, button, label, li, th, td, input, select, textarea) {
     letter-spacing: 0 !important;
   }
 
@@ -223,7 +224,9 @@ body {
 .link-roll > span {
   grid-area: 1 / 1;
   display: inline-block;
-  transition: transform 380ms var(--ease-editorial), opacity 320ms var(--ease-editorial);
+  transition:
+    transform 380ms var(--ease-editorial),
+    opacity 320ms var(--ease-editorial);
 }
 
 .link-roll > span:last-child {

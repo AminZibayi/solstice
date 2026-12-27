@@ -1,7 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
-import { resolveImage } from '@/lib/media';
 import type { Locale } from '@/lib/i18n';
+import { resolveImage } from '@/lib/media';
 
 interface Props {
   locale: Locale;
@@ -40,10 +40,15 @@ const secondary = resolveImage(data.secondaryImage);
       >
         {data.kineticTitle}
       </h2>
-      <p class="font-accent text-[clamp(2rem,4.5vw,3.6rem)] text-[var(--c-plum)] py-2 leading-[1.35] dusk-blush">
+      <p
+        class="font-accent text-[clamp(2rem,4.5vw,3.6rem)] text-[var(--c-plum)] py-2 leading-[1.35] dusk-blush"
+      >
         {data.kineticScript}
       </p>
-      <p data-reveal class="mx-auto max-w-xl text-sm sm:text-base text-[var(--c-muted)] leading-relaxed pt-2">
+      <p
+        data-reveal
+        class="mx-auto max-w-xl text-sm sm:text-base text-[var(--c-muted)] leading-relaxed pt-2"
+      >
         {data.body}
       </p>
     </div>
@@ -51,14 +56,18 @@ const secondary = resolveImage(data.secondaryImage);
     <!-- Offset velvet-plum framed interior plate + minimal craft index -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
       <div class="lg:col-span-6 relative">
-        <!-- Offset deep velvet-plum architectural mat -->
-        <div class="bg-[var(--c-plum)] p-5 sm:p-8 lg:p-10">
+        <!-- Seamless borderless arch cutout emerging directly from travertine canvas -->
+        <div class="bg-transparent shadow-none">
           <div class="arch-top aspect-[4/5] w-full overflow-hidden bg-[var(--c-sky-soft)]">
             {primary && (
               <div data-parallax="5" class="w-full h-[112%] -mt-[6%]">
                 <Picture
                   src={primary}
-                  alt={data.kineticTitle}
+                  alt={
+                    locale === 'fa'
+                      ? 'اتاق خواب مستر مینیمال با پنجره طاق‌دار رو به کوهستان و دیوار گچ‌آهک روشن'
+                      : 'Serene master suite framed by a deep-set arched window, raw linen, and hand-troweled lime plaster'
+                  }
                   formats={['webp']}
                   fallbackFormat="webp"
                   widths={[480, 760, 1080]}
@@ -69,54 +78,61 @@ const secondary = resolveImage(data.secondaryImage);
             )}
           </div>
         </div>
-        {
-          secondary && (
-            <div class="hidden sm:block absolute -bottom-8 end-[-1.5rem] w-40 lg:w-48 aspect-[3/4] arch-top-sm overflow-hidden border-4 border-[var(--c-canvas)] shadow-xl bg-[var(--c-sky)]">
-              <Picture
-                src={secondary}
-                alt={data.upgradesTitle}
-                formats={['webp']}
-                fallbackFormat="webp"
-                widths={[320, 480]}
-                sizes="192px"
-                class="w-full h-full object-cover object-center"
-              />
-            </div>
-          )
-        }
+        {secondary && (
+          <div class="hidden sm:block absolute -bottom-8 end-[-1.5rem] w-40 lg:w-48 aspect-[3/4] arch-top-sm overflow-hidden border-4 border-[var(--c-canvas)] shadow-xl bg-[var(--c-sky)]">
+            <Picture
+              src={secondary}
+              alt={
+                locale === 'fa'
+                  ? 'طاق‌های آجری نخودی و حیاط مرکزی با حوض آرام و درختان زیتون'
+                  : 'Stacked buff brick courtyard arches framing olive trees and a quiet reflecting basin'
+              }
+              formats={['webp']}
+              fallbackFormat="webp"
+              widths={[320, 480]}
+              sizes="192px"
+              class="w-full h-full object-cover object-center"
+            />
+          </div>
+        )}
       </div>
 
       <div class="lg:col-span-6 space-y-10 lg:ps-6">
         <div class="space-y-4">
-          <h3 class="text-[11px] uppercase tracking-[0.22em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
+          <h3
+            class="text-[11px] uppercase tracking-[0.22em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case"
+          >
             {data.upgradesTitle}
           </h3>
-          <div data-reveal-group class="divide-y divide-[var(--c-line)] border-y border-[var(--c-line)]">
-            {
-              data.upgrades.map((u, idx) => (
-                <div data-reveal-item class="py-5 flex gap-5 items-baseline">
-                  <span class="text-xs font-medium tabular-nums text-[var(--c-muted)] shrink-0">
-                    {locale === 'fa' ? ['۰۱', '۰۲', '۰۳', '۰۴', '۰۵'][idx] ?? idx + 1 : `0${idx + 1}`}
-                  </span>
-                  <div class="space-y-1">
-                    <p class="font-display text-2xl sm:text-3xl leading-tight text-[var(--c-ink)]">{u.title}</p>
-                    <p class="text-sm text-[var(--c-muted)] leading-relaxed">{u.desc}</p>
-                  </div>
+          <div
+            data-reveal-group
+            class="divide-y divide-[var(--c-line)] border-y border-[var(--c-line)]"
+          >
+            {data.upgrades.map((u, idx) => (
+              <div data-reveal-item class="py-5 flex gap-5 items-baseline">
+                <span class="text-xs font-medium tabular-nums text-[var(--c-muted)] shrink-0">
+                  {locale === 'fa'
+                    ? (['۰۱', '۰۲', '۰۳', '۰۴', '۰۵'][idx] ?? idx + 1)
+                    : `0${idx + 1}`}
+                </span>
+                <div class="space-y-1">
+                  <p class="font-display text-2xl sm:text-3xl leading-tight text-[var(--c-ink)]">
+                    {u.title}
+                  </p>
+                  <p class="text-sm text-[var(--c-muted)] leading-relaxed">{u.desc}</p>
                 </div>
-              ))
-            }
+              </div>
+            ))}
           </div>
         </div>
 
         <dl class="divide-y divide-[var(--c-line)] border-b border-[var(--c-line)]">
-          {
-            data.specs.map((s) => (
-              <div class="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 text-sm">
-                <dt class="text-[var(--c-muted)] shrink-0">{s.label}</dt>
-                <dd class="font-medium text-[var(--c-ink)] sm:text-end">{s.value}</dd>
-              </div>
-            ))
-          }
+          {data.specs.map((s) => (
+            <div class="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 text-sm">
+              <dt class="text-[var(--c-muted)] shrink-0">{s.label}</dt>
+              <dd class="font-medium text-[var(--c-ink)] sm:text-end">{s.value}</dd>
+            </div>
+          ))}
         </dl>
 
         <button
@@ -126,7 +142,14 @@ const secondary = resolveImage(data.secondaryImage);
           class="inline-flex items-center gap-3 px-7 py-4 min-h-[48px] rounded-full bg-[var(--c-plum)] text-[var(--c-on-plum)] text-xs font-medium uppercase tracking-[0.14em] hover:opacity-90 transition-opacity cursor-pointer rtl:tracking-normal rtl:normal-case"
         >
           <span>{data.ctaLabel}</span>
-          <svg viewBox="0 0 16 16" class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <svg
+            viewBox="0 0 16 16"
+            class="w-4 h-4 rtl:rotate-180"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
             <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </button>
@@ -136,7 +159,7 @@ const secondary = resolveImage(data.secondaryImage);
 </section>
 
 <style>
-  :global(:root[data-theme='dusk']) .dusk-blush {
-    color: var(--c-blush);
-  }
+:global(:root[data-theme="dusk"]) .dusk-blush {
+  color: var(--c-blush);
+}
 </style>

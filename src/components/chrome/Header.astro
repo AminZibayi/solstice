@@ -1,7 +1,7 @@
 ---
-import BrandEmblem from './BrandEmblem.astro';
 import type { Locale } from '@/lib/i18n';
-import { localizePath, getOppositeLocale, switchLocaleUrl, withBase } from '@/lib/i18n';
+import { getOppositeLocale, localizePath, switchLocaleUrl, withBase } from '@/lib/i18n';
+import BrandEmblem from './BrandEmblem.astro';
 
 interface Props {
   locale: Locale;
@@ -91,36 +91,38 @@ const isActive = (href: string, key: string) => {
       />
     </a>
 
-    <!-- Top-end: Minimal stacked editorial links (desktop) + compact utility triggers -->
-    <div class="pointer-events-auto flex items-start gap-4 sm:gap-7">
-      <!-- Desktop stacked editorial corner links -->
-      <nav aria-label={brandFullName} class="hidden md:flex flex-col items-end gap-1.5 text-[11px] uppercase tracking-[0.18em] font-medium pt-0.5 rtl:tracking-normal rtl:normal-case rtl:text-xs">
-        {
-          navLinks.map((item) => (
-            <a
-              href={item.href}
-              aria-current={isActive(item.href, item.key) ? 'page' : undefined}
-              class:list={[
-                'corner-link link-roll relative inline-flex overflow-hidden py-0.5 transition-opacity',
-                isActive(item.href, item.key) ? 'opacity-100 underline underline-offset-4' : 'opacity-90 hover:opacity-100',
-              ]}
-            >
-              <span>{item.label}</span>
-              <span aria-hidden="true">{item.label}</span>
-            </a>
-          ))
-        }
+    <!-- Top-end: Variant D Chameleon Glass horizontal pill (desktop) + compact utility circles -->
+    <div class="pointer-events-auto flex items-center gap-3 sm:gap-4">
+      <nav
+        aria-label={brandFullName}
+        class="chameleon-pill hidden md:flex flex-row items-center gap-5 lg:gap-6 px-5 lg:px-6 py-2.5 rounded-full text-[11px] uppercase tracking-[0.16em] font-medium rtl:tracking-normal rtl:normal-case rtl:text-xs"
+      >
+        {navLinks.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href, item.key) ? 'page' : undefined}
+            class:list={[
+              'corner-link link-roll relative inline-flex overflow-hidden py-0.5 whitespace-nowrap transition-opacity',
+              isActive(item.href, item.key)
+                ? 'opacity-100 underline underline-offset-4'
+                : 'opacity-90 hover:opacity-100',
+            ]}
+          >
+            <span>{item.label}</span>
+            <span aria-hidden="true">{item.label}</span>
+          </a>
+        ))}
         <button
           type="button"
           data-open-inquiry
-          class="corner-link link-roll relative inline-flex overflow-hidden py-0.5 uppercase tracking-[0.18em] opacity-95 hover:opacity-100 cursor-pointer rtl:tracking-normal rtl:normal-case"
+          class="corner-link link-roll relative inline-flex overflow-hidden py-0.5 uppercase tracking-[0.16em] whitespace-nowrap opacity-95 hover:opacity-100 cursor-pointer rtl:tracking-normal rtl:normal-case rtl:text-xs"
         >
           <span>{ui.nav.bookConsultation}</span>
           <span aria-hidden="true">{ui.nav.bookConsultation}</span>
         </button>
       </nav>
 
-      <!-- Minimal utility column (Theme toggle, Locale switch, Menu trigger) -->
+      <!-- Minimal utility controls (Theme toggle, Locale switch, Mobile Menu trigger) -->
       <div class="flex items-center gap-1.5 sm:gap-2">
         <button
           type="button"
@@ -131,12 +133,33 @@ const isActive = (href: string, key: string) => {
           aria-pressed="false"
           class="theme-toggle corner-btn inline-flex items-center justify-center w-10 h-10 rounded-full border transition-colors duration-200 cursor-pointer"
         >
-          <svg viewBox="0 0 24 24" class="icon-sun w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            class="icon-sun w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
             <circle cx="12" cy="12" r="4" />
-            <path d="M12 2.5v2.5M12 19v2.5M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2.5 12H5M19 12h2.5M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" stroke-linecap="round" />
+            <path
+              d="M12 2.5v2.5M12 19v2.5M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2.5 12H5M19 12h2.5M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"
+              stroke-linecap="round"
+            />
           </svg>
-          <svg viewBox="0 0 24 24" class="icon-moon w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z" stroke-linecap="round" stroke-linejoin="round" />
+          <svg
+            viewBox="0 0 24 24"
+            class="icon-moon w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path
+              d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
           </svg>
         </button>
 
@@ -178,17 +201,21 @@ const isActive = (href: string, key: string) => {
   aria-label={ui.nav.menu}
   class="nav-drawer fixed inset-0 m-0 h-dvh w-screen max-w-none max-h-none border-0 bg-[var(--c-plum)] text-[var(--c-on-plum)] p-0 overflow-x-hidden"
 >
-  <div class="relative flex flex-col min-h-full w-full justify-between px-5 sm:px-10 lg:px-16 py-5 sm:py-8 overflow-hidden">
+  <div
+    class="relative flex flex-col min-h-full w-full justify-between px-5 sm:px-10 lg:px-16 py-5 sm:py-8 overflow-hidden"
+  >
     <!-- Subtle botanical drape inside drawer -->
     <img
       src={withBase('/botanicals/bougainvillea-right.webp')}
       alt=""
       aria-hidden="true"
       class="botanical-sway-b pointer-events-none select-none absolute -top-6 right-[-2.5rem] w-[200px] sm:w-[300px] opacity-55"
-    />
+    >
 
     <!-- Drawer Header -->
-    <div class="relative z-10 flex items-center justify-between gap-2 sm:gap-4 border-b border-[var(--c-on-plum)]/15 pb-4 sm:pb-5 min-w-0">
+    <div
+      class="relative z-10 flex items-center justify-between gap-2 sm:gap-4 border-b border-[var(--c-on-plum)]/15 pb-4 sm:pb-5 min-w-0"
+    >
       <a
         href={localizePath('/', locale)}
         class="flex items-center gap-2.5 text-[var(--c-on-plum)] min-w-0 shrink"
@@ -216,12 +243,33 @@ const isActive = (href: string, key: string) => {
           aria-pressed="false"
           class="theme-toggle inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[var(--c-on-plum)]/25 bg-[var(--c-plum)]/70 backdrop-blur-sm text-[var(--c-on-plum)] hover:bg-[var(--c-on-plum)]/15 transition-colors cursor-pointer shrink-0"
         >
-          <svg viewBox="0 0 24 24" class="icon-sun w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            class="icon-sun w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
             <circle cx="12" cy="12" r="4" />
-            <path d="M12 2.5v2.5M12 19v2.5M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2.5 12H5M19 12h2.5M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" stroke-linecap="round" />
+            <path
+              d="M12 2.5v2.5M12 19v2.5M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2.5 12H5M19 12h2.5M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"
+              stroke-linecap="round"
+            />
           </svg>
-          <svg viewBox="0 0 24 24" class="icon-moon w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z" stroke-linecap="round" stroke-linejoin="round" />
+          <svg
+            viewBox="0 0 24 24"
+            class="icon-moon w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path
+              d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
           </svg>
         </button>
 
@@ -243,7 +291,14 @@ const isActive = (href: string, key: string) => {
             class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 h-10 sm:h-11 rounded-full border border-[var(--c-on-plum)]/30 bg-[var(--c-plum)]/75 backdrop-blur-sm text-xs uppercase tracking-[0.1em] text-[var(--c-on-plum)] hover:bg-[var(--c-blush)] hover:text-[#14050E] hover:border-[var(--c-blush)] transition-colors cursor-pointer whitespace-nowrap shrink-0 rtl:tracking-normal rtl:normal-case"
           >
             <span>{ui.nav.close}</span>
-            <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <svg
+              viewBox="0 0 16 16"
+              class="w-3.5 h-3.5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
               <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke-linecap="round" />
             </svg>
           </button>
@@ -254,27 +309,25 @@ const isActive = (href: string, key: string) => {
     <!-- Drawer Main Monumental Links -->
     <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 py-10 my-auto items-end">
       <nav aria-label={ui.nav.menu} class="lg:col-span-7 flex flex-col gap-2 sm:gap-3">
-        {
-          drawerLinks.map((item, idx) => (
-            <a
-              href={item.href}
-              data-drawer-link
-              class:list={[
-                'group flex items-baseline gap-4 py-2 border-b border-[var(--c-on-plum)]/12 transition-colors',
-                isActive(item.href, item.key)
-                  ? 'text-[var(--c-blush)]'
-                  : 'text-[var(--c-on-plum)] hover:text-[var(--c-blush)]',
-              ]}
-            >
-              <span class="text-xs tabular-nums opacity-55">
-                {locale === 'fa' ? ['۰۱', '۰۲', '۰۳', '۰۴'][idx] : `0${idx + 1}`}
-              </span>
-              <span class="font-condensed-serif text-5xl sm:text-6xl lg:text-7xl leading-[0.95] transition-transform duration-300 group-hover:translate-x-2 rtl:group-hover:-translate-x-2 rtl:leading-[1.2]">
-                {item.label}
-              </span>
-            </a>
-          ))
-        }
+        {drawerLinks.map((item, idx) => (
+          <a
+            href={item.href}
+            data-drawer-link
+            class:list={[
+              'group flex items-baseline gap-4 py-2 border-b border-[var(--c-on-plum)]/12 transition-colors',
+              isActive(item.href, item.key)
+                ? 'text-[var(--c-blush)]'
+                : 'text-[var(--c-on-plum)] hover:text-[var(--c-blush)]',
+            ]}
+          >
+            <span class="text-xs tabular-nums opacity-55">
+              {locale === 'fa' ? ['۰۱', '۰۲', '۰۳', '۰۴'][idx] : `0${idx + 1}`}
+            </span>
+            <span class="font-condensed-serif text-5xl sm:text-6xl lg:text-7xl leading-[0.95] transition-transform duration-300 group-hover:translate-x-2 rtl:group-hover:-translate-x-2 rtl:leading-[1.2]">
+              {item.label}
+            </span>
+          </a>
+        ))}
 
         <div class="pt-5">
           <button
@@ -284,7 +337,14 @@ const isActive = (href: string, key: string) => {
             class="inline-flex items-center gap-3 px-7 py-4 rounded-full bg-[var(--c-blush)] text-[#14050E] text-sm font-medium hover:opacity-90 transition-opacity cursor-pointer"
           >
             <span>{ui.nav.bookConsultation}</span>
-            <svg viewBox="0 0 16 16" class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <svg
+              viewBox="0 0 16 16"
+              class="w-4 h-4 rtl:rotate-180"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
               <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
@@ -293,131 +353,177 @@ const isActive = (href: string, key: string) => {
 
       <div class="lg:col-span-5 space-y-5 text-sm font-body text-[var(--c-on-plum)]/85">
         <div class="space-y-1.5">
-          <p class="font-body text-base font-medium text-[var(--c-on-plum)] leading-relaxed">{officeAddress}</p>
+          <p class="font-body text-base font-medium text-[var(--c-on-plum)] leading-relaxed">
+            {officeAddress}
+          </p>
           <p dir="ltr" class="text-start tabular-nums">
-            <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} class="hover:text-[var(--c-blush)] transition-colors">
+            <a
+              href={`tel:${phone.replace(/[^\d+]/g, '')}`}
+              class="hover:text-[var(--c-blush)] transition-colors"
+            >
               {phone}
             </a>
           </p>
-          <p>
-            <a href={`mailto:${email}`} class="hover:text-[var(--c-blush)] transition-colors">
-              {email}
-            </a>
-          </p>
+          {email && !email.includes('.example') && (
+            <p>
+              <a href={`mailto:${email}`} class="hover:text-[var(--c-blush)] transition-colors">
+                {email}
+              </a>
+            </p>
+          )}
         </div>
 
-        <div class="flex flex-wrap gap-2 pt-1">
-          {
-            socials.map((s) => (
-              <a
-                href={s.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="px-3.5 py-2 rounded-full border border-[var(--c-on-plum)]/20 text-xs text-[var(--c-on-plum)] hover:border-[var(--c-blush)] hover:text-[var(--c-blush)] transition-colors min-h-[36px] inline-flex items-center"
-              >
-                {s.label}
-              </a>
-            ))
-          }
-        </div>
+        {socials.some((s) => s.url && !s.url.includes('.example')) && (
+          <div class="flex flex-wrap gap-2 pt-1">
+            {socials
+              .filter((s) => s.url && !s.url.includes('.example'))
+              .map((s) => (
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-3.5 py-2 rounded-full border border-[var(--c-on-plum)]/20 text-xs text-[var(--c-on-plum)] hover:border-[var(--c-blush)] hover:text-[var(--c-blush)] transition-colors min-h-[36px] inline-flex items-center"
+                >
+                  {s.label}
+                </a>
+              ))}
+          </div>
+        )}
       </div>
     </div>
 
-    <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--c-on-plum)]/65 border-t border-[var(--c-on-plum)]/15 pt-4">
+    <div
+      class="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--c-on-plum)]/65 border-t border-[var(--c-on-plum)]/15 pt-4"
+    >
       <span>{brandFullName}</span>
-      <a href={withBase('/admin/')} data-astro-reload class="hover:text-[var(--c-blush)] underline underline-offset-4 transition-colors">
-        CMS
-      </a>
     </div>
   </div>
 </dialog>
 
 <style>
-  /* Adaptive corner chrome ink: NO pill bar, pure floating typography & rotating emblem */
-  .corner-chrome {
-    color: #f3f3ec;
-    transition: color 260ms var(--ease-editorial);
-  }
-  .corner-chrome[data-header-tone='light'] {
-    color: #17233b;
-  }
-  .corner-chrome[data-header-tone='dark'] {
-    color: #f3f3ec;
-  }
+/* Variant D — Chameleon Travertine / Plum Glass floating header */
+.corner-chrome {
+  color: #faf9f4;
+  transition: color 280ms var(--ease-editorial);
+}
+.corner-chrome[data-header-tone="light"] {
+  color: #17233b;
+}
+.corner-chrome[data-header-tone="dark"] {
+  color: #faf9f4;
+}
 
-  .corner-btn {
-    color: inherit;
-    background-color: rgba(20, 5, 14, 0.72);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-color: rgba(243, 243, 236, 0.36);
-  }
-  .corner-chrome[data-header-tone='light'] .corner-btn {
-    background-color: rgba(243, 243, 236, 0.86);
-    border-color: rgba(23, 35, 59, 0.28);
-  }
-  .corner-chrome[data-header-tone='dark'] .corner-btn {
-    background-color: rgba(20, 5, 14, 0.72);
-    border-color: rgba(243, 243, 236, 0.36);
-  }
+.chameleon-pill {
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  transition:
+    background-color 280ms var(--ease-editorial),
+    border-color 280ms var(--ease-editorial),
+    box-shadow 280ms var(--ease-editorial),
+    color 280ms var(--ease-editorial);
+}
 
-  .corner-chrome[data-header-tone='light'] .corner-link {
-    text-shadow:
-      0 1px 14px rgba(243, 243, 236, 0.95),
-      0 0 6px rgba(243, 243, 236, 0.85);
-  }
+.corner-chrome[data-header-tone="dark"] .chameleon-pill {
+  background-color: rgba(36, 10, 25, 0.68);
+  border: 1px solid rgba(250, 249, 244, 0.18);
+  box-shadow: 0 10px 28px rgba(10, 2, 7, 0.26);
+  color: #faf9f4;
+}
 
-  .corner-chrome[data-header-tone='dark'] .corner-link,
-  .corner-chrome[data-header-tone='dark'] .corner-emblem,
-  .corner-chrome[data-header-tone='dark'] nav {
-    text-shadow:
-      0 1px 14px rgba(20, 5, 14, 0.88),
-      0 0 6px rgba(20, 5, 14, 0.75);
-  }
+.corner-chrome[data-header-tone="light"] .chameleon-pill {
+  background-color: rgba(243, 243, 236, 0.84);
+  border: 1px solid rgba(23, 35, 59, 0.16);
+  box-shadow: 0 8px 24px rgba(23, 35, 59, 0.1);
+  color: #17233b;
+}
 
-  :global(:root[data-theme='dawn']) .theme-toggle .icon-sun,
-  :global(:root:not([data-theme])) .theme-toggle .icon-sun {
-    display: none;
-  }
-  :global(:root[data-theme='dawn']) .theme-toggle .icon-moon,
-  :global(:root:not([data-theme])) .theme-toggle .icon-moon {
-    display: block;
-  }
-  :global(:root[data-theme='dusk']) .theme-toggle .icon-sun {
-    display: block;
-  }
-  :global(:root[data-theme='dusk']) .theme-toggle .icon-moon {
-    display: none;
-  }
+/* Glass surface owns contrast — remove legacy text-shadow workaround */
+.corner-chrome[data-header-tone="light"] .corner-link,
+.corner-chrome[data-header-tone="dark"] .corner-link {
+  text-shadow: none;
+  white-space: nowrap;
+}
 
-  dialog.nav-drawer:modal {
-    background-color: var(--c-plum);
-    color: var(--c-on-plum);
-    border: 0;
+/* Synchronize utility circles (.corner-btn) with the same glass tokens */
+.corner-btn {
+  color: inherit;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background-color: rgba(36, 10, 25, 0.68);
+  border-color: rgba(250, 249, 244, 0.18);
+}
+.corner-chrome[data-header-tone="dark"] .corner-btn {
+  background-color: rgba(36, 10, 25, 0.68);
+  border-color: rgba(250, 249, 244, 0.18);
+  color: #faf9f4;
+}
+.corner-chrome[data-header-tone="light"] .corner-btn {
+  background-color: rgba(243, 243, 236, 0.84);
+  border-color: rgba(23, 35, 59, 0.16);
+  color: #17233b;
+}
+
+.corner-chrome[data-header-tone="dark"] .corner-emblem {
+  filter: drop-shadow(0 1px 10px rgba(10, 2, 7, 0.45));
+}
+.corner-chrome[data-header-tone="light"] .corner-emblem {
+  filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .corner-chrome[data-header-tone="dark"] .chameleon-pill,
+  .corner-chrome[data-header-tone="dark"] .corner-btn {
+    background-color: #240a19;
   }
-  dialog.nav-drawer[open] {
-    display: flex;
+  .corner-chrome[data-header-tone="light"] .chameleon-pill,
+  .corner-chrome[data-header-tone="light"] .corner-btn {
+    background-color: #f3f3ec;
   }
+}
+
+:global(:root[data-theme="dawn"]) .theme-toggle .icon-sun,
+:global(:root:not([data-theme])) .theme-toggle .icon-sun {
+  display: none;
+}
+:global(:root[data-theme="dawn"]) .theme-toggle .icon-moon,
+:global(:root:not([data-theme])) .theme-toggle .icon-moon {
+  display: block;
+}
+:global(:root[data-theme="dusk"]) .theme-toggle .icon-sun {
+  display: block;
+}
+:global(:root[data-theme="dusk"]) .theme-toggle .icon-moon {
+  display: none;
+}
+
+dialog.nav-drawer:modal {
+  background-color: var(--c-plum);
+  color: var(--c-on-plum);
+  border: 0;
+}
+dialog.nav-drawer[open] {
+  display: flex;
+}
 </style>
 
 <script is:inline>
-  (() => {
-    const drawer = document.getElementById('nav-drawer');
-    const openBtn = document.getElementById('menu-open-btn');
-    if (!drawer || !openBtn) return;
+(() => {
+  const drawer = document.getElementById('nav-drawer');
+  const openBtn = document.getElementById('menu-open-btn');
+  if (!drawer || !openBtn) return;
 
-    if (!('commandForElement' in HTMLButtonElement.prototype)) {
-      openBtn.addEventListener('click', () => {
-        if (!drawer.open && typeof drawer.showModal === 'function') {
-          drawer.showModal();
-        }
-      });
-    }
-
-    drawer.querySelectorAll('[data-drawer-close], [data-drawer-link]').forEach((el) => {
-      el.addEventListener('click', () => {
-        if (drawer.open) drawer.close();
-      });
+  if (!('commandForElement' in HTMLButtonElement.prototype)) {
+    openBtn.addEventListener('click', () => {
+      if (!drawer.open && typeof drawer.showModal === 'function') {
+        drawer.showModal();
+      }
     });
-  })();
+  }
+
+  drawer.querySelectorAll('[data-drawer-close], [data-drawer-link]').forEach((el) => {
+    el.addEventListener('click', () => {
+      if (drawer.open) drawer.close();
+    });
+  });
+})();
 </script>

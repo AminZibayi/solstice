@@ -30,15 +30,7 @@ interface Props {
   totalCount: number;
 }
 
-const {
-  locale,
-  ui,
-  typologies,
-  statuses,
-  locations,
-  bedroomOptions,
-  totalCount,
-} = Astro.props;
+const { locale, ui, typologies, statuses, locations, bedroomOptions, totalCount } = Astro.props;
 
 const countTemplateOne =
   (ui.filters as { resultsCountOne?: string }).resultsCountOne ||
@@ -46,7 +38,7 @@ const countTemplateOne =
 
 const initialCountLabel = (totalCount === 1 ? countTemplateOne : ui.filters.resultsCount).replace(
   '{count}',
-  formatNumber(totalCount, locale)
+  formatNumber(totalCount, locale),
 );
 ---
 
@@ -61,11 +53,10 @@ const initialCountLabel = (totalCount === 1 ? countTemplateOne : ui.filters.resu
   <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
     <!-- Typology Quick Pills (single scrollable row on mobile, zero overflow) -->
     <div class="flex items-center justify-between gap-4">
-      <div
-        class="no-scrollbar flex flex-1 items-center gap-2 overflow-x-auto pb-1"
-        role="group"
-        aria-label={ui.filters.typology}
+      <fieldset
+        class="no-scrollbar m-0 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto border-0 p-0 pb-1"
       >
+        <legend class="sr-only">{ui.filters.typology}</legend>
         <button
           type="button"
           class="filter-pill min-h-[44px] shrink-0 rounded-full border border-line px-4 text-sm font-medium transition-colors duration-200 aria-pressed:border-plum aria-pressed:bg-plum aria-pressed:text-on-plum"
@@ -84,7 +75,7 @@ const initialCountLabel = (totalCount === 1 ? countTemplateOne : ui.filters.resu
             {item.label}
           </button>
         ))}
-      </div>
+      </fieldset>
 
       <!-- Mobile toggle for secondary filters -->
       <button
@@ -94,11 +85,21 @@ const initialCountLabel = (totalCount === 1 ? countTemplateOne : ui.filters.resu
         aria-controls="secondary-filters-panel"
         data-filters-toggle
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          class="h-4 w-4"
+          aria-hidden="true"
+        >
           <path d="M4 6h16M7 12h10M10 18h4" stroke-linecap="round" />
         </svg>
         <span class="sr-only">{ui.filters.sort}</span>
-        <span data-active-filter-badge class="hidden h-5 min-w-5 items-center justify-center rounded-full bg-plum px-1.5 text-[11px] font-semibold text-on-plum tabular-nums"></span>
+        <span
+          data-active-filter-badge
+          class="hidden h-5 min-w-5 items-center justify-center rounded-full bg-plum px-1.5 text-[11px] font-semibold text-on-plum tabular-nums"
+        ></span>
       </button>
     </div>
 
@@ -108,7 +109,9 @@ const initialCountLabel = (totalCount === 1 ? countTemplateOne : ui.filters.resu
       class="mt-4 hidden flex-col gap-3 border-t border-line pt-4 md:flex md:flex-row md:flex-wrap md:items-end md:justify-between"
       data-filters-panel
     >
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:flex md:flex-1 md:flex-wrap md:items-end">
+      <div
+        class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:flex md:flex-1 md:flex-wrap md:items-end"
+      >
         <div class="flex flex-col gap-1.5 md:min-w-[155px]">
           <label for="filter-typology" class="text-xs font-medium text-muted">
             {ui.filters.typology}
@@ -121,11 +124,16 @@ const initialCountLabel = (totalCount === 1 ? countTemplateOne : ui.filters.resu
               class="min-h-[44px] w-full appearance-none rounded-full border border-line bg-canvas ps-4 pe-10 text-sm text-ink transition-colors hover:border-ink/40 focus-visible:border-plum"
             >
               <option value="">{ui.filters.all}</option>
-              {typologies.map((t) => (
-                <option value={t.value}>{t.label}</option>
-              ))}
+              {typologies.map((t) => <option value={t.value}>{t.label}</option>)}
             </select>
-            <svg class="pointer-events-none absolute top-1/2 end-3.5 h-4 w-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <svg
+              class="pointer-events-none absolute top-1/2 end-3.5 h-4 w-4 -translate-y-1/2 text-muted"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
               <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </div>
@@ -143,11 +151,16 @@ const initialCountLabel = (totalCount === 1 ? countTemplateOne : ui.filters.resu
               class="min-h-[44px] w-full appearance-none rounded-full border border-line bg-canvas ps-4 pe-10 text-sm text-ink transition-colors hover:border-ink/40 focus-visible:border-plum"
             >
               <option value="">{ui.filters.all}</option>
-              {statuses.map((s) => (
-                <option value={s.value}>{s.label}</option>
-              ))}
+              {statuses.map((s) => <option value={s.value}>{s.label}</option>)}
             </select>
-            <svg class="pointer-events-none absolute top-1/2 end-3.5 h-4 w-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <svg
+              class="pointer-events-none absolute top-1/2 end-3.5 h-4 w-4 -translate-y-1/2 text-muted"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
               <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </div>
@@ -165,11 +178,16 @@ const initialCountLabel = (totalCount === 1 ? countTemplateOne : ui.filters.resu
               class="min-h-[44px] w-full appearance-none rounded-full border border-line bg-canvas ps-4 pe-10 text-sm text-ink transition-colors hover:border-ink/40 focus-visible:border-plum"
             >
               <option value="">{ui.filters.all}</option>
-              {locations.map((loc) => (
-                <option value={loc}>{loc}</option>
-              ))}
+              {locations.map((loc) => <option value={loc}>{loc}</option>)}
             </select>
-            <svg class="pointer-events-none absolute top-1/2 end-3.5 h-4 w-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <svg
+              class="pointer-events-none absolute top-1/2 end-3.5 h-4 w-4 -translate-y-1/2 text-muted"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
               <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </div>
@@ -188,12 +206,17 @@ const initialCountLabel = (totalCount === 1 ? countTemplateOne : ui.filters.resu
             >
               <option value="">{ui.filters.all}</option>
               {bedroomOptions.map((bed) => (
-                <option value={String(bed)}>
-                  {formatNumber(bed, locale)}+
-                </option>
+                <option value={String(bed)}>{formatNumber(bed, locale)}+</option>
               ))}
             </select>
-            <svg class="pointer-events-none absolute top-1/2 end-3.5 h-4 w-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <svg
+              class="pointer-events-none absolute top-1/2 end-3.5 h-4 w-4 -translate-y-1/2 text-muted"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
               <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </div>
@@ -214,7 +237,14 @@ const initialCountLabel = (totalCount === 1 ? countTemplateOne : ui.filters.resu
               <option value="area-desc">{ui.filters.sortAreaDesc}</option>
               <option value="area-asc">{ui.filters.sortAreaAsc}</option>
             </select>
-            <svg class="pointer-events-none absolute top-1/2 end-3.5 h-4 w-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <svg
+              class="pointer-events-none absolute top-1/2 end-3.5 h-4 w-4 -translate-y-1/2 text-muted"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
               <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </div>
@@ -227,8 +257,19 @@ const initialCountLabel = (totalCount === 1 ? countTemplateOne : ui.filters.resu
           class="hidden min-h-[44px] items-center gap-1.5 rounded-full border border-line px-4 text-sm font-medium text-ink transition-colors hover:border-plum hover:bg-plum hover:text-on-plum"
           data-filter-reset
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4" aria-hidden="true">
-            <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7M4 4v4.7h4.7" stroke-linecap="round" stroke-linejoin="round" />
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            class="h-4 w-4"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7M4 4v4.7h4.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
           </svg>
           <span>{ui.filters.reset}</span>
         </button>
@@ -258,14 +299,14 @@ const initialCountLabel = (totalCount === 1 ? countTemplateOne : ui.filters.resu
 </section>
 
 <style>
-  .no-scrollbar {
-    scrollbar-width: none;
-  }
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .filter-pill[aria-pressed='false'] {
-    background-color: var(--c-canvas);
-    color: var(--c-ink);
-  }
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.filter-pill[aria-pressed="false"] {
+  background-color: var(--c-canvas);
+  color: var(--c-ink);
+}
 </style>

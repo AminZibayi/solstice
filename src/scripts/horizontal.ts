@@ -125,8 +125,12 @@ export function initHorizontalStory(reducedMotion: boolean): () => void {
 
   return () => {
     window.clearTimeout(refreshTimer);
-    tweens.forEach((t) => t.kill());
-    triggers.forEach((st) => st.kill());
+    tweens.forEach((t) => {
+      t.kill();
+    });
+    triggers.forEach((st) => {
+      st.kill();
+    });
     sections.forEach((section) => {
       delete section.dataset.horizontalMode;
       const track = section.querySelector<HTMLElement>('[data-horizontal-track]');

@@ -2,7 +2,7 @@ import type { ImageMetadata } from 'astro';
 
 const imageModules = import.meta.glob<{ default: ImageMetadata }>(
   '/src/assets/images/*.{png,jpg,jpeg,webp,avif}',
-  { eager: true }
+  { eager: true },
 );
 
 const byFilename = new Map<string, ImageMetadata>();

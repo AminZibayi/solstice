@@ -17,9 +17,9 @@
     "en": "Tehran · Lavasan · Caspian",
     "fa": "تهران · لواسان · خزر"
   },
-  "email": "studio@solstice-arch.example",
+  "email": "",
   "phone": "+98 (21) 8840 9210",
-  "whatsapp": "https://wa.me/989120000000",
+  "whatsapp": "",
   "officeAddress": {
     "en": "No. 14, Arghavan Alley, Fereshteh St, Tehran, Iran",
     "fa": "تهران، فرشته، کوچه ارغوان، پلاک ۱۴، طبقه چهارم"
@@ -36,24 +36,7 @@
     "en": "Solstice Design & Build Group",
     "fa": "گروه طراحی و ساخت سولستیس"
   },
-  "socials": [
-    {
-      "label": "Instagram",
-      "href": "https://instagram.com/solstice.architects.example"
-    },
-    {
-      "label": "LinkedIn",
-      "href": "https://linkedin.com/company/solstice-architects-example"
-    },
-    {
-      "label": "Pinterest",
-      "href": "https://pinterest.com/solsticearchitectsexample"
-    },
-    {
-      "label": "YouTube",
-      "href": "https://youtube.com/@solsticearchitectsexample"
-    }
-  ],
+  "socials": [],
   "legal": [
     {
       "label": {

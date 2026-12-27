@@ -1,7 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
+import { type Locale, localizePath } from '@/lib/i18n';
 import { resolveImage } from '@/lib/media';
-import { localizePath, type Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -29,29 +29,31 @@ const img = resolveImage(data.image);
   class="relative bg-[var(--c-plum)] text-[#FAF9F4] overflow-hidden min-h-[82svh] flex items-center"
 >
   <div class="absolute inset-0 z-0" aria-hidden="true">
-    {
-      img && (
-        <div data-parallax="6" class="w-full h-[114%] -mt-[7%]">
-          <Picture
-            src={img}
-            alt=""
-            formats={['webp']}
-            fallbackFormat="webp"
-            widths={[640, 1080, 1440, 1920]}
-            sizes="100vw"
-            class="w-full h-full object-cover object-center"
-          />
-        </div>
-      )
-    }
+    {img && (
+      <div data-parallax="6" class="w-full h-[114%] -mt-[7%]">
+        <Picture
+          src={img}
+          alt=""
+          formats={['webp']}
+          fallbackFormat="webp"
+          widths={[640, 1080, 1440, 1920]}
+          sizes="100vw"
+          class="w-full h-full object-cover object-center"
+        />
+      </div>
+    )}
     <div
       class="absolute inset-0"
       style="background: linear-gradient(180deg, rgba(20,5,14,0.62) 0%, rgba(20,5,14,0.44) 50%, rgba(20,5,14,0.8) 100%);"
     ></div>
   </div>
 
-  <div class="relative z-10 mx-auto max-w-[1080px] px-5 sm:px-8 py-24 sm:py-32 text-center space-y-6">
-    <p class="text-[11px] uppercase tracking-[0.26em] text-[#FAF9F4]/85 rtl:tracking-normal rtl:normal-case">
+  <div
+    class="relative z-10 mx-auto max-w-[1080px] px-5 sm:px-8 py-24 sm:py-32 text-center space-y-6"
+  >
+    <p
+      class="text-[11px] uppercase tracking-[0.26em] text-[#FAF9F4]/85 rtl:tracking-normal rtl:normal-case"
+    >
       {data.eyebrow}
     </p>
 
@@ -77,8 +79,20 @@ const img = resolveImage(data.image);
         data-arc-cta
         class="btn-circle-arc relative inline-flex flex-col items-center justify-center w-36 h-36 sm:w-44 sm:h-44 rounded-full text-[#FAF9F4] bg-[#14050E]/65 backdrop-blur-sm cursor-pointer group"
       >
-        <svg viewBox="0 0 160 160" class="absolute inset-0 w-full h-full -rotate-90" aria-hidden="true">
-          <circle cx="80" cy="80" r="76" fill="none" stroke="currentColor" stroke-opacity="0.36" stroke-width="1" />
+        <svg
+          viewBox="0 0 160 160"
+          class="absolute inset-0 w-full h-full -rotate-90"
+          aria-hidden="true"
+        >
+          <circle
+            cx="80"
+            cy="80"
+            r="76"
+            fill="none"
+            stroke="currentColor"
+            stroke-opacity="0.36"
+            stroke-width="1"
+          />
           <circle
             data-arc
             cx="80"
@@ -93,7 +107,9 @@ const img = resolveImage(data.image);
             class="arc-ring"
           />
         </svg>
-        <span class="text-[11px] uppercase tracking-[0.18em] font-medium px-4 leading-snug rtl:tracking-normal rtl:normal-case">
+        <span
+          class="text-[11px] uppercase tracking-[0.18em] font-medium px-4 leading-snug rtl:tracking-normal rtl:normal-case"
+        >
           {data.primaryCta}
         </span>
       </button>
@@ -103,7 +119,14 @@ const img = resolveImage(data.image);
         class="inline-flex items-center gap-2.5 text-xs uppercase tracking-[0.2em] text-[#FAF9F4] underline underline-offset-8 hover:text-[var(--c-blush)] transition-colors min-h-[44px] rtl:tracking-normal rtl:normal-case"
       >
         <span>{data.secondaryCta}</span>
-        <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <svg
+          viewBox="0 0 16 16"
+          class="w-3.5 h-3.5 rtl:rotate-180"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
           <path d="M2 8h12M9.5 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </a>
@@ -112,14 +135,14 @@ const img = resolveImage(data.image);
 </section>
 
 <style>
-  .arc-ring {
-    opacity: 0;
-    transition:
-      stroke-dashoffset 680ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 260ms ease;
-  }
-  .btn-circle-arc:is(:hover, :focus-visible) .arc-ring {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
+.arc-ring {
+  opacity: 0;
+  transition:
+    stroke-dashoffset 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease;
+}
+.btn-circle-arc:is(:hover, :focus-visible) .arc-ring {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
 </style>

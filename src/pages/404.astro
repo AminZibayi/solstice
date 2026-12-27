@@ -1,6 +1,6 @@
 ---
-import { withBase } from '@/lib/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withBase } from '@/lib/i18n';
 ---
 
 <BaseLayout
@@ -12,10 +12,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
     data-surface="light"
     class="relative flex min-h-[82svh] items-center justify-center overflow-hidden bg-sky-soft/45 px-4 pt-32 pb-16 sm:px-6 sm:pt-36 lg:pt-40"
   >
-    <div
-      class="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-      aria-hidden="true"
-    >
+    <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
       <img
         src={withBase('/botanicals/bougainvillea-sprig.webp')}
         alt=""
@@ -24,16 +21,18 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
         loading="eager"
         decoding="async"
         class="botanical-sway-sprig absolute -top-6 end-4 w-[clamp(110px,15vw,210px)] select-none opacity-75 sm:end-10 sm:opacity-85"
-      />
+      >
     </div>
-    <div class="arch-top relative z-10 w-full max-w-2xl border border-line bg-surface px-6 pt-20 pb-14 text-center sm:px-14 sm:pt-24 sm:pb-16">
-      <p class="font-display text-[clamp(5rem,15vw,8.5rem)] leading-[0.86] font-normal themed-accent tabular-nums">
+    <div
+      class="arch-top relative z-10 w-full max-w-2xl border border-line bg-surface px-6 pt-20 pb-14 text-center sm:px-14 sm:pt-24 sm:pb-16"
+    >
+      <p
+        class="font-display text-[clamp(5rem,15vw,8.5rem)] leading-[0.86] font-normal themed-accent tabular-nums"
+      >
         404
       </p>
 
-      <h1 class="mt-4 font-display text-2xl text-ink sm:text-3xl">
-        A Quiet Dead End
-      </h1>
+      <h1 class="mt-4 font-display text-2xl text-ink sm:text-3xl">A Quiet Dead End</h1>
       <p class="mx-auto mt-2 max-w-md text-sm text-muted sm:text-base">
         The plate or residence you were looking for may have moved within the Solstice archive.
       </p>
@@ -41,9 +40,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
       <div class="mx-auto my-7 h-px w-20 bg-line" aria-hidden="true"></div>
 
       <div dir="rtl" lang="fa" class="space-y-2">
-        <p class="font-display text-xl text-ink sm:text-2xl">
-          صفحه مورد نظر یافت نشد
-        </p>
+        <p class="font-display text-xl text-ink sm:text-2xl">صفحه مورد نظر یافت نشد</p>
         <p class="mx-auto max-w-md text-sm text-muted">
           ممکن است این اثر یا مسیر در آرشیو سولستیس جابه‌جا شده باشد.
         </p>
@@ -76,10 +73,10 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 </BaseLayout>
 
 <style>
-  .themed-accent {
-    color: var(--c-plum);
-  }
-  :global(:root[data-theme='dusk']) .themed-accent {
-    color: var(--c-blush);
-  }
+.themed-accent {
+  color: var(--c-plum);
+}
+:global(:root[data-theme="dusk"]) .themed-accent {
+  color: var(--c-blush);
+}
 </style>

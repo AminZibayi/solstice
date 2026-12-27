@@ -1,8 +1,8 @@
 ---
-import { withBase } from '@/lib/i18n';
 import { Picture } from 'astro:assets';
-import { resolveImage } from '@/lib/media';
 import type { Locale } from '@/lib/i18n';
+import { withBase } from '@/lib/i18n';
+import { resolveImage } from '@/lib/media';
 
 interface Props {
   locale: Locale;
@@ -12,10 +12,7 @@ const { locale } = Astro.props;
 const horizonImg = resolveImage('terrace-horizon.png');
 
 const eyebrow = locale === 'fa' ? 'افق البرز · تهران' : 'Alborz Horizon · Tehran';
-const headline =
-  locale === 'fa'
-    ? 'میان ابرها و نور کوهستان'
-    : 'Between Cloud & Ridge';
+const headline = locale === 'fa' ? 'میان ابرها و نور کوهستان' : 'Between Cloud & Ridge';
 ---
 
 <!-- Live moving photorealistic alpha-transparent cloud banks + scroll-scrubbed parting -->
@@ -27,36 +24,44 @@ const headline =
   class="cloud-horizon relative w-full min-h-[80svh] sm:min-h-[92svh] flex items-center justify-center overflow-hidden bg-[var(--c-sky)] text-[var(--c-ink)]"
 >
   <!-- Background Alborz Terrace Panorama with subtle scroll zoom -->
-  <div data-cloud-media class="absolute inset-0 z-0 will-change-transform" aria-hidden="true">
-    {
-      horizonImg && (
-        <Picture
-          src={horizonImg}
-          alt=""
-          formats={['webp']}
-          fallbackFormat="webp"
-          widths={[640, 1080, 1440, 1920]}
-          sizes="100vw"
-          class="w-full h-full object-cover object-bottom"
-        />
-      )
-    }
+  <div data-cloud-media class="absolute inset-0 z-0 will-change-transform">
+    {horizonImg && (
+      <Picture
+        src={horizonImg}
+        alt={
+          locale === 'fa'
+            ? 'تراس معلق تراورتن رو به دامنه‌های مه‌آلود کوهستان البرز و افق غروب'
+            : 'Cantilevered honed travertine terrace opening toward misty Alborz mountain foothills at horizon light'
+        }
+        formats={['webp']}
+        fallbackFormat="webp"
+        widths={[640, 1080, 1440, 1920]}
+        sizes="100vw"
+        class="w-full h-full object-cover object-bottom"
+      />
+    )}
     <!-- Atmospheric Dawn sky blue / Dusk twilight gradient wash -->
     <div class="cloud-sky-wash absolute inset-0 pointer-events-none"></div>
   </div>
 
   <!-- Seamless top melt from preceding ivory/plum canvas -->
-  <div class="cloud-top-melt pointer-events-none absolute inset-x-0 top-0 h-32 sm:h-44 z-[1]" aria-hidden="true"></div>
+  <div
+    class="cloud-top-melt pointer-events-none absolute inset-x-0 top-0 h-32 sm:h-44 z-[1]"
+    aria-hidden="true"
+  ></div>
 
   <!-- Real Cloud Bank Layer 1: Distant high horizon drift (64s) -->
-  <div class="pointer-events-none select-none absolute inset-x-0 top-[2%] z-[2] h-[62%] overflow-hidden opacity-85" aria-hidden="true">
+  <div
+    class="pointer-events-none select-none absolute inset-x-0 top-[2%] z-[2] h-[62%] overflow-hidden opacity-85"
+    aria-hidden="true"
+  >
     <img
       src={withBase('/era-assets/clouds/clouds-03.webp')}
       alt=""
       loading="lazy"
       decoding="async"
       class="cloud-img cloud-track cloud-track--slow w-[160%] sm:w-[140%] max-w-none h-full object-cover object-center"
-    />
+    >
   </div>
 
   <!-- Real Cloud Bank Layer 2: Mid volumetric bank with scroll-scrubbed left parting (48s) -->
@@ -71,7 +76,7 @@ const headline =
       loading="lazy"
       decoding="async"
       class="cloud-img cloud-drift-mid w-full h-full object-contain object-left opacity-92"
-    />
+    >
   </div>
 
   <!-- Real Cloud Bank Layer 3: Foreground billowing bank with scroll-scrubbed right parting (32s) -->
@@ -86,12 +91,16 @@ const headline =
       loading="lazy"
       decoding="async"
       class="cloud-img cloud-drift-fg w-full h-full object-contain object-right opacity-95"
-    />
+    >
   </div>
 
-  <!-- Centered serene sky caption (AAA contrast in both Dawn & Dusk) -->
-  <div class="relative z-10 text-center px-6 py-24 space-y-3 pointer-events-none">
-    <p class="cloud-caption-eyebrow text-[11px] uppercase tracking-[0.28em] rtl:tracking-normal rtl:normal-case">
+  <!-- Centered serene sky caption elevated cleanly above glass balustrade & foreground cloud bank -->
+  <div
+    class="horizon-heading-group relative z-30 text-center px-6 py-16 sm:py-24 space-y-3 pointer-events-none"
+  >
+    <p
+      class="cloud-caption-eyebrow text-[11px] uppercase tracking-[0.28em] rtl:tracking-normal rtl:normal-case"
+    >
       {eyebrow}
     </p>
     <h2
@@ -103,134 +112,159 @@ const headline =
   </div>
 
   <!-- Soft bottom mist transition into TypologyShowcase -->
-  <div class="cloud-bottom-melt pointer-events-none absolute inset-x-0 bottom-0 h-28 sm:h-36 z-[5]" aria-hidden="true"></div>
+  <div
+    class="cloud-bottom-melt pointer-events-none absolute inset-x-0 bottom-0 h-28 sm:h-36 z-[5]"
+    aria-hidden="true"
+  ></div>
 </section>
 
 <style>
-  .cloud-sky-wash {
-    background: linear-gradient(
-      180deg,
-      rgba(110, 168, 202, 0.56) 0%,
-      rgba(181, 206, 219, 0.34) 44%,
-      rgba(20, 5, 14, 0.14) 76%,
-      rgba(20, 5, 14, 0.34) 100%
-    );
-  }
-  :global(:root[data-theme='dusk']) .cloud-sky-wash {
-    background: linear-gradient(
-      180deg,
-      rgba(22, 34, 53, 0.8) 0%,
-      rgba(36, 10, 25, 0.56) 48%,
-      rgba(20, 5, 14, 0.62) 100%
-    );
-  }
+.cloud-sky-wash {
+  background: linear-gradient(
+    180deg,
+    rgba(110, 168, 202, 0.56) 0%,
+    rgba(181, 206, 219, 0.34) 44%,
+    rgba(20, 5, 14, 0.14) 76%,
+    rgba(20, 5, 14, 0.34) 100%
+  );
+}
+:global(:root[data-theme="dusk"]) .cloud-sky-wash {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 34, 53, 0.8) 0%,
+    rgba(36, 10, 25, 0.56) 48%,
+    rgba(20, 5, 14, 0.62) 100%
+  );
+}
 
-  .cloud-top-melt {
-    background: linear-gradient(180deg, var(--c-canvas) 0%, rgba(243, 243, 236, 0) 100%);
-  }
-  :global(:root[data-theme='dusk']) .cloud-top-melt {
-    background: linear-gradient(180deg, var(--c-canvas) 0%, rgba(36, 10, 25, 0) 100%);
-  }
+.cloud-top-melt {
+  background: linear-gradient(180deg, var(--c-canvas) 0%, rgba(243, 243, 236, 0) 100%);
+}
+:global(:root[data-theme="dusk"]) .cloud-top-melt {
+  background: linear-gradient(180deg, var(--c-canvas) 0%, rgba(36, 10, 25, 0) 100%);
+}
 
-  .cloud-bottom-melt {
-    background: linear-gradient(0deg, var(--c-sky-soft) 0%, rgba(220, 230, 236, 0) 100%);
-  }
-  :global(:root[data-theme='dusk']) .cloud-bottom-melt {
-    background: linear-gradient(0deg, var(--c-sky-soft) 0%, rgba(30, 44, 66, 0) 100%);
-  }
+.cloud-bottom-melt {
+  background: linear-gradient(0deg, var(--c-sky-soft) 0%, rgba(220, 230, 236, 0) 100%);
+}
+:global(:root[data-theme="dusk"]) .cloud-bottom-melt {
+  background: linear-gradient(0deg, var(--c-sky-soft) 0%, rgba(30, 44, 66, 0) 100%);
+}
 
-  .cloud-img {
-    transition: filter 600ms var(--ease-editorial);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 58%, transparent 96%);
-    mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 58%, transparent 96%);
-  }
-  .cloud-bank-mask {
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%);
-  }
-  :global(:root[data-theme='dusk']) .cloud-img {
-    filter: brightness(0.38) saturate(0.75) hue-rotate(200deg);
-  }
+.cloud-img {
+  transition: filter 600ms var(--ease-editorial);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 14%,
+    black 58%,
+    transparent 96%
+  );
+  mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 58%, transparent 96%);
+}
+.cloud-bank-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 16%,
+    black 84%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%);
+}
+:global(:root[data-theme="dusk"]) .cloud-img {
+  filter: brightness(0.38) saturate(0.75) hue-rotate(200deg);
+}
 
-  .cloud-caption-eyebrow {
-    color: #17233b;
-    text-shadow: 0 1px 16px rgba(250, 249, 244, 0.92), 0 0 8px rgba(250, 249, 244, 0.85);
-  }
-  .cloud-caption-title {
-    color: #17233b;
-    text-shadow: 0 2px 24px rgba(250, 249, 244, 0.88), 0 0 12px rgba(250, 249, 244, 0.72);
-  }
-  :global(:root[data-theme='dusk']) .cloud-caption-eyebrow {
-    color: #faf9f4;
-    text-shadow: 0 2px 16px rgba(20, 5, 14, 0.75);
-  }
-  :global(:root[data-theme='dusk']) .cloud-caption-title {
-    color: #faf9f4;
-    text-shadow: 0 4px 28px rgba(20, 5, 14, 0.68);
-  }
+.horizon-heading-group {
+  position: relative;
+  z-index: 30;
+  transform: translateY(clamp(-6.5rem, -10vh, -3.75rem));
+}
 
-  @keyframes cloud-drift-ltr {
-    0% {
-      transform: translate3d(-16%, 0, 0);
-    }
-    50% {
-      transform: translate3d(-2%, -1.5%, 0);
-    }
-    100% {
-      transform: translate3d(-16%, 0, 0);
-    }
-  }
-  @keyframes cloud-drift-rtl {
-    0% {
-      transform: translate3d(16%, 0, 0);
-    }
-    50% {
-      transform: translate3d(2%, -1.5%, 0);
-    }
-    100% {
-      transform: translate3d(16%, 0, 0);
-    }
-  }
-  @keyframes cloud-drift-mid {
-    0%,
-    100% {
-      transform: translate3d(-4%, 0, 0);
-    }
-    50% {
-      transform: translate3d(4%, -2%, 0);
-    }
-  }
-  @keyframes cloud-drift-fg {
-    0%,
-    100% {
-      transform: translate3d(3%, 0, 0);
-    }
-    50% {
-      transform: translate3d(-4%, -2.5%, 0);
-    }
-  }
+.cloud-caption-eyebrow {
+  color: #17233b;
+  text-shadow:
+    0 1px 16px rgba(250, 249, 244, 0.92),
+    0 0 8px rgba(250, 249, 244, 0.85);
+}
+.cloud-caption-title {
+  color: #17233b;
+  text-shadow:
+    0 2px 24px rgba(250, 249, 244, 0.88),
+    0 0 12px rgba(250, 249, 244, 0.72);
+}
+:global(:root[data-theme="dusk"]) .cloud-caption-eyebrow {
+  color: #faf9f4;
+  text-shadow: 0 2px 16px rgba(20, 5, 14, 0.75);
+}
+:global(:root[data-theme="dusk"]) .cloud-caption-title {
+  color: #faf9f4;
+  text-shadow: 0 4px 28px rgba(20, 5, 14, 0.68);
+}
 
-  .cloud-track--slow {
-    animation: cloud-drift-ltr 64s ease-in-out infinite;
-    will-change: transform;
+@keyframes cloud-drift-ltr {
+  0% {
+    transform: translate3d(-16%, 0, 0);
   }
-  :global(:root[dir='rtl']) .cloud-track--slow {
-    animation-name: cloud-drift-rtl;
+  50% {
+    transform: translate3d(-2%, -1.5%, 0);
   }
-  .cloud-drift-mid {
-    animation: cloud-drift-mid 48s ease-in-out infinite;
-    will-change: transform;
+  100% {
+    transform: translate3d(-16%, 0, 0);
   }
+}
+@keyframes cloud-drift-rtl {
+  0% {
+    transform: translate3d(16%, 0, 0);
+  }
+  50% {
+    transform: translate3d(2%, -1.5%, 0);
+  }
+  100% {
+    transform: translate3d(16%, 0, 0);
+  }
+}
+@keyframes cloud-drift-mid {
+  0%,
+  100% {
+    transform: translate3d(-4%, 0, 0);
+  }
+  50% {
+    transform: translate3d(4%, -2%, 0);
+  }
+}
+@keyframes cloud-drift-fg {
+  0%,
+  100% {
+    transform: translate3d(3%, 0, 0);
+  }
+  50% {
+    transform: translate3d(-4%, -2.5%, 0);
+  }
+}
+
+.cloud-track--slow {
+  animation: cloud-drift-ltr 64s ease-in-out infinite;
+  will-change: transform;
+}
+:global(:root[dir="rtl"]) .cloud-track--slow {
+  animation-name: cloud-drift-rtl;
+}
+.cloud-drift-mid {
+  animation: cloud-drift-mid 48s ease-in-out infinite;
+  will-change: transform;
+}
+.cloud-drift-fg {
+  animation: cloud-drift-fg 32s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud-track--slow,
+  .cloud-drift-mid,
   .cloud-drift-fg {
-    animation: cloud-drift-fg 32s ease-in-out infinite;
-    will-change: transform;
+    animation: none !important;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .cloud-track--slow,
-    .cloud-drift-mid,
-    .cloud-drift-fg {
-      animation: none !important;
-    }
-  }
+}
 </style>

@@ -20,136 +20,132 @@ const {
 } = Astro.props;
 ---
 
-{
-  enabled && (
-    <div
-      id="solstice-preloader"
-      data-preloader
-      data-duration={String(durationMs)}
-      role="status"
-      aria-live="polite"
-      aria-label={brandName}
-      class="preloader fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#340C24] text-[#F3F3EC] px-6 cursor-pointer select-none overflow-hidden"
-      hidden
+{enabled && (
+  <div
+    id="solstice-preloader"
+    data-preloader
+    data-duration={String(durationMs)}
+    role="status"
+    aria-live="polite"
+    aria-label={brandName}
+    class="preloader fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#340C24] text-[#F3F3EC] px-6 cursor-pointer select-none overflow-hidden"
+    hidden
+  >
+    <!-- Delicate curved arch hairline behind emblem -->
+    <svg
+      viewBox="0 0 600 420"
+      class="pointer-events-none absolute inset-x-0 bottom-0 w-full max-w-3xl mx-auto opacity-20"
+      fill="none"
+      aria-hidden="true"
     >
-      <!-- Delicate curved arch hairline behind emblem -->
-      <svg
-        viewBox="0 0 600 420"
-        class="pointer-events-none absolute inset-x-0 bottom-0 w-full max-w-3xl mx-auto opacity-20"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M40 420V260C40 120 156 20 300 20C444 20 560 120 560 260V420"
-          stroke="#F8BBCB"
-          stroke-width="1"
+      <path
+        d="M40 420V260C40 120 156 20 300 20C444 20 560 120 560 260V420"
+        stroke="#F8BBCB"
+        stroke-width="1"
+      />
+    </svg>
+
+    <div class="relative z-10 flex flex-col items-center gap-6">
+      <div class="preloader-spin">
+        <BrandEmblem
+          monogram={monogram}
+          size={92}
+          ringText="SOLSTICE • ARCHITECTS •"
+          ringId="preloader-ring"
+          class="text-[#F3F3EC]"
         />
-      </svg>
-
-      <div class="relative z-10 flex flex-col items-center gap-6">
-        <div class="preloader-spin">
-          <BrandEmblem
-            monogram={monogram}
-            size={92}
-            ringText="SOLSTICE • ARCHITECTS •"
-            ringId="preloader-ring"
-            class="text-[#F3F3EC]"
-          />
-        </div>
-        <div class="text-center space-y-1.5">
-          <p class="font-condensed-serif text-4xl sm:text-5xl text-[#F3F3EC]">
-            {brandName}
-          </p>
-          <p class="text-[11px] uppercase tracking-[0.26em] text-[#F8BBCB]/85 rtl:tracking-normal rtl:normal-case">
-            {subtitle}
-          </p>
-        </div>
       </div>
-
-      <button
-        type="button"
-        data-preloader-skip
-        class="relative z-10 mt-10 text-xs uppercase tracking-[0.2em] text-[#F3F3EC]/75 hover:text-[#F8BBCB] underline underline-offset-4 transition-colors cursor-pointer rtl:tracking-normal rtl:normal-case min-h-[44px] px-4"
-      >
-        {skipLabel}
-      </button>
+      <div class="text-center space-y-1.5">
+        <p class="font-condensed-serif text-4xl sm:text-5xl text-[#F3F3EC]">{brandName}</p>
+        <p class="text-[11px] uppercase tracking-[0.26em] text-[#F8BBCB]/85 rtl:tracking-normal rtl:normal-case">
+          {subtitle}
+        </p>
+      </div>
     </div>
-  )
-}
+
+    <button
+      type="button"
+      data-preloader-skip
+      class="relative z-10 mt-10 text-xs uppercase tracking-[0.2em] text-[#F3F3EC]/75 hover:text-[#F8BBCB] underline underline-offset-4 transition-colors cursor-pointer rtl:tracking-normal rtl:normal-case min-h-[44px] px-4"
+    >
+      {skipLabel}
+    </button>
+  </div>
+)}
 
 <style>
+.preloader {
+  transition:
+    opacity 480ms cubic-bezier(0.76, 0, 0.24, 1),
+    transform 560ms cubic-bezier(0.76, 0, 0.24, 1),
+    visibility 480ms;
+}
+.preloader-spin {
+  animation: preloader-rotate 9s linear infinite;
+}
+.preloader[data-state="leaving"] {
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+@keyframes preloader-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
   .preloader {
-    transition:
-      opacity 480ms cubic-bezier(0.76, 0, 0.24, 1),
-      transform 560ms cubic-bezier(0.76, 0, 0.24, 1),
-      visibility 480ms;
+    display: none !important;
   }
-  .preloader-spin {
-    animation: preloader-rotate 9s linear infinite;
-  }
-  .preloader[data-state='leaving'] {
-    opacity: 0;
-    transform: translateY(-100%);
-    pointer-events: none;
-  }
-  @keyframes preloader-rotate {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .preloader {
-      display: none !important;
-    }
-  }
+}
 </style>
 
 <script is:inline>
-  (() => {
-    const el = document.getElementById('solstice-preloader');
-    if (!el) return;
+(() => {
+  const el = document.getElementById('solstice-preloader');
+  if (!el) return;
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem('solstice_preloader_v2') === '1';
-    } catch {}
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seen = false;
+  try {
+    seen = sessionStorage.getItem('solstice_preloader_v2') === '1';
+  } catch {}
 
-    if (prefersReduced || seen) {
-      el.remove();
-      return;
-    }
+  if (prefersReduced || seen) {
+    el.remove();
+    return;
+  }
 
-    const duration = Number(el.dataset.duration || '550');
-    el.hidden = false;
-    el.dataset.state = 'entering';
+  const duration = Number(el.dataset.duration || '550');
+  el.hidden = false;
+  el.dataset.state = 'entering';
 
-    try {
-      sessionStorage.setItem('solstice_preloader_v2', '1');
-    } catch {}
+  try {
+    sessionStorage.setItem('solstice_preloader_v2', '1');
+  } catch {}
 
-    let dismissed = false;
-    const dismiss = () => {
-      if (dismissed) return;
-      dismissed = true;
-      el.dataset.state = 'leaving';
-      window.setTimeout(() => el.remove(), 580);
-    };
+  let dismissed = false;
+  const dismiss = () => {
+    if (dismissed) return;
+    dismissed = true;
+    el.dataset.state = 'leaving';
+    window.setTimeout(() => el.remove(), 580);
+  };
 
-    const timer = window.setTimeout(dismiss, duration + 160);
-    el.addEventListener('click', () => {
-      window.clearTimeout(timer);
-      dismiss();
-    });
-    window.addEventListener(
-      'keydown',
-      (e) => {
-        if (e.key === 'Escape') {
-          window.clearTimeout(timer);
-          dismiss();
-        }
-      },
-      { once: true },
-    );
-  })();
+  const timer = window.setTimeout(dismiss, duration + 160);
+  el.addEventListener('click', () => {
+    window.clearTimeout(timer);
+    dismiss();
+  });
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape') {
+        window.clearTimeout(timer);
+        dismiss();
+      }
+    },
+    { once: true },
+  );
+})();
 </script>

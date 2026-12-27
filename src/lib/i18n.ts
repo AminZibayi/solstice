@@ -48,7 +48,8 @@ export function withBase(path: string): string {
 }
 
 export function getLocaleFromUrl(url: URL | string): Locale {
-  const rawPathname = typeof url === 'string' ? new URL(url, 'https://solstice-template.example').pathname : url.pathname;
+  const rawPathname =
+    typeof url === 'string' ? new URL(url, 'https://aminzibayi.github.io').pathname : url.pathname;
   const pathname = stripBasePrefix(rawPathname);
   const firstSegment = pathname.split('/').filter(Boolean)[0];
   return firstSegment === 'fa' ? 'fa' : 'en';
@@ -102,8 +103,7 @@ export function localizePath(path: string, locale: Locale): string {
 }
 
 export function switchLocaleUrl(url: URL | string, targetLocale: Locale): string {
-  const parsed =
-    typeof url === 'string' ? new URL(url, 'https://solstice-template.example') : url;
+  const parsed = typeof url === 'string' ? new URL(url, 'https://aminzibayi.github.io') : url;
   const basePath = stripLocalePrefix(parsed.pathname).replace(/\/+$/, '');
   if (basePath === '/404' || basePath === '/404.html') {
     return withBase(targetLocale === 'fa' ? '/fa/' : '/');
@@ -115,7 +115,7 @@ export function switchLocaleUrl(url: URL | string, targetLocale: Locale): string
 export function formatNumber(
   value: number,
   locale: Locale,
-  options?: Intl.NumberFormatOptions
+  options?: Intl.NumberFormatOptions,
 ): string {
   const tag = locale === 'fa' ? 'fa-IR' : 'en-US';
   return new Intl.NumberFormat(tag, options).format(value);

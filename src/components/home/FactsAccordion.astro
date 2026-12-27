@@ -30,7 +30,9 @@ const { data } = Astro.props;
   <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 sm:mb-16">
       <div class="space-y-2">
-        <p class="text-[11px] uppercase tracking-[0.24em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case">
+        <p
+          class="text-[11px] uppercase tracking-[0.24em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case"
+        >
           {data.eyebrow}
         </p>
         <h2
@@ -44,62 +46,86 @@ const { data } = Astro.props;
     </div>
 
     <div class="divide-y divide-[var(--c-line)] border-y border-[var(--c-line)]">
-      {
-        data.items.map((item, idx) => (
-          <details class="fact-item group" open={idx === 0}>
-            <summary class="fact-summary flex items-center justify-between gap-6 py-6 sm:py-8 min-h-[76px] cursor-pointer list-none">
-              <span class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-8 text-start min-w-0">
-                <span class="font-condensed-serif text-[clamp(2.2rem,5.4vw,4.8rem)] leading-[0.95] text-[var(--c-ink)] rtl:leading-[1.28]">
-                  {item.title}
-                </span>
-                <span class="text-xs sm:text-sm text-[var(--c-muted)] font-body">
-                  {item.summary}
-                </span>
-              </span>
+      {data.items.map((item, idx) => (
+        <details class="fact-item group" open={idx === 0}>
+          <summary class="fact-summary dossier-row-trigger py-6 sm:py-8 min-h-[76px] cursor-pointer list-none">
+            <span class="font-condensed-serif text-[clamp(2.2rem,5.4vw,4.8rem)] leading-[0.95] text-[var(--c-ink)] text-start rtl:leading-[1.28]">
+              {item.title}
+            </span>
+            <span class="dossier-row-summary text-xs sm:text-sm text-[var(--c-muted)] font-body text-start">
+              {item.summary}
+            </span>
+            <svg
+              viewBox="0 0 24 24"
+              class="fact-marker w-7 h-7 sm:w-9 sm:h-9 shrink-0 text-[var(--c-ink)] transition-transform duration-300 justify-self-end self-center"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1"
+              aria-hidden="true"
+            >
+              <path d="M12 3v18M3 12h18" stroke-linecap="round" />
+            </svg>
+          </summary>
 
-              <svg
-                viewBox="0 0 24 24"
-                class="fact-marker w-7 h-7 sm:w-9 sm:h-9 shrink-0 text-[var(--c-ink)] transition-transform duration-300"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1"
-                aria-hidden="true"
-              >
-                <path d="M12 3v18M3 12h18" stroke-linecap="round" />
-              </svg>
-            </summary>
-
-            <div class="fact-content pb-8 text-sm sm:text-base text-[var(--c-muted)] leading-relaxed max-w-3xl">
-              {item.detail}
-            </div>
-          </details>
-        ))
-      }
+          <div class="fact-content pb-8 text-sm sm:text-base text-[var(--c-muted)] leading-relaxed max-w-3xl">
+            {item.detail}
+          </div>
+        </details>
+      ))}
     </div>
   </div>
 </section>
 
 <style>
-  .fact-summary::-webkit-details-marker {
-    display: none;
+.fact-summary::-webkit-details-marker {
+  display: none;
+}
+.dossier-row-trigger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.25rem;
+  align-items: center;
+  gap: 0.375rem 1rem;
+  width: 100%;
+  text-align: start;
+}
+.dossier-row-summary {
+  grid-column: 1 / 2;
+}
+.fact-marker {
+  grid-column: 2 / 3;
+  grid-row: 1 / 3;
+}
+@media (min-width: 768px) {
+  .dossier-row-trigger {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 2.25rem;
+    align-items: baseline;
+    gap: 1.75rem;
   }
-  .fact-item[open] .fact-marker {
-    transform: rotate(45deg);
+  .dossier-row-summary {
+    grid-column: auto;
   }
+  .fact-marker {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+.fact-item[open] .fact-marker {
+  transform: rotate(45deg);
+}
+.fact-item::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+.fact-item:not([open])::details-content {
+  block-size: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
   .fact-item::details-content {
-    interpolate-size: allow-keywords;
-    overflow: clip;
-    contain: layout;
+    transition: block-size, content-visibility, display;
+    transition-duration: 320ms;
+    transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+    transition-behavior: allow-discrete;
   }
-  .fact-item:not([open])::details-content {
-    block-size: 0;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .fact-item::details-content {
-      transition: block-size, content-visibility, display;
-      transition-duration: 320ms;
-      transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
-      transition-behavior: allow-discrete;
-    }
-  }
+}
 </style>

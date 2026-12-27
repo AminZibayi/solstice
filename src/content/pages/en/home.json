@@ -24,21 +24,21 @@
       {
         "id": "iwan-vault",
         "x": 20,
-        "y": 60,
+        "y": 58,
         "title": "Deep Shaded Iwan",
         "text": "A monumental travertine arch tempered to cut high-altitude midday glare while inviting winter morning sun deep into the main salon."
       },
       {
         "id": "howz-mirror",
-        "x": 47,
+        "x": 52,
         "y": 79,
         "title": "Central Howz Mirror",
         "text": "Hand-dressed turquoise and basalt basin that cools incoming mountain breezes by up to 4°C across the threshold."
       },
       {
         "id": "brick-screen",
-        "x": 78,
-        "y": 62,
+        "x": 79,
+        "y": 58,
         "title": "Pierced Brickwork Screen",
         "text": "Hand-laid Kazakh buff brick geometry filters western twilight into soft latticed warmth across walnut interior walls."
       }
@@ -276,7 +276,7 @@
     "headline": "Architecture disciplined by craft, guided by light.",
     "creditLine1": "Principal Lead: Kianoush Farhadi",
     "creditLine2": "Landscape & Material Director: Taraneh Modiri",
-    "body": "Founded in Tehran in 2016, Solstice operates intentionally as a small atelier accepting fewer than six commissions each year. This rhythm lets our partners draw every junction personally, walk quarries with clients, and remain on site from first excavation to the evening lamps are first switched on.",
+    "body": "Founded in Tehran in 2016, Solstice operates intentionally as a small atelier accepting fewer than six commissions each year. This rhythm lets our partners draw every junction personally, walk quarries with clients, and remain on site from first excavation until the evening lamps are switched on.",
     "image": "interior-living.png",
     "ctaLabel": "Start a Conversation"
   },

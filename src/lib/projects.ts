@@ -1,10 +1,7 @@
 import type { Locale } from './i18n';
 
 export type ProjectTypology =
-  | 'courtyard-villa'
-  | 'residential-block'
-  | 'penthouse-duplex'
-  | 'cultural-pavilion';
+  'courtyard-villa' | 'residential-block' | 'penthouse-duplex' | 'cultural-pavilion';
 
 export type ProjectStatus = 'available' | 'reserved' | 'completed' | 'in-progress';
 
@@ -56,7 +53,7 @@ function normalizeToken(value: string | null | undefined): string {
 
 export function filterAndSortProjects<T extends ProjectItem>(
   projects: readonly T[],
-  params: ProjectFilterParams = {}
+  params: ProjectFilterParams = {},
 ): T[] {
   const typeFilter = normalizeToken(params.type);
   const statusFilter = normalizeToken(params.status);
@@ -97,9 +94,10 @@ export function filterAndSortProjects<T extends ProjectItem>(
         return a.area - b.area || b.year - a.year;
       case 'year-asc':
         return a.year - b.year || a.code.localeCompare(b.code);
-      case 'newest':
       default:
-        return b.year - a.year || Number(b.featured) - Number(a.featured) || a.code.localeCompare(b.code);
+        return (
+          b.year - a.year || Number(b.featured) - Number(a.featured) || a.code.localeCompare(b.code)
+        );
     }
   });
 
@@ -113,7 +111,7 @@ export function filterAndSortProjects<T extends ProjectItem>(
 export function getSimilarProjects<T extends ProjectItem>(
   current: ProjectItem,
   allProjects: readonly T[],
-  limit = 3
+  limit = 3,
 ): T[] {
   const candidates = allProjects.filter((item) => item.slug !== current.slug);
 

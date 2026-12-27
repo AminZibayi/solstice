@@ -1,6 +1,6 @@
-import { defineConfig, sharpImageService } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import { defineConfig, sharpImageService } from 'astro/config';
 
 const site = process.env.SITE_URL || 'https://aminzibayi.github.io';
 const base = process.env.BASE_PATH || '/';
@@ -9,6 +9,10 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'ignore',
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'viewport',
+  },
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'fa'],

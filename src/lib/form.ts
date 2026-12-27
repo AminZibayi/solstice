@@ -36,7 +36,7 @@ export interface InquiryResult {
 
 export async function submitInquiry(
   config: InquiryFormConfig,
-  payload: InquiryPayload
+  payload: InquiryPayload,
 ): Promise<InquiryResult> {
   const endpoint = config.formEndpoint?.trim() ?? '';
 
@@ -82,8 +82,6 @@ export async function submitInquiry(
         });
         break;
       }
-      case 'webhook':
-      case 'generic':
       default: {
         headers['Content-Type'] = 'application/json';
         body = JSON.stringify({

@@ -34,7 +34,9 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
         .querySelectorAll<HTMLElement>(
           '[data-split], [data-reveal], [data-arch-reveal], [data-parallax], [data-split-slit], [data-botanical-parallax]',
         )
-        .forEach((el) => makeVisible(el));
+        .forEach((el) => {
+          makeVisible(el);
+        });
       return;
     }
 
@@ -59,6 +61,14 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       };
       setPoolActive(false);
 
+      const updateBottomChrome = (progress: number) => {
+        if (!bottomBar) return;
+        const opacity = Math.max(0, Math.min(1, 1 - (progress - 0.68) / 0.14));
+        bottomBar.style.opacity = String(opacity);
+        bottomBar.style.pointerEvents = opacity < 0.1 ? 'none' : 'auto';
+      };
+      updateBottomChrome(0);
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: hero,
@@ -68,6 +78,7 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             setPoolActive(self.progress >= 0.24);
+            updateBottomChrome(self.progress);
           },
         },
       });
@@ -76,7 +87,12 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
         tl.fromTo(media, { scale: 1, yPercent: 0 }, { scale: 1.12, yPercent: 5, ease: 'none' }, 0);
       }
       if (titleGroup) {
-        tl.fromTo(titleGroup, { yPercent: 0, opacity: 1 }, { yPercent: -24, opacity: 0.08, ease: 'none' }, 0);
+        tl.fromTo(
+          titleGroup,
+          { yPercent: 0, opacity: 1 },
+          { yPercent: -24, opacity: 0.08, ease: 'none' },
+          0,
+        );
       }
       if (hotspots) {
         tl.fromTo(
@@ -99,9 +115,6 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
           0.22,
         );
         tl.to(poolCta, { opacity: 0, scale: 0.94, ease: 'power1.in', duration: 0.22 }, 0.76);
-      }
-      if (bottomBar) {
-        tl.fromTo(bottomBar, { opacity: 1, y: 0 }, { opacity: 0, y: -18, ease: 'power1.out', duration: 0.28 }, 0.62);
       }
       if (leftBranch) {
         tl.to(leftBranch, { xPercent: -10, yPercent: -8, ease: 'none' }, 0);
@@ -176,14 +189,18 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       const mode: 'lines' | 'words' = !rtl && requested === 'words' ? 'words' : 'lines';
       const immediate = el.dataset.splitImmediate === 'true';
 
-      const fallbackTimer = window.setTimeout(() => {
-        makeVisible(el);
-      }, immediate ? 1200 : 3800);
+      const fallbackTimer = window.setTimeout(
+        () => {
+          makeVisible(el);
+        },
+        immediate ? 1200 : 3800,
+      );
 
       try {
         const split = SplitText.create(el, {
           type: mode,
           mask: mode === 'lines' ? 'lines' : undefined,
+          aria: 'none',
           autoSplit: true,
           onSplit(self) {
             const targets = mode === 'words' && self.words.length ? self.words : self.lines;
@@ -311,7 +328,8 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
         el,
         { clipPath: 'inset(3% 1.5% 0% 1.5% round 50% 50% 0% 0%)' },
         {
-          clipPath: 'inset(0% 0% 0% 0% round clamp(9rem, 26vw, 24rem) clamp(9rem, 26vw, 24rem) 0% 0%)',
+          clipPath:
+            'inset(0% 0% 0% 0% round clamp(9rem, 26vw, 24rem) clamp(9rem, 26vw, 24rem) 0% 0%)',
           duration: 0.9,
           ease: 'power3.out',
           scrollTrigger: {

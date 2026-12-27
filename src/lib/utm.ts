@@ -9,13 +9,7 @@ export interface UtmPayload {
 }
 
 const STORAGE_KEY = 'solstice_utm';
-const UTM_KEYS = [
-  'utm_source',
-  'utm_medium',
-  'utm_campaign',
-  'utm_term',
-  'utm_content',
-] as const;
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'] as const;
 
 const EMPTY_UTM: UtmPayload = {
   utm_source: '',

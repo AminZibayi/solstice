@@ -1,13 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import {
-  formatArea,
-  formatNumber,
-  formatYear,
-  localizePath,
-  type Locale,
-} from '@/lib/i18n';
+import { formatArea, formatNumber, formatYear, type Locale, localizePath } from '@/lib/i18n';
 import { resolveImage } from '@/lib/media';
 
 type ProjectData = CollectionEntry<'projects'>['data'];
@@ -60,7 +54,11 @@ const statusStyle: Record<ProjectData['status'], string> = {
           formats={['webp']}
           fallbackFormat="webp"
           widths={compact ? [400, 640] : [400, 640, 960]}
-          sizes={compact ? '(max-width: 768px) 100vw, 33vw' : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'}
+          sizes={
+            compact
+              ? '(max-width: 768px) 100vw, 33vw'
+              : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'
+          }
           loading={eager ? 'eager' : 'lazy'}
           decoding={eager ? 'sync' : 'async'}
           class="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.04]"
@@ -106,7 +104,9 @@ const statusStyle: Record<ProjectData['status'], string> = {
     </p>
 
     <div class="mt-auto pt-5">
-      <div class="flex items-center justify-between gap-3 border-t border-line pt-4 text-xs text-muted">
+      <div
+        class="flex items-center justify-between gap-3 border-t border-line pt-4 text-xs text-muted"
+      >
         <dl class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
           <div class="flex items-center gap-1.5">
             <dt class="sr-only">{ui.project.area}</dt>
@@ -138,6 +138,7 @@ const statusStyle: Record<ProjectData['status'], string> = {
             fill="none"
             stroke="currentColor"
             stroke-width="1.5"
+            aria-hidden="true"
             class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
           >
             <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
@@ -149,13 +150,13 @@ const statusStyle: Record<ProjectData['status'], string> = {
 </article>
 
 <style>
-  .project-card-item {
-    view-transition-name: match-element;
-  }
+.project-card-item {
+  view-transition-name: match-element;
+}
 
-  @media (prefers-reduced-motion: reduce) {
-    .project-card-item {
-      view-transition-name: none;
-    }
+@media (prefers-reduced-motion: reduce) {
+  .project-card-item {
+    view-transition-name: none;
   }
+}
 </style>

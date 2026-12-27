@@ -1,0 +1,62 @@
+name: Solstice Quality CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    name: Lint, Types, Build, Links, E2E & Lighthouse
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Biome lint & format check
+        run: pnpm check:lint
+
+      - name: Astro & TypeScript check
+        run: pnpm check:types
+
+      - name: Production build (GitHub Pages base path)
+        env:
+          SITE_URL: https://aminzibayi.github.io
+          BASE_PATH: /solstice
+        run: pnpm build
+
+      - name: Mount /solstice root for offline link check
+        run: |
+          mkdir -p .lychee-root
+          ln -sfn "$PWD/dist" .lychee-root/solstice
+
+      - name: Check internal links & base paths (Lychee)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --root-dir .lychee-root 'dist/**/*.html'
+          fail: true
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Playwright E2E + Axe WCAG 2.2 AA
+        run: pnpm test:e2e
+
+      - name: Lighthouse CI budgets
+        run: pnpm test:lhci

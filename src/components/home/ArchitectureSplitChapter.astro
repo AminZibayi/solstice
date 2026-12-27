@@ -1,7 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
-import { resolveImage } from '@/lib/media';
 import type { Locale } from '@/lib/i18n';
+import { resolveImage } from '@/lib/media';
 
 interface Props {
   locale: Locale;
@@ -51,8 +51,12 @@ const img = resolveImage(data.image);
   </div>
 
   <!-- Giant scrubbed display word + centered monograph credits -->
-  <div class="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 py-24 sm:py-32 text-center space-y-6">
-    <p class="text-[11px] uppercase tracking-[0.26em] text-[var(--c-blush)] rtl:tracking-normal rtl:normal-case">
+  <div
+    class="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 py-24 sm:py-32 text-center space-y-6"
+  >
+    <p
+      class="text-[11px] uppercase tracking-[0.26em] text-[var(--c-blush)] rtl:tracking-normal rtl:normal-case"
+    >
       {data.eyebrow}
     </p>
 
@@ -65,7 +69,9 @@ const img = resolveImage(data.image);
       </p>
     </div>
 
-    <h2 class="font-display text-2xl sm:text-4xl text-[#FAF9F4] max-w-2xl mx-auto leading-tight rtl:leading-[1.4]">
+    <h2
+      class="font-display text-2xl sm:text-4xl text-[#FAF9F4] max-w-2xl mx-auto leading-tight rtl:leading-[1.4]"
+    >
       {data.headline}
     </h2>
 
@@ -73,7 +79,9 @@ const img = resolveImage(data.image);
       {data.body}
     </p>
 
-    <p class="text-xs uppercase tracking-[0.18em] text-[#FAF9F4]/78 rtl:tracking-normal rtl:normal-case">
+    <p
+      class="text-xs uppercase tracking-[0.18em] text-[#FAF9F4]/78 rtl:tracking-normal rtl:normal-case"
+    >
       {data.creditLine1} · {data.creditLine2}
     </p>
 
@@ -84,7 +92,14 @@ const img = resolveImage(data.image);
         class="inline-flex items-center gap-3 px-7 py-4 min-h-[48px] rounded-full bg-[#FAF9F4] text-[#17233B] text-xs font-medium uppercase tracking-[0.14em] hover:bg-[var(--c-blush)] hover:text-[#14050E] transition-colors cursor-pointer rtl:tracking-normal rtl:normal-case"
       >
         <span>{data.ctaLabel}</span>
-        <svg viewBox="0 0 16 16" class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <svg
+          viewBox="0 0 16 16"
+          class="w-4 h-4 rtl:rotate-180"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
           <path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>

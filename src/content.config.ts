@@ -45,13 +45,13 @@ const siteSettings = defineCollection({
         label: z.string(),
         href: z.string(),
         handle: z.string().optional(),
-      })
+      }),
     ),
     legal: z.array(
       z.object({
         label: z.union([z.string(), localizedString]),
         href: z.string(),
-      })
+      }),
     ),
     contact: z.object({
       formProvider: z.enum(['generic', 'formspree', 'web3forms', 'webhook']),
@@ -157,7 +157,7 @@ const projects = defineCollection({
         z.object({
           label: z.string(),
           value: z.string(),
-        })
+        }),
       )
       .default([]),
     summary: z.string(),
@@ -181,7 +181,7 @@ const floorPlans = defineCollection({
         code: z.string(),
         name: z.string(),
         area: z.number(),
-      })
+      }),
     ),
     hotspots: z.array(
       z.object({
@@ -190,7 +190,7 @@ const floorPlans = defineCollection({
         label: z.string(),
         projectSlug: z.string().optional(),
         detail: z.string(),
-      })
+      }),
     ),
   }),
 });

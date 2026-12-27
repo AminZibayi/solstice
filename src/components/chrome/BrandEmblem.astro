@@ -31,118 +31,137 @@ const cardinal = [0, 90, 180, 270];
   aria-hidden="true"
   class:list={['shrink-0 overflow-visible', className]}
 >
-  {
-    !isPersian && (
-      <defs>
-        <path
-          id={ringId}
-          d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"
-        />
-      </defs>
-    )
-  }
+  {!isPersian && (
+    <defs>
+      <path id={ringId} d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
+    </defs>
+  )}
 
   <!-- Rotating outer ring: Latin circular textPath OR authentic Persian astrolabe/sun-dial beaded compass ring -->
-  <g
-    data-spin-emblem={spinning ? '' : undefined}
-    style="transform-origin: 60px 60px;"
-  >
-    <circle cx="60" cy="60" r="56" stroke="currentColor" stroke-width={isPersian ? '1.15' : '0.9'} opacity={isPersian ? '0.68' : '0.32'} />
-    <circle cx="60" cy="60" r={isPersian ? '38' : '34'} stroke="currentColor" stroke-width={isPersian ? '1' : '0.9'} opacity={isPersian ? '0.58' : '0.28'} />
+  <g data-spin-emblem={spinning ? '' : undefined} style="transform-origin: 60px 60px;">
+    <circle
+      cx="60"
+      cy="60"
+      r="56"
+      stroke="currentColor"
+      stroke-width={isPersian ? '1.15' : '0.9'}
+      opacity={isPersian ? '0.68' : '0.32'}
+    />
+    <circle
+      cx="60"
+      cy="60"
+      r={isPersian ? '38' : '34'}
+      stroke="currentColor"
+      stroke-width={isPersian ? '1' : '0.9'}
+      opacity={isPersian ? '0.58' : '0.28'}
+    />
 
-    {
-      isPersian ? (
-        <g>
-          {/* Delicate 24-ray Persian astrolabe / solstice sun-dial ticks */}
-          {ticks.map((deg) => {
-            const isMajor = deg % 45 === 0;
-            const y1 = isMajor ? -54.5 : -52;
-            const y2 = isMajor ? -41.5 : -46;
-            return (
-              <line
-                x1="0"
-                y1={y1}
-                x2="0"
-                y2={y2}
-                stroke="currentColor"
-                stroke-width={isMajor ? '1.4' : '0.85'}
-                stroke-linecap="round"
-                opacity={isMajor ? '0.9' : '0.5'}
-                transform={`translate(60, 60) rotate(${deg})`}
-              />
-            );
-          })}
-          {/* Fine outer scalloped beads */}
-          {cardinal.map((deg) => (
-            <polygon
-              points="0,-49 2.6,-46 0,-43 -2.6,-46"
-              fill="currentColor"
-              opacity="0.95"
-              transform={`translate(60, 60) rotate(${deg + 45})`}
+    {isPersian ? (
+      <g>
+        {/* Delicate 24-ray Persian astrolabe / solstice sun-dial ticks */}
+        {ticks.map((deg) => {
+          const isMajor = deg % 45 === 0;
+          const y1 = isMajor ? -54.5 : -52;
+          const y2 = isMajor ? -41.5 : -46;
+          return (
+            <line
+              x1="0"
+              y1={y1}
+              x2="0"
+              y2={y2}
+              stroke="currentColor"
+              stroke-width={isMajor ? '1.4' : '0.85'}
+              stroke-linecap="round"
+              opacity={isMajor ? '0.9' : '0.5'}
+              transform={`translate(60, 60) rotate(${deg})`}
             />
-          ))}
-          <circle cx="60" cy="60" r="46" stroke="currentColor" stroke-width="0.7" stroke-dasharray="2.5 5.2" opacity="0.55" />
-        </g>
-      ) : (
-        <text
-          fill="currentColor"
-          font-size="8.6"
-          font-family="var(--font-body)"
-          font-weight="500"
-          letter-spacing="0.16em"
-          opacity="0.92"
-        >
-          <textPath href={`#${ringId}`} startOffset="0%">
-            {ringText} {ringText}
-          </textPath>
-        </text>
-      )
-    }
+          );
+        })}
+        {/* Fine outer scalloped beads */}
+        {cardinal.map((deg) => (
+          <polygon
+            points="0,-49 2.6,-46 0,-43 -2.6,-46"
+            fill="currentColor"
+            opacity="0.95"
+            transform={`translate(60, 60) rotate(${deg + 45})`}
+          />
+        ))}
+        <circle
+          cx="60"
+          cy="60"
+          r="46"
+          stroke="currentColor"
+          stroke-width="0.7"
+          stroke-dasharray="2.5 5.2"
+          opacity="0.55"
+        />
+      </g>
+    ) : (
+      <text
+        fill="currentColor"
+        font-size="8.6"
+        font-family="var(--font-body)"
+        font-weight="500"
+        letter-spacing="0.16em"
+        opacity="0.92"
+      >
+        <textPath href={`#${ringId}`} startOffset="0%">
+          {ringText} {ringText}
+        </textPath>
+      </text>
+    )}
   </g>
 
   <!-- Centered 8-point Persian Shamseh rosette (FA) or 4-petal lotus mark (EN) -->
   <g transform="translate(60, 60)">
-    {
-      isPersian ? (
-        <g>
-          {/* Classic geometric 8-point Girih / Shamseh seal (two interlaced rotated squares + inner pointed lotus) */}
-          <rect x="-17" y="-17" width="34" height="34" rx="1.5" stroke="currentColor" stroke-width="1.35" opacity="0.92" />
-          <rect
-            x="-17"
-            y="-17"
-            width="34"
-            height="34"
-            rx="1.5"
-            stroke="currentColor"
-            stroke-width="1.35"
-            opacity="0.92"
-            transform="rotate(45)"
-          />
-          <circle cx="0" cy="0" r="14.5" fill="currentColor" opacity="0.14" />
-          <path
-            d="M0 -13 C4 -6.5, 6.5 -4, 13 0 C6.5 4, 4 6.5, 0 13 C-4 6.5, -6.5 4, -13 0 C-6.5 -4, -4 -6.5, 0 -13 Z"
-            fill="currentColor"
-            opacity="0.88"
-          />
-          <circle cx="0" cy="0" r="3.6" fill="var(--c-canvas, #f3f3ec)" />
-          <circle cx="0" cy="0" r="1.5" fill="currentColor" />
-        </g>
-      ) : (
-        <g>
-          <path
-            d="M0 -18 C5.5 -9, 9 -5.5, 18 0 C9 5.5, 5.5 9, 0 18 C-5.5 9, -9 5.5, -18 0 C-9 -5.5, -5.5 -9, 0 -18 Z"
-            stroke="currentColor"
-            stroke-width="1.25"
-            fill="none"
-          />
-          <path
-            d="M0 -11 C3 -5.5, 5.5 -3, 11 0 C5.5 3, 3 5.5, 0 11 C-3 5.5, -5.5 3, -11 0 C-5.5 -3, -3 -5.5, 0 -11 Z"
-            fill="currentColor"
-            opacity="0.16"
-          />
-          <circle cx="0" cy="0" r="2.2" fill="currentColor" />
-        </g>
-      )
-    }
+    {isPersian ? (
+      <g>
+        {/* Classic geometric 8-point Girih / Shamseh seal (two interlaced rotated squares + inner pointed lotus) */}
+        <rect
+          x="-17"
+          y="-17"
+          width="34"
+          height="34"
+          rx="1.5"
+          stroke="currentColor"
+          stroke-width="1.35"
+          opacity="0.92"
+        />
+        <rect
+          x="-17"
+          y="-17"
+          width="34"
+          height="34"
+          rx="1.5"
+          stroke="currentColor"
+          stroke-width="1.35"
+          opacity="0.92"
+          transform="rotate(45)"
+        />
+        <circle cx="0" cy="0" r="14.5" fill="currentColor" opacity="0.14" />
+        <path
+          d="M0 -13 C4 -6.5, 6.5 -4, 13 0 C6.5 4, 4 6.5, 0 13 C-4 6.5, -6.5 4, -13 0 C-6.5 -4, -4 -6.5, 0 -13 Z"
+          fill="currentColor"
+          opacity="0.88"
+        />
+        <circle cx="0" cy="0" r="3.6" fill="var(--c-canvas, #f3f3ec)" />
+        <circle cx="0" cy="0" r="1.5" fill="currentColor" />
+      </g>
+    ) : (
+      <g>
+        <path
+          d="M0 -18 C5.5 -9, 9 -5.5, 18 0 C9 5.5, 5.5 9, 0 18 C-5.5 9, -9 5.5, -18 0 C-9 -5.5, -5.5 -9, 0 -18 Z"
+          stroke="currentColor"
+          stroke-width="1.25"
+          fill="none"
+        />
+        <path
+          d="M0 -11 C3 -5.5, 5.5 -3, 11 0 C5.5 3, 3 5.5, 0 11 C-3 5.5, -5.5 3, -11 0 C-5.5 -3, -3 -5.5, 0 -11 Z"
+          fill="currentColor"
+          opacity="0.16"
+        />
+        <circle cx="0" cy="0" r="2.2" fill="currentColor" />
+      </g>
+    )}
   </g>
 </svg>

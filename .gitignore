@@ -16,3 +16,9 @@ Thumbs.db
 # Temporary editor / CMS files
 .sveltia-tmp-*
 *.swp
+
+# Test, Lighthouse & link-check artifacts
+playwright-report/
+test-results/
+.lighthouseci/
+.lychee-root/

@@ -1,10 +1,10 @@
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CustomEase } from 'gsap/CustomEase';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { initTheme } from './theme';
-import { initReveals, type RevealHandles } from './reveals';
 import { initHorizontalStory } from './horizontal';
+import { initReveals, type RevealHandles } from './reveals';
+import { initTheme } from './theme';
 
 gsap.registerPlugin(ScrollTrigger, CustomEase);
 
@@ -34,35 +34,26 @@ function formatPercent(val: number, isFa: boolean): string {
  */
 function initHeaderTone(): () => void {
   const root = document.documentElement;
-  const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-site-header], [data-sundial]'));
+  const targets = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-site-header], [data-sundial]'),
+  );
   const surfaces = Array.from(document.querySelectorAll<HTMLElement>('[data-surface]'));
 
+  const getToneAtY = (probeY: number): 'light' | 'dark' => {
+    if (root.dataset.theme === 'dusk') return 'dark';
+    for (let i = surfaces.length - 1; i >= 0; i--) {
+      const rect = surfaces[i].getBoundingClientRect();
+      if (rect.top <= probeY && rect.bottom >= probeY) {
+        return surfaces[i].dataset.surface === 'dark' ? 'dark' : 'light';
+      }
+    }
+    return 'light';
+  };
+
   const update = () => {
-    const isDusk = root.dataset.theme === 'dusk';
     const scrolled = window.scrollY > 48;
-
-    let tone: 'light' | 'dark' = isDusk ? 'dark' : 'light';
-    if (!isDusk && surfaces.length) {
-      const probeY = 56;
-      for (const sec of surfaces) {
-        const rect = sec.getBoundingClientRect();
-        if (rect.top <= probeY && rect.bottom >= probeY) {
-          tone = sec.dataset.surface === 'dark' ? 'dark' : 'light';
-        }
-      }
-    }
-
-    // Separate probe for vertical edge rail midpoint
-    let railTone: 'light' | 'dark' = tone;
-    if (!isDusk && surfaces.length) {
-      const midY = window.innerHeight * 0.5;
-      for (const sec of surfaces) {
-        const rect = sec.getBoundingClientRect();
-        if (rect.top <= midY && rect.bottom >= midY) {
-          railTone = sec.dataset.surface === 'dark' ? 'dark' : 'light';
-        }
-      }
-    }
+    const tone = getToneAtY(48);
+    const railTone = getToneAtY(window.innerHeight * 0.5);
 
     targets.forEach((el) => {
       const isRail = el.hasAttribute('data-sundial');
@@ -271,11 +262,15 @@ function teardown(): void {
   activeLenis?.destroy();
   activeLenis = null;
 
-  ScrollTrigger.getAll().forEach((st) => st.kill());
+  ScrollTrigger.getAll().forEach((st) => {
+    st.kill();
+  });
 }
 
 function initLiveFlowerVideos(reducedMotion: boolean): () => void {
-  const videos = Array.from(document.querySelectorAll<HTMLVideoElement>('[data-live-flower-video]'));
+  const videos = Array.from(
+    document.querySelectorAll<HTMLVideoElement>('[data-live-flower-video]'),
+  );
   if (!videos.length) return () => {};
 
   if (reducedMotion || typeof IntersectionObserver === 'undefined') {
@@ -303,7 +298,9 @@ function initLiveFlowerVideos(reducedMotion: boolean): () => void {
     { rootMargin: '250px 0px', threshold: 0.01 },
   );
 
-  videos.forEach((v) => observer.observe(v));
+  videos.forEach((v) => {
+    observer.observe(v);
+  });
   return () => {
     observer.disconnect();
     videos.forEach((v) => {
@@ -351,7 +348,7 @@ export function initMotion(): void {
       autoRaf: false,
     });
 
-    activeLenis.on('scroll', (e: any) => {
+    activeLenis.on('scroll', (e: { velocity?: number }) => {
       ScrollTrigger.update();
       scrollVelocity = typeof e.velocity === 'number' ? Math.max(-40, Math.min(40, e.velocity)) : 0;
     });
@@ -389,7 +386,11 @@ export function initMotion(): void {
     else activeLenis?.start();
   };
   const mutationObserver = new MutationObserver(syncLenisWithDialogs);
-  mutationObserver.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['open'] });
+  mutationObserver.observe(document.body, {
+    attributes: true,
+    subtree: true,
+    attributeFilter: ['open'],
+  });
   signal.addEventListener('abort', () => mutationObserver.disconnect());
 
   if (document.fonts?.ready) {

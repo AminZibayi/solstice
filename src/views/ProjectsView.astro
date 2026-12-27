@@ -1,8 +1,8 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import ProjectFilters from '@/components/projects/ProjectFilters.astro';
 import ProjectCard from '@/components/projects/ProjectCard.astro';
+import ProjectFilters from '@/components/projects/ProjectFilters.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
 import { formatNumber, type Locale, withBase } from '@/lib/i18n';
 import { filterAndSortProjects } from '@/lib/projects';
 
@@ -27,7 +27,7 @@ const ui = uiEntry!.data as any;
 
 const sortedProjects = filterAndSortProjects(
   allEntries.map((e) => e.data),
-  { sort: 'newest' }
+  { sort: 'newest' },
 );
 
 // Derive unique filter options cleanly from real content
@@ -54,24 +54,16 @@ const statuses = Array.from(statusMap.entries()).map(([value, label]) => ({ valu
 const locations = Array.from(locationSet).sort((a, b) => a.localeCompare(b, locale));
 const bedroomOptions = Array.from(bedroomSet).sort((a, b) => a - b);
 
-const archiveMetricLabel =
-  locale === 'fa' ? 'اثر ثبت‌شده در آرشیو' : 'Works in archive';
+const archiveMetricLabel = locale === 'fa' ? 'اثر ثبت‌شده در آرشیو' : 'Works in archive';
 ---
 
-<BaseLayout
-  locale={locale}
-  title={pageData.seo.title}
-  description={pageData.seo.description}
->
+<BaseLayout locale={locale} title={pageData.seo.title} description={pageData.seo.description}>
   <!-- Editorial Portfolio Header -->
   <section
     data-surface="light"
     class="relative overflow-hidden bg-sky-soft/55 pt-32 pb-14 sm:pt-36 sm:pb-20 lg:pt-40"
   >
-    <div
-      class="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-      aria-hidden="true"
-    >
+    <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
       <img
         src={withBase('/botanicals/bougainvillea-right.webp')}
         alt=""
@@ -80,7 +72,7 @@ const archiveMetricLabel =
         loading="eager"
         decoding="async"
         class="botanical-sway-b absolute -top-10 -end-10 w-[clamp(160px,24vw,330px)] select-none opacity-80 rtl:scale-x-[-1] sm:-top-12 sm:-end-8 sm:opacity-90"
-      />
+      >
     </div>
     <div
       class="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-line"
@@ -93,7 +85,9 @@ const archiveMetricLabel =
           <p class="mb-4 text-xs font-medium uppercase tracking-[0.2em] text-muted rtl:normal-case">
             {pageData.eyebrow}
           </p>
-          <h1 class="font-display text-start text-[clamp(3rem,7.2vw,6.25rem)] leading-[0.9] font-normal text-ink rtl:leading-[1.2]">
+          <h1
+            class="font-display text-start text-[clamp(3rem,7.2vw,6.25rem)] leading-[0.9] font-normal text-ink rtl:leading-[1.2]"
+          >
             {pageData.title}
           </h1>
           {pageData.scriptAccent && (
@@ -107,7 +101,9 @@ const archiveMetricLabel =
           <p class="text-start text-base text-muted sm:text-[1.0625rem]">
             {pageData.subtitle}
           </p>
-          <div class="mt-5 inline-flex items-center gap-2.5 border-s-2 themed-border-accent ps-3.5 text-sm text-ink">
+          <div
+            class="mt-5 inline-flex items-center gap-2.5 border-s-2 themed-border-accent ps-3.5 text-sm text-ink"
+          >
             <span class="font-display text-3xl tabular-nums leading-none">
               {formatNumber(sortedProjects.length, locale)}
             </span>
@@ -131,18 +127,13 @@ const archiveMetricLabel =
 
   <!-- Project Archive Grid -->
   <section data-surface="light" class="bg-canvas py-12 sm:py-16 lg:py-20">
+    <h2 class="sr-only">
+      {locale === 'fa' ? 'فهرست آثار' : 'Project Archive'}
+    </h2>
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div
-        class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8"
-        data-projects-grid
-      >
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8" data-projects-grid>
         {sortedProjects.map((project, index) => (
-          <ProjectCard
-            project={project}
-            locale={locale}
-            ui={ui}
-            eager={index < 3}
-          />
+          <ProjectCard project={project} locale={locale} ui={ui} eager={index < 3} />
         ))}
       </div>
 
@@ -157,7 +148,14 @@ const archiveMetricLabel =
           class="arch-top mx-auto mb-6 flex h-20 w-16 items-center justify-center border border-line bg-sky-soft/60 text-ink"
           aria-hidden="true"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" class="h-6 w-6">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+            class="h-6 w-6"
+            aria-hidden="true"
+          >
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-4-4" stroke-linecap="round" />
           </svg>
@@ -181,250 +179,248 @@ const archiveMetricLabel =
 </BaseLayout>
 
 <style>
-  .themed-accent {
-    color: var(--c-plum);
-  }
-  .themed-border-accent {
-    border-color: var(--c-plum);
-  }
-  :global(:root[data-theme='dusk']) .themed-accent {
-    color: var(--c-blush);
-  }
-  :global(:root[data-theme='dusk']) .themed-border-accent {
-    border-color: var(--c-blush);
-  }
+.themed-accent {
+  color: var(--c-plum);
+}
+.themed-border-accent {
+  border-color: var(--c-plum);
+}
+:global(:root[data-theme="dusk"]) .themed-accent {
+  color: var(--c-blush);
+}
+:global(:root[data-theme="dusk"]) .themed-border-accent {
+  border-color: var(--c-blush);
+}
 </style>
 
 <script>
-  import { formatNumber } from '@/lib/i18n';
+import { formatNumber } from '@/lib/i18n';
 
-  interface FilterState {
-    type: string;
-    status: string;
-    location: string;
-    bed: string;
-    sort: string;
-  }
+interface FilterState {
+  type: string;
+  status: string;
+  location: string;
+  bed: string;
+  sort: string;
+}
 
-  function reorderNodes(container: HTMLElement, ordered: HTMLElement[]) {
-    const move =
-      'moveBefore' in Element.prototype
-        ? (node: HTMLElement) => (container as any).moveBefore(node, null)
-        : (node: HTMLElement) => container.append(node);
-    for (const node of ordered) move(node);
-  }
+function reorderNodes(container: HTMLElement, ordered: HTMLElement[]) {
+  const move =
+    'moveBefore' in Element.prototype
+      ? (node: HTMLElement) => (container as any).moveBefore(node, null)
+      : (node: HTMLElement) => container.append(node);
+  for (const node of ordered) move(node);
+}
 
-  function initProjectsPortfolio() {
-    const filterRoot = document.querySelector<HTMLElement>('[data-project-filters]');
-    const grid = document.querySelector<HTMLElement>('[data-projects-grid]');
-    const emptyState = document.querySelector<HTMLElement>('[data-projects-empty]');
-    if (!filterRoot || !grid) return;
-    if (filterRoot.dataset.bound === 'true') return;
-    filterRoot.dataset.bound = 'true';
+function initProjectsPortfolio() {
+  const filterRoot = document.querySelector<HTMLElement>('[data-project-filters]');
+  const grid = document.querySelector<HTMLElement>('[data-projects-grid]');
+  const emptyState = document.querySelector<HTMLElement>('[data-projects-empty]');
+  if (!filterRoot || !grid) return;
+  if (filterRoot.dataset.bound === 'true') return;
+  filterRoot.dataset.bound = 'true';
 
-    const locale = (filterRoot.dataset.locale === 'fa' ? 'fa' : 'en') as 'en' | 'fa';
-    const countTemplate = filterRoot.dataset.countTemplate || '{count}';
-    const countEl = filterRoot.querySelector<HTMLElement>('[data-filter-count]');
-    const resetBtn = filterRoot.querySelector<HTMLButtonElement>('[data-filter-reset]');
-    const resetInlineBtn = filterRoot.querySelector<HTMLButtonElement>('[data-filter-reset-inline]');
-    const emptyResetBtn = document.querySelector<HTMLButtonElement>('[data-empty-reset]');
-    const mobileToggle = filterRoot.querySelector<HTMLButtonElement>('[data-filters-toggle]');
-    const panel = filterRoot.querySelector<HTMLElement>('[data-filters-panel]');
-    const activeBadge = filterRoot.querySelector<HTMLElement>('[data-active-filter-badge]');
+  const locale = (filterRoot.dataset.locale === 'fa' ? 'fa' : 'en') as 'en' | 'fa';
+  const countTemplate = filterRoot.dataset.countTemplate || '{count}';
+  const countEl = filterRoot.querySelector<HTMLElement>('[data-filter-count]');
+  const resetBtn = filterRoot.querySelector<HTMLButtonElement>('[data-filter-reset]');
+  const resetInlineBtn = filterRoot.querySelector<HTMLButtonElement>('[data-filter-reset-inline]');
+  const emptyResetBtn = document.querySelector<HTMLButtonElement>('[data-empty-reset]');
+  const mobileToggle = filterRoot.querySelector<HTMLButtonElement>('[data-filters-toggle]');
+  const panel = filterRoot.querySelector<HTMLElement>('[data-filters-panel]');
+  const activeBadge = filterRoot.querySelector<HTMLElement>('[data-active-filter-badge]');
 
-    const selects = {
-      type: filterRoot.querySelector<HTMLSelectElement>('[data-filter-select="type"]'),
-      status: filterRoot.querySelector<HTMLSelectElement>('[data-filter-select="status"]'),
-      location: filterRoot.querySelector<HTMLSelectElement>('[data-filter-select="location"]'),
-      bed: filterRoot.querySelector<HTMLSelectElement>('[data-filter-select="bed"]'),
-      sort: filterRoot.querySelector<HTMLSelectElement>('[data-filter-select="sort"]'),
+  const selects = {
+    type: filterRoot.querySelector<HTMLSelectElement>('[data-filter-select="type"]'),
+    status: filterRoot.querySelector<HTMLSelectElement>('[data-filter-select="status"]'),
+    location: filterRoot.querySelector<HTMLSelectElement>('[data-filter-select="location"]'),
+    bed: filterRoot.querySelector<HTMLSelectElement>('[data-filter-select="bed"]'),
+    sort: filterRoot.querySelector<HTMLSelectElement>('[data-filter-select="sort"]'),
+  };
+  const typologyPills = Array.from(
+    filterRoot.querySelectorAll<HTMLButtonElement>('[data-filter-typology-pill]'),
+  );
+  const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-project-card]'));
+
+  const readStateFromUrl = (): FilterState => {
+    const params = new URLSearchParams(window.location.search);
+    return {
+      type: params.get('type') || '',
+      status: params.get('status') || '',
+      location: params.get('location') || '',
+      bed: params.get('bed') || '',
+      sort: params.get('sort') || 'newest',
     };
-    const typologyPills = Array.from(
-      filterRoot.querySelectorAll<HTMLButtonElement>('[data-filter-typology-pill]')
-    );
-    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-project-card]'));
+  };
 
-    const readStateFromUrl = (): FilterState => {
-      const params = new URLSearchParams(window.location.search);
-      return {
-        type: params.get('type') || '',
-        status: params.get('status') || '',
-        location: params.get('location') || '',
-        bed: params.get('bed') || '',
-        sort: params.get('sort') || 'newest',
-      };
-    };
-
-    const writeStateToUrl = (state: FilterState) => {
-      const url = new URL(window.location.href);
-      (['type', 'status', 'location', 'bed', 'sort'] as const).forEach((key) => {
-        const value = state[key];
-        if (!value || (key === 'sort' && value === 'newest')) {
-          url.searchParams.delete(key);
-        } else {
-          url.searchParams.set(key, value);
-        }
-      });
-      window.history.replaceState({}, '', url.toString());
-    };
-
-    const matchesState = (card: HTMLElement, state: FilterState): boolean => {
-      if (state.type && card.dataset.typology !== state.type) return false;
-      if (state.status && card.dataset.status !== state.status) return false;
-      if (
-        state.location &&
-        (card.dataset.location || '').toLowerCase() !== state.location.toLowerCase()
-      ) {
-        return false;
-      }
-      if (state.bed) {
-        const minBed = Number.parseInt(state.bed, 10);
-        const cardBeds = Number.parseInt(card.dataset.bedrooms || '0', 10);
-        if (!Number.isNaN(minBed) && minBed > 0) {
-          if (minBed >= 4 ? cardBeds < 4 : cardBeds !== minBed) return false;
-        }
-      }
-      return true;
-    };
-
-    const sortCards = (list: HTMLElement[], sortMode: string): HTMLElement[] => {
-      return [...list].sort((a, b) => {
-        const areaA = Number(a.dataset.area || 0);
-        const areaB = Number(b.dataset.area || 0);
-        const yearA = Number(a.dataset.year || 0);
-        const yearB = Number(b.dataset.year || 0);
-        const codeA = a.dataset.code || '';
-        const codeB = b.dataset.code || '';
-
-        if (sortMode === 'area-desc') return areaB - areaA || yearB - yearA;
-        if (sortMode === 'area-asc') return areaA - areaB || yearB - yearA;
-        return yearB - yearA || codeA.localeCompare(codeB);
-      });
-    };
-
-    const applyState = (state: FilterState, syncUrl = true, animate = false) => {
-      // Sync selects
-      if (selects.type) selects.type.value = state.type;
-      if (selects.status) selects.status.value = state.status;
-      if (selects.location) selects.location.value = state.location;
-      if (selects.bed) selects.bed.value = state.bed;
-      if (selects.sort) selects.sort.value = state.sort || 'newest';
-
-      // Sync pills
-      typologyPills.forEach((pill) => {
-        const val = pill.dataset.filterTypologyPill || '';
-        pill.setAttribute('aria-pressed', val === state.type ? 'true' : 'false');
-      });
-
-      const activeFilterCount = [state.type, state.status, state.location, state.bed].filter(
-        Boolean
-      ).length;
-      const hasAnyChange = activeFilterCount > 0 || (state.sort && state.sort !== 'newest');
-
-      if (resetBtn) {
-        resetBtn.classList.toggle('hidden', !hasAnyChange);
-        resetBtn.classList.toggle('inline-flex', Boolean(hasAnyChange));
-      }
-      if (resetInlineBtn) {
-        resetInlineBtn.classList.toggle('hidden', !hasAnyChange);
-        resetInlineBtn.classList.toggle('inline-flex', Boolean(hasAnyChange));
-      }
-      if (activeBadge) {
-        if (activeFilterCount > 0) {
-          activeBadge.textContent = formatNumber(activeFilterCount, locale);
-          activeBadge.classList.remove('hidden');
-          activeBadge.classList.add('inline-flex');
-        } else {
-          activeBadge.classList.add('hidden');
-          activeBadge.classList.remove('inline-flex');
-        }
-      }
-
-      const updateDom = () => {
-        const ordered = sortCards(cards, state.sort);
-        reorderNodes(grid, ordered);
-
-        let visibleCount = 0;
-        for (const card of ordered) {
-          const show = matchesState(card, state);
-          card.hidden = !show;
-          if (show) visibleCount += 1;
-        }
-
-        if (countEl) {
-          const oneTemplate = filterRoot.dataset.countTemplateOne || countTemplate.replace(/\bworks\b/i, 'work');
-          const tpl = visibleCount === 1 ? oneTemplate : countTemplate;
-          countEl.textContent = tpl.replace(
-            '{count}',
-            formatNumber(visibleCount, locale)
-          );
-        }
-
-        if (emptyState) {
-          emptyState.classList.toggle('hidden', visibleCount > 0);
-        }
-        grid.classList.toggle('hidden', visibleCount === 0);
-      };
-
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (animate && !prefersReduced && typeof (document as any).startViewTransition === 'function') {
-        (document as any).startViewTransition(updateDom);
+  const writeStateToUrl = (state: FilterState) => {
+    const url = new URL(window.location.href);
+    (['type', 'status', 'location', 'bed', 'sort'] as const).forEach((key) => {
+      const value = state[key];
+      if (!value || (key === 'sort' && value === 'newest')) {
+        url.searchParams.delete(key);
       } else {
-        updateDom();
+        url.searchParams.set(key, value);
+      }
+    });
+    window.history.replaceState({}, '', url.toString());
+  };
+
+  const matchesState = (card: HTMLElement, state: FilterState): boolean => {
+    if (state.type && card.dataset.typology !== state.type) return false;
+    if (state.status && card.dataset.status !== state.status) return false;
+    if (
+      state.location &&
+      (card.dataset.location || '').toLowerCase() !== state.location.toLowerCase()
+    ) {
+      return false;
+    }
+    if (state.bed) {
+      const minBed = Number.parseInt(state.bed, 10);
+      const cardBeds = Number.parseInt(card.dataset.bedrooms || '0', 10);
+      if (!Number.isNaN(minBed) && minBed > 0) {
+        if (minBed >= 4 ? cardBeds < 4 : cardBeds !== minBed) return false;
+      }
+    }
+    return true;
+  };
+
+  const sortCards = (list: HTMLElement[], sortMode: string): HTMLElement[] => {
+    return [...list].sort((a, b) => {
+      const areaA = Number(a.dataset.area || 0);
+      const areaB = Number(b.dataset.area || 0);
+      const yearA = Number(a.dataset.year || 0);
+      const yearB = Number(b.dataset.year || 0);
+      const codeA = a.dataset.code || '';
+      const codeB = b.dataset.code || '';
+
+      if (sortMode === 'area-desc') return areaB - areaA || yearB - yearA;
+      if (sortMode === 'area-asc') return areaA - areaB || yearB - yearA;
+      return yearB - yearA || codeA.localeCompare(codeB);
+    });
+  };
+
+  const applyState = (state: FilterState, syncUrl = true, animate = false) => {
+    // Sync selects
+    if (selects.type) selects.type.value = state.type;
+    if (selects.status) selects.status.value = state.status;
+    if (selects.location) selects.location.value = state.location;
+    if (selects.bed) selects.bed.value = state.bed;
+    if (selects.sort) selects.sort.value = state.sort || 'newest';
+
+    // Sync pills
+    typologyPills.forEach((pill) => {
+      const val = pill.dataset.filterTypologyPill || '';
+      pill.setAttribute('aria-pressed', val === state.type ? 'true' : 'false');
+    });
+
+    const activeFilterCount = [state.type, state.status, state.location, state.bed].filter(
+      Boolean,
+    ).length;
+    const hasAnyChange = activeFilterCount > 0 || (state.sort && state.sort !== 'newest');
+
+    if (resetBtn) {
+      resetBtn.classList.toggle('hidden', !hasAnyChange);
+      resetBtn.classList.toggle('inline-flex', Boolean(hasAnyChange));
+    }
+    if (resetInlineBtn) {
+      resetInlineBtn.classList.toggle('hidden', !hasAnyChange);
+      resetInlineBtn.classList.toggle('inline-flex', Boolean(hasAnyChange));
+    }
+    if (activeBadge) {
+      if (activeFilterCount > 0) {
+        activeBadge.textContent = formatNumber(activeFilterCount, locale);
+        activeBadge.classList.remove('hidden');
+        activeBadge.classList.add('inline-flex');
+      } else {
+        activeBadge.classList.add('hidden');
+        activeBadge.classList.remove('inline-flex');
+      }
+    }
+
+    const updateDom = () => {
+      const ordered = sortCards(cards, state.sort);
+      reorderNodes(grid, ordered);
+
+      let visibleCount = 0;
+      for (const card of ordered) {
+        const show = matchesState(card, state);
+        card.hidden = !show;
+        if (show) visibleCount += 1;
       }
 
-      if (syncUrl) writeStateToUrl(state);
+      if (countEl) {
+        const oneTemplate =
+          filterRoot.dataset.countTemplateOne || countTemplate.replace(/\bworks\b/i, 'work');
+        const tpl = visibleCount === 1 ? oneTemplate : countTemplate;
+        countEl.textContent = tpl.replace('{count}', formatNumber(visibleCount, locale));
+      }
+
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+      }
+      grid.classList.toggle('hidden', visibleCount === 0);
     };
 
-    const getCurrentStateFromControls = (): FilterState => ({
-      type: selects.type?.value || '',
-      status: selects.status?.value || '',
-      location: selects.location?.value || '',
-      bed: selects.bed?.value || '',
-      sort: selects.sort?.value || 'newest',
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (animate && !prefersReduced && typeof (document as any).startViewTransition === 'function') {
+      (document as any).startViewTransition(updateDom);
+    } else {
+      updateDom();
+    }
+
+    if (syncUrl) writeStateToUrl(state);
+  };
+
+  const getCurrentStateFromControls = (): FilterState => ({
+    type: selects.type?.value || '',
+    status: selects.status?.value || '',
+    location: selects.location?.value || '',
+    bed: selects.bed?.value || '',
+    sort: selects.sort?.value || 'newest',
+  });
+
+  const resetAll = () => {
+    applyState({ type: '', status: '', location: '', bed: '', sort: 'newest' }, true, true);
+  };
+
+  // Mobile filter drawer toggle
+  mobileToggle?.addEventListener('click', () => {
+    const expanded = mobileToggle.getAttribute('aria-expanded') === 'true';
+    mobileToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+    panel?.classList.toggle('hidden', expanded);
+    panel?.classList.toggle('flex', !expanded);
+  });
+
+  // Typology pills
+  typologyPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const state = getCurrentStateFromControls();
+      state.type = pill.dataset.filterTypologyPill || '';
+      applyState(state, true, true);
     });
+  });
 
-    const resetAll = () => {
-      applyState({ type: '', status: '', location: '', bed: '', sort: 'newest' }, true, true);
-    };
-
-    // Mobile filter drawer toggle
-    mobileToggle?.addEventListener('click', () => {
-      const expanded = mobileToggle.getAttribute('aria-expanded') === 'true';
-      mobileToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-      panel?.classList.toggle('hidden', expanded);
-      panel?.classList.toggle('flex', !expanded);
+  // Select controls
+  Object.values(selects).forEach((el) => {
+    el?.addEventListener('change', () => {
+      applyState(getCurrentStateFromControls(), true, true);
     });
+  });
 
-    // Typology pills
-    typologyPills.forEach((pill) => {
-      pill.addEventListener('click', () => {
-        const state = getCurrentStateFromControls();
-        state.type = pill.dataset.filterTypologyPill || '';
-        applyState(state, true, true);
-      });
-    });
+  resetBtn?.addEventListener('click', resetAll);
+  resetInlineBtn?.addEventListener('click', resetAll);
+  emptyResetBtn?.addEventListener('click', resetAll);
 
-    // Select controls
-    Object.values(selects).forEach((el) => {
-      el?.addEventListener('change', () => {
-        applyState(getCurrentStateFromControls(), true, true);
-      });
-    });
-
-    resetBtn?.addEventListener('click', resetAll);
-    resetInlineBtn?.addEventListener('click', resetAll);
-    emptyResetBtn?.addEventListener('click', resetAll);
-
-    // Sync on browser back/forward
-    window.addEventListener('popstate', () => {
-      applyState(readStateFromUrl(), false, false);
-    });
-
-    // Hydrate from deep link URL on load
+  // Sync on browser back/forward
+  window.addEventListener('popstate', () => {
     applyState(readStateFromUrl(), false, false);
-  }
+  });
 
-  initProjectsPortfolio();
-  document.addEventListener('astro:page-load', initProjectsPortfolio);
+  // Hydrate from deep link URL on load
+  applyState(readStateFromUrl(), false, false);
+}
+
+initProjectsPortfolio();
+document.addEventListener('astro:page-load', initProjectsPortfolio);
 </script>

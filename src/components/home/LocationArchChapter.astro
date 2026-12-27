@@ -1,8 +1,8 @@
 ---
 import { Picture } from 'astro:assets';
-import { resolveImage } from '@/lib/media';
 import BrandEmblem from '@/components/chrome/BrandEmblem.astro';
 import type { Locale } from '@/lib/i18n';
+import { resolveImage } from '@/lib/media';
 
 interface Slide {
   image: string;
@@ -45,41 +45,51 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
   class="relative z-20 -mt-[16svh] bg-[var(--c-sky)] text-[var(--c-ink)] arch-curtain pt-16 sm:pt-22 lg:pt-26 pb-16 sm:pb-24 lg:pb-28 overflow-x-clip"
 >
   <!-- Curved SVG textPath riding cleanly along the top arch rim -->
-  <div class="pointer-events-none absolute inset-x-0 top-1 sm:top-2 overflow-hidden flex justify-center" aria-hidden="true">
-    {
-      locale === 'fa' ? (
-        <p class="text-[11px] text-[var(--c-ink)]/75 tracking-normal text-center px-6 pt-2">
-          {data.arcText}
-        </p>
-      ) : (
-        <svg viewBox="0 0 1200 110" class="w-[116vw] max-w-[1500px] h-auto opacity-70" fill="none">
-          <defs>
-            <path id="location-rim-path" d="M 60,96 Q 600,6 1140,96" />
-          </defs>
-          <text
-            data-arch-textpath
-            fill="currentColor"
-            font-size="12.5"
-            font-family="var(--font-body)"
-            letter-spacing="0.24em"
-          >
-            <textPath href="#location-rim-path" startOffset="50%" text-anchor="middle">
-              {data.arcText}
-            </textPath>
-          </text>
-        </svg>
-      )
-    }
+  <div
+    class="pointer-events-none absolute inset-x-0 top-1 sm:top-2 overflow-hidden flex justify-center"
+    aria-hidden="true"
+  >
+    {locale === 'fa' ? (
+      <p class="text-[11px] text-[var(--c-ink)]/75 tracking-normal text-center px-6 pt-2">
+        {data.arcText}
+      </p>
+    ) : (
+      <svg
+        viewBox="0 0 1200 110"
+        aria-hidden="true"
+        class="w-[116vw] max-w-[1500px] h-auto opacity-70"
+        fill="none"
+      >
+        <defs>
+          <path id="location-rim-path" d="M 60,96 Q 600,6 1140,96" />
+        </defs>
+        <text
+          data-arch-textpath
+          fill="currentColor"
+          font-size="12.5"
+          font-family="var(--font-body)"
+          letter-spacing="0.24em"
+        >
+          <textPath href="#location-rim-path" startOffset="50%" text-anchor="middle">
+            {data.arcText}
+          </textPath>
+        </text>
+      </svg>
+    )}
   </div>
 
   <div class="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 pt-5 sm:pt-7">
     <!-- Monumental region display wordmark with spinning emblem (compact so arch photo appears immediately!) -->
     <div class="text-center space-y-2 mb-7 sm:mb-10">
-      <p class="text-[11px] uppercase tracking-[0.24em] text-[var(--c-ink)]/75 rtl:tracking-normal rtl:normal-case">
+      <p
+        class="text-[11px] uppercase tracking-[0.24em] text-[var(--c-ink)]/75 rtl:tracking-normal rtl:normal-case"
+      >
         {data.eyebrow}
       </p>
 
-      <h2 class="font-condensed-serif text-[clamp(2.5rem,6.6vw,6.2rem)] leading-[0.9] text-[var(--c-ink)] flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 rtl:leading-[1.2]">
+      <h2
+        class="font-condensed-serif text-[clamp(2.5rem,6.6vw,6.2rem)] leading-[0.9] text-[var(--c-ink)] flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 rtl:leading-[1.2]"
+      >
         <span>{locale === 'fa' ? 'تهران' : 'TEHRAN'}</span>
         <BrandEmblem
           size={58}
@@ -103,34 +113,37 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
           data-arch-reveal
           class="relative aspect-[4/4] sm:aspect-[16/11] w-full bg-[var(--c-sky-soft)] arch-top overflow-hidden"
         >
-          {
-            slidesWithImg.map((slide, idx) => (
-              <figure
-                data-location-slide={String(idx)}
-                data-meta={slide.meta}
-                data-active={idx === 0 ? 'true' : 'false'}
-                class="location-slide absolute inset-0 m-0 transition-opacity duration-700"
-              >
-                {slide.resolved && (
-                  <Picture
-                    src={slide.resolved}
-                    alt={slide.caption}
-                    formats={['webp']}
-                    fallbackFormat="webp"
-                    widths={[640, 960, 1280]}
-                    sizes="(max-width: 1024px) 100vw, 58vw"
-                    class="w-full h-full object-cover object-center"
-                  />
-                )}
-              </figure>
-            ))
-          }
+          {slidesWithImg.map((slide, idx) => (
+            <figure
+              data-location-slide={String(idx)}
+              data-meta={slide.meta}
+              data-active={idx === 0 ? 'true' : 'false'}
+              class="location-slide absolute inset-0 m-0 transition-opacity duration-700"
+            >
+              {slide.resolved && (
+                <Picture
+                  src={slide.resolved}
+                  alt={slide.caption}
+                  formats={['webp']}
+                  fallbackFormat="webp"
+                  widths={[640, 960, 1280]}
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  class="w-full h-full object-cover object-center"
+                />
+              )}
+            </figure>
+          ))}
         </div>
 
         <!-- Minimal < 1 — 3 > controls -->
-        <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[var(--c-ink)]/15 pt-4">
+        <div
+          class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[var(--c-ink)]/15 pt-4"
+        >
           <div class="space-y-0.5 max-w-md" aria-live="polite">
-            <p data-location-meta class="text-[11px] uppercase tracking-[0.18em] text-[var(--c-ink)]/70 rtl:tracking-normal rtl:normal-case">
+            <p
+              data-location-meta
+              class="text-[11px] uppercase tracking-[0.18em] text-[var(--c-ink)]/70 rtl:tracking-normal rtl:normal-case"
+            >
               {data.slides[0]?.meta}
             </p>
             <p data-location-caption class="text-sm text-[var(--c-ink)] leading-relaxed">
@@ -145,7 +158,14 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
               aria-label={locale === 'fa' ? 'قبلی' : 'Previous'}
               class="w-10 h-10 rounded-full border border-[var(--c-ink)]/25 inline-flex items-center justify-center hover:bg-[var(--c-plum)] hover:text-[var(--c-on-plum)] hover:border-[var(--c-plum)] transition-colors cursor-pointer"
             >
-              <svg viewBox="0 0 16 16" class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <svg
+                viewBox="0 0 16 16"
+                class="w-4 h-4 rtl:rotate-180"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
                 <path d="M10 3.5 5.5 8l4.5 4.5" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </button>
@@ -162,7 +182,14 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
               aria-label={locale === 'fa' ? 'بعدی' : 'Next'}
               class="w-10 h-10 rounded-full border border-[var(--c-ink)]/25 inline-flex items-center justify-center hover:bg-[var(--c-plum)] hover:text-[var(--c-on-plum)] hover:border-[var(--c-plum)] transition-colors cursor-pointer"
             >
-              <svg viewBox="0 0 16 16" class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <svg
+                viewBox="0 0 16 16"
+                class="w-4 h-4 rtl:rotate-180"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
                 <path d="M6 3.5 10.5 8 6 12.5" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </button>
@@ -172,7 +199,10 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
 
       <!-- Open-canvas editorial prose & quote (zero boxy cards!) -->
       <div class="lg:col-span-5 space-y-10">
-        <p data-split="lines" class="font-display text-3xl sm:text-4xl leading-[1.12] text-[var(--c-ink)] rtl:leading-[1.4]">
+        <p
+          data-split="lines"
+          class="font-display text-3xl sm:text-4xl leading-[1.12] text-[var(--c-ink)] rtl:leading-[1.4]"
+        >
           {data.headline}
         </p>
 
@@ -180,12 +210,21 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
           {data.body}
         </p>
 
-        <blockquote data-reveal data-reveal-delay="0.1" class="border-s border-[var(--c-ink)]/35 ps-6 space-y-4">
-          <p class="font-display italic text-2xl sm:text-3xl leading-[1.3] text-[var(--c-ink)] rtl:leading-[1.55]">
+        <blockquote
+          data-reveal
+          data-reveal-delay="0.1"
+          class="border-s border-[var(--c-ink)]/35 ps-6 space-y-4"
+        >
+          <p
+            class="font-display italic text-2xl sm:text-3xl leading-[1.3] text-[var(--c-ink)] rtl:leading-[1.55]"
+          >
             “{data.quote}”
           </p>
-          <footer class="text-xs uppercase tracking-[0.16em] text-[var(--c-ink)]/75 rtl:tracking-normal rtl:normal-case">
-            <span class="font-medium text-[var(--c-ink)]">{data.quoteAuthor}</span> — {data.quoteRole}
+          <footer
+            class="text-xs uppercase tracking-[0.16em] text-[var(--c-ink)]/75 rtl:tracking-normal rtl:normal-case"
+          >
+            <span class="font-medium text-[var(--c-ink)]">{data.quoteAuthor}</span> —
+            {data.quoteRole}
           </footer>
         </blockquote>
       </div>
@@ -194,45 +233,45 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
 </section>
 
 <style>
-  .location-slide {
-    opacity: 0;
-    pointer-events: none;
-  }
-  .location-slide[data-active='true'] {
-    opacity: 1;
-    pointer-events: auto;
-  }
+.location-slide {
+  opacity: 0;
+  pointer-events: none;
+}
+.location-slide[data-active="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
 </style>
 
 <script is:inline>
-  (() => {
-    const isFa = document.documentElement.lang === 'fa';
-    const faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-    const fmt = (n) => (isFa ? String(n).replace(/\d/g, (d) => faDigits[Number(d)] || d) : String(n));
+(() => {
+  const isFa = document.documentElement.lang === 'fa';
+  const faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+  const fmt = (n) => (isFa ? String(n).replace(/\d/g, (d) => faDigits[Number(d)] || d) : String(n));
 
-    document.querySelectorAll('[data-location-arch]').forEach((section) => {
-      const slides = Array.from(section.querySelectorAll('[data-location-slide]'));
-      const prev = section.querySelector('[data-location-prev]');
-      const next = section.querySelector('[data-location-next]');
-      const idxEl = section.querySelector('[data-location-index]');
-      const metaEl = section.querySelector('[data-location-meta]');
-      const capEl = section.querySelector('[data-location-caption]');
-      let cur = 0;
+  document.querySelectorAll('[data-location-arch]').forEach((section) => {
+    const slides = Array.from(section.querySelectorAll('[data-location-slide]'));
+    const prev = section.querySelector('[data-location-prev]');
+    const next = section.querySelector('[data-location-next]');
+    const idxEl = section.querySelector('[data-location-index]');
+    const metaEl = section.querySelector('[data-location-meta]');
+    const capEl = section.querySelector('[data-location-caption]');
+    let cur = 0;
 
-      const metaData = slides.map((s) => s.querySelector('img')?.alt || '');
-      const metaLabels = slides.map((s) => s.dataset.meta || '');
-      const show = (nextIdx) => {
-        cur = (nextIdx + slides.length) % slides.length;
-        slides.forEach((s, i) => {
-          s.dataset.active = i === cur ? 'true' : 'false';
-        });
-        if (idxEl) idxEl.textContent = fmt(cur + 1);
-        if (metaEl && metaLabels[cur]) metaEl.textContent = metaLabels[cur];
-        if (capEl && metaData[cur]) capEl.textContent = metaData[cur];
-      };
+    const metaData = slides.map((s) => s.querySelector('img')?.alt || '');
+    const metaLabels = slides.map((s) => s.dataset.meta || '');
+    const show = (nextIdx) => {
+      cur = (nextIdx + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        s.dataset.active = i === cur ? 'true' : 'false';
+      });
+      if (idxEl) idxEl.textContent = fmt(cur + 1);
+      if (metaEl && metaLabels[cur]) metaEl.textContent = metaLabels[cur];
+      if (capEl && metaData[cur]) capEl.textContent = metaData[cur];
+    };
 
-      prev?.addEventListener('click', () => show(cur - 1));
-      next?.addEventListener('click', () => show(cur + 1));
-    });
-  })();
+    prev?.addEventListener('click', () => show(cur - 1));
+    next?.addEventListener('click', () => show(cur + 1));
+  });
+})();
 </script>

@@ -3,12 +3,20 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@12.21.0",
   "description": "Bilingual (EN/FA) contemporary architectural monograph and white-label template built with Astro 7, Tailwind CSS 4, GSAP, Lenis, and Sveltia CMS.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "check:lint": "biome check .",
+    "check:fix": "biome check --write .",
+    "check:types": "astro check",
+    "test:e2e": "playwright test",
+    "test:e2e:update": "playwright test --update-snapshots",
+    "test:lhci": "lhci autorun",
+    "ci": "pnpm check:lint && pnpm check:types && pnpm build && pnpm test:e2e",
     "astro": "astro"
   },
   "dependencies": {
@@ -28,6 +36,13 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.8",
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.12",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@lhci/cli": "^0.18.0",
+    "@playwright/test": "^1.66.1",
+    "lefthook": "^2.3.3",
     "typescript": "^5.9.3"
   }
 }
