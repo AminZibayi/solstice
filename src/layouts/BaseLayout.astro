@@ -247,6 +247,23 @@ const structuredData = noindex
       } catch {}
     })();
     </script>
+
+    {showPreloader && theme.preloader.enabled && (
+      <script is:inline>
+        (() => { const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; if
+        (reduced) return; let seen = false; try { seen =
+        sessionStorage.getItem('solstice_preloader_v3') === '1'; } catch {}
+        document.documentElement.dataset.preloading = seen ? 'short' : 'intro'; })();
+      </script>
+    )}
+
+    <noscript>
+      <style>
+      [data-preloader] {
+        display: none !important;
+      }
+      </style>
+    </noscript>
   </head>
 
   <body
@@ -262,7 +279,6 @@ const structuredData = noindex
         monogram={site.monogram}
         subtitle={ui.preloader.subtitle}
         skipLabel={ui.preloader.skipLabel}
-        durationMs={theme.preloader.durationMs}
         enabled={theme.preloader.enabled}
       />
     )}

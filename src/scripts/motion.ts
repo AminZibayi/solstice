@@ -19,6 +19,9 @@ gsap.registerPlugin(ScrollTrigger, CustomEase);
 CustomEase.create('loaderEase', '0.76, 0, 0.24, 1');
 CustomEase.create('archEase', '0.22, 1, 0.36, 1');
 CustomEase.create('editorialOut', '0.25, 1, 0.5, 1');
+CustomEase.create('diveIn', '0.6, 0, 0, 1');
+CustomEase.create('eraInOut', '0.75, 0, 0.25, 1');
+CustomEase.create('eraOut', '0.25, 1, 0.5, 1');
 
 interface HeaderToneController {
   sync: (scrollY?: number, force?: boolean) => void;
@@ -33,6 +36,8 @@ let cleanupHorizontal: (() => void) | null = null;
 let sunDialController: SunDialController | null = null;
 let headerToneController: HeaderToneController | null = null;
 let globalAbort: AbortController | null = null;
+let preloaderCleanup: (() => void) | null = null;
+let preloaderLocked = false;
 
 /**
  * Adaptive corner chrome tone detector for `[data-site-header]`.
@@ -254,7 +259,210 @@ function initInquiryTriggers(signal: AbortSignal): void {
   );
 }
 
+/**
+ * Synchronous anti-FOUC preloader: concentric arch portal bloom synced to Hero scale-in.
+ * The veil itself is painted before first paint via `:root[data-preloading]`; this drives its exit.
+ */
+function runPreloaderBloom(): void {
+  const root = document.documentElement;
+  const mode = root.dataset.preloading;
+  const preloader = document.getElementById('solstice-preloader');
+
+  if (!preloader || !mode) {
+    if (mode) delete root.dataset.preloading;
+    preloaderLocked = false;
+    return;
+  }
+
+  preloaderLocked = true;
+  activeLenis?.stop();
+
+  const heroMedia = document.querySelector<HTMLElement>('[data-hero-media]');
+  if (heroMedia) {
+    gsap.set(heroMedia, { scale: 0.78, transformOrigin: 'center top' });
+  }
+
+  const cutout = preloader.querySelector<SVGRectElement>('[data-portal-cutout]');
+  const ring1 = preloader.querySelector<SVGRectElement>('[data-petal-ring="1"]');
+  const ring2 = preloader.querySelector<SVGRectElement>('[data-petal-ring="2"]');
+  const track = preloader.querySelector<HTMLElement>('[data-preloader-track]');
+  const ui = preloader.querySelector<HTMLElement>('[data-preloader-ui]');
+  const skipBtn = preloader.querySelector<HTMLElement>('[data-preloader-skip]');
+  const isIntro = mode === 'intro';
+
+  let finished = false;
+  let cancelled = false;
+  let tl: gsap.core.Timeline | null = null;
+  let phase3Tween: gsap.core.Timeline | null = null;
+  let readyTimer: number | null = null;
+  let heroRevealed = false;
+
+  const dispatchHeroReveal = () => {
+    if (heroRevealed) return;
+    heroRevealed = true;
+    window.dispatchEvent(new CustomEvent('solstice:hero-reveal'));
+  };
+
+  const cleanup = () => {
+    if (readyTimer !== null) {
+      window.clearTimeout(readyTimer);
+      readyTimer = null;
+    }
+    window.removeEventListener('keydown', onKeyDown);
+    skipBtn?.removeEventListener('click', skip);
+    tl?.kill();
+    tl = null;
+    phase3Tween = null;
+    preloaderCleanup = null;
+  };
+
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    cleanup();
+
+    try {
+      sessionStorage.setItem('solstice_preloader_v3', '1');
+    } catch {}
+
+    delete root.dataset.preloading;
+    preloader.remove();
+    preloaderLocked = false;
+
+    dispatchHeroReveal();
+    window.dispatchEvent(new CustomEvent('solstice:preloader-done'));
+
+    activeLenis?.start();
+    ScrollTrigger.refresh();
+  };
+
+  const skip = () => {
+    if (finished) return;
+    if (tl) {
+      tl.progress(1);
+    }
+    finish();
+  };
+
+  function onKeyDown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      skip();
+    }
+  }
+
+  window.addEventListener('keydown', onKeyDown);
+  skipBtn?.addEventListener('click', skip);
+
+  preloaderCleanup = () => {
+    cancelled = true;
+    cleanup();
+    preloaderLocked = false;
+  };
+
+  // Raycast readiness (fonts + eager hero decode) capped at 1100ms so slow networks never stall
+  const fontsReady = document.fonts?.ready ?? Promise.resolve();
+  const heroImg = document.querySelector<HTMLImageElement>('[data-hero-media] img');
+  const heroImgDecode =
+    heroImg && typeof heroImg.decode === 'function'
+      ? heroImg.decode().catch(() => {})
+      : Promise.resolve();
+
+  const readinessTimeout = new Promise<void>((resolve) => {
+    readyTimer = window.setTimeout(resolve, 1100);
+  });
+
+  void Promise.race([Promise.all([fontsReady, heroImgDecode]), readinessTimeout]).then(() => {
+    if (cancelled || finished) return;
+    if (readyTimer !== null) {
+      window.clearTimeout(readyTimer);
+      readyTimer = null;
+    }
+
+    const proxy = { w: 288, y: 720 };
+
+    const applyPortal = () => {
+      const half = proxy.w / 2;
+      if (cutout) {
+        cutout.setAttribute('x', String(600 - half));
+        cutout.setAttribute('y', String(proxy.y));
+        cutout.setAttribute('width', String(proxy.w));
+        cutout.setAttribute('rx', String(half));
+        cutout.setAttribute('ry', String(half));
+      }
+      if (ring1) {
+        ring1.setAttribute('x', String(600 - half - 8));
+        ring1.setAttribute('y', String(proxy.y - 8));
+        ring1.setAttribute('width', String(proxy.w + 16));
+        ring1.setAttribute('rx', String(half + 8));
+        ring1.setAttribute('ry', String(half + 8));
+      }
+      if (ring2) {
+        ring2.setAttribute('x', String(600 - half - 26));
+        ring2.setAttribute('y', String(proxy.y - 20));
+        ring2.setAttribute('width', String(proxy.w + 52));
+        ring2.setAttribute('rx', String(half + 26));
+        ring2.setAttribute('ry', String(half + 26));
+      }
+    };
+
+    applyPortal();
+
+    tl = gsap.timeline({ onComplete: finish });
+
+    // Phase 1 (Intro only): vertical solar track fills, then UI recedes
+    if (isIntro) {
+      if (track) {
+        track.style.scale = 'none';
+        tl.fromTo(track, { scaleY: 0 }, { scaleY: 1, duration: 0.95, ease: 'loaderEase' }, 0);
+      }
+      if (ui) {
+        tl.to(ui, { opacity: 0, y: -24, duration: 0.38, ease: 'power2.in' }, 0.95);
+      }
+    }
+
+    // Phase 2: arch rise begins as the track completes, overlapping the UI fade
+    tl.to(
+      proxy,
+      {
+        w: 432,
+        y: 108,
+        duration: 0.78,
+        ease: 'eraInOut',
+        onUpdate: applyPortal,
+      },
+      isIntro ? 0.95 : 0,
+    );
+
+    // Phase 3: portal bloom + hero scale-in (overlapping by 0.1s)
+    phase3Tween = tl.to(
+      proxy,
+      {
+        w: 1780,
+        y: -640,
+        duration: 1.05,
+        ease: 'diveIn',
+        onUpdate: () => {
+          applyPortal();
+          if (phase3Tween && phase3Tween.progress() >= 0.35) {
+            dispatchHeroReveal();
+          }
+        },
+      },
+      '-=0.1',
+    );
+
+    if (heroMedia) {
+      tl.to(heroMedia, { scale: 1, duration: 1.0, ease: 'eraOut' }, '<');
+    }
+  });
+}
+
 function teardown(): void {
+  preloaderCleanup?.();
+  preloaderCleanup = null;
+  preloaderLocked = false;
+
   globalAbort?.abort();
   globalAbort = null;
 
@@ -498,6 +706,13 @@ export function initMotion(): void {
     gsap.ticker.lagSmoothing(0);
   }
 
+  if (reducedMotion) {
+    delete document.documentElement.dataset.preloading;
+    preloaderLocked = false;
+  } else {
+    runPreloaderBloom();
+  }
+
   // Defer scroll-reveal setup & conditional horizontal chunk off the critical initial frame to slash TBT
   scheduleIdle(() => {
     if (signal.aborted) return;
@@ -524,7 +739,7 @@ export function initMotion(): void {
   // Stop Lenis when a modal dialog opens, resume on close
   const syncLenisWithDialogs = () => {
     const anyOpen = Boolean(document.querySelector('dialog[open]'));
-    if (anyOpen) activeLenis?.stop();
+    if (anyOpen || preloaderLocked) activeLenis?.stop();
     else activeLenis?.start();
   };
   const mutationObserver = new MutationObserver(syncLenisWithDialogs);

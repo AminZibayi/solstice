@@ -26,6 +26,7 @@ function makeVisible(el: HTMLElement): void {
 
 export function initReveals(reducedMotion: boolean): RevealHandles {
   const splits: SplitText[] = [];
+  const heroWaitCancels: Array<() => void> = [];
   const ctx = gsap.context(() => {
     const rtl = isDocumentRTL();
 
@@ -84,7 +85,35 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       });
 
       if (media) {
-        tl.fromTo(media, { scale: 1, yPercent: 0 }, { scale: 1.12, yPercent: 5, ease: 'none' }, 0);
+        const attachHeroMedia = () => {
+          tl.fromTo(
+            media,
+            { scale: 1, yPercent: 0 },
+            { scale: 1.12, yPercent: 5, ease: 'none' },
+            0,
+          );
+        };
+        const preloading = document.documentElement.dataset.preloading;
+        if (preloading === 'intro' || preloading === 'short') {
+          // Preloader owns [data-hero-media] scale until its bloom completes; hand off afterward
+          let attached = false;
+          let fallbackTimer = 0;
+          const cleanupWait = () => {
+            window.clearTimeout(fallbackTimer);
+            window.removeEventListener('solstice:preloader-done', onPreloaderDone);
+          };
+          function onPreloaderDone(): void {
+            if (attached) return;
+            attached = true;
+            cleanupWait();
+            attachHeroMedia();
+          }
+          fallbackTimer = window.setTimeout(onPreloaderDone, 4500);
+          window.addEventListener('solstice:preloader-done', onPreloaderDone, { once: true });
+          heroWaitCancels.push(cleanupWait);
+        } else {
+          attachHeroMedia();
+        }
       }
       if (titleGroup) {
         tl.fromTo(
@@ -504,6 +533,10 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
     splits,
     cleanup() {
       observer?.disconnect();
+      heroWaitCancels.forEach((cancel) => {
+        cancel();
+      });
+      heroWaitCancels.length = 0;
       splits.forEach((s) => {
         try {
           s.revert();
