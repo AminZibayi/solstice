@@ -189,10 +189,16 @@ const initialValueText = `${initialDigits}${pctUnit}`;
 }
 
 .sundial-root[data-visible="true"],
-.sundial-root:hover,
-.sundial-root:focus-within {
+.sundial-root:has(:focus-visible) {
   opacity: 1;
   transition: opacity 220ms var(--ease-editorial);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sundial-root:hover {
+    opacity: 1;
+    transition: opacity 220ms var(--ease-editorial);
+  }
 }
 
 :global(:root[dir="rtl"]) .sundial-root {
