@@ -240,6 +240,15 @@ test('SunDialProgress hides native scrollbar, auto-fades at load/idle/footer, an
     await page.waitForTimeout(300);
     const hoverOpacity = await sundial.evaluate((el) => window.getComputedStyle(el).opacity);
     expect(hoverOpacity).toBe('1');
+
+    // Clicking the top button and moving the pointer away must fade back to hidden at top
+    await sundial.locator('[data-sundial-top]').click();
+    await page.mouse.move(10, 10);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(10);
+    await expect(sundial).toHaveAttribute('data-visible', 'false');
+    await expect
+      .poll(() => sundial.evaluate((el) => Number.parseFloat(window.getComputedStyle(el).opacity)))
+      .toBe(0);
   }
 });
 
