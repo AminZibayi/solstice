@@ -63,6 +63,7 @@ const MIN_SCROLLABLE_PX = 8;
 const TICK_SNAP_TOLERANCE_PX = 7;
 const DRAG_THRESHOLD_PX = 3;
 const FALLBACK_TRACK_HEIGHT = 152;
+const SHOW_PROGRESS_THRESHOLD = 0.035;
 const IDLE_FADE_MS = 2200;
 const FOOTER_CLEARANCE_PX = 64;
 
@@ -238,9 +239,11 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
 
   const syncVisibility = (force = false) => {
     const isInteracting = isRootHovered || isRootFocused || isDragging || isClickAwake;
+    const pastTopThreshold = currentProgress >= SHOW_PROGRESS_THRESHOLD;
     const visible =
       isScrollable &&
-      (isInteracting || (hasScrolledSinceLoad && isScrollActive && !isFooterReached));
+      (isInteracting ||
+        (hasScrolledSinceLoad && isScrollActive && pastTopThreshold && !isFooterReached));
 
     if (isFooterReached !== lastFooterNear || force) {
       const footerVal = isFooterReached ? 'true' : 'false';
@@ -463,7 +466,13 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
     }
 
     const movedByUser = hasInitialized && Math.abs(scrollY - lastRenderedScrollY) >= 0.5;
-    if (movedByUser) {
+
+    lastRenderedProgress = progress;
+    lastRenderedScrollY = scrollY;
+    currentProgress = progress;
+    currentScrollY = scrollY;
+
+    if (movedByUser && progress >= SHOW_PROGRESS_THRESHOLD) {
       markScrollActivity();
     }
 
@@ -471,11 +480,6 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
       cachedFooterTop !== null &&
       scrollY + cachedViewportHeight - FOOTER_CLEARANCE_PX >= cachedFooterTop;
     syncVisibility(force);
-
-    lastRenderedProgress = progress;
-    lastRenderedScrollY = scrollY;
-    currentProgress = progress;
-    currentScrollY = scrollY;
 
     const displayPct = progressToDisplayPercent(progress);
     const atTop = progress <= 0.01;

@@ -207,6 +207,11 @@ test('SunDialProgress hides native scrollbar, auto-fades at load/idle/footer, an
   // Faded on initial page load before scrolling
   await expect(sundial).toHaveAttribute('data-visible', 'false');
 
+  // Remains hidden below the 3.5% scroll threshold
+  await scrollInstantToRatio(page, 0.02);
+  await page.waitForTimeout(150);
+  await expect(sundial).toHaveAttribute('data-visible', 'false');
+
   // Wakes on scroll inside #chapter-story and #chapter-facts
   await page.locator('#chapter-story').scrollIntoViewIfNeeded();
   await page.waitForTimeout(350);
