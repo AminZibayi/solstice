@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { initReveals, type RevealHandles } from './reveals';
 import { initSunDialController, type SunDialController } from './sundial';
+import { initTextChoreography } from './text-choreography';
 import {
   getTheme,
   initTheme,
@@ -32,6 +33,7 @@ interface HeaderToneController {
 let activeLenis: Lenis | null = null;
 let tickerCb: ((time: number, deltaTime: number) => void) | null = null;
 let cleanupReveals: RevealHandles | null = null;
+let cleanupText: (() => void) | null = null;
 let cleanupHorizontal: (() => void) | null = null;
 let sunDialController: SunDialController | null = null;
 let headerToneController: HeaderToneController | null = null;
@@ -478,6 +480,9 @@ function teardown(): void {
   cleanupReveals?.cleanup();
   cleanupReveals = null;
 
+  cleanupText?.();
+  cleanupText = null;
+
   if (tickerCb) {
     gsap.ticker.remove(tickerCb);
     tickerCb = null;
@@ -713,11 +718,15 @@ export function initMotion(): void {
     runPreloaderBloom();
   }
 
-  // Defer scroll-reveal setup & conditional horizontal chunk off the critical initial frame to slash TBT
-  scheduleIdle(() => {
-    if (signal.aborted) return;
+  // Register scroll-reveal + text choreography immediately on boot (no 600ms idle pop-in);
+  // only the heavy horizontal-story chunk stays deferred off the critical frame.
+  if (!signal.aborted) {
     cleanupReveals = initReveals(reducedMotion);
-    if (document.querySelector('[data-horizontal-chapter]')) {
+    cleanupText = initTextChoreography(reducedMotion);
+  }
+  if (document.querySelector('[data-horizontal-chapter]')) {
+    scheduleIdle(() => {
+      if (signal.aborted) return;
       import('./horizontal')
         .then(({ initHorizontalStory }) => {
           if (!signal.aborted) {
@@ -725,8 +734,8 @@ export function initMotion(): void {
           }
         })
         .catch(() => {});
-    }
-  }, 600);
+    }, 600);
+  }
 
   // Mount tone and SunDial controllers AFTER ScrollTrigger pin-spacers are created
   headerToneController = initHeaderTone(() => activeLenis);

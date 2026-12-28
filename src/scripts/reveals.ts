@@ -33,7 +33,7 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
     if (reducedMotion) {
       document
         .querySelectorAll<HTMLElement>(
-          '[data-split], [data-reveal], [data-arch-reveal], [data-parallax], [data-split-slit], [data-botanical-parallax]',
+          '[data-reveal], [data-arch-reveal], [data-parallax], [data-split-slit], [data-botanical-parallax]',
         )
         .forEach((el) => {
           makeVisible(el);
@@ -212,71 +212,7 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       }
     });
 
-    // 2. Persian-safe Typography Reveals (SplitText for below-fold; non-blocking immediate settle for hero LCP!)
-    document.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
-      const requested = el.dataset.split || 'lines';
-      const mode: 'lines' | 'words' = !rtl && requested === 'words' ? 'words' : 'lines';
-      const immediate = el.dataset.splitImmediate === 'true';
-
-      if (immediate) {
-        el.style.opacity = '1';
-        gsap.fromTo(
-          el,
-          { y: 14 },
-          {
-            y: 0,
-            duration: 0.72,
-            ease: 'power3.out',
-            clearProps: 'transform',
-          },
-        );
-        return;
-      }
-
-      const fallbackTimer = window.setTimeout(() => {
-        makeVisible(el);
-      }, 3800);
-
-      try {
-        const split = SplitText.create(el, {
-          type: mode,
-          mask: mode === 'lines' ? 'lines' : undefined,
-          aria: 'none',
-          autoSplit: true,
-          onSplit(self) {
-            const targets = mode === 'words' && self.words.length ? self.words : self.lines;
-            if (!targets.length) {
-              makeVisible(el);
-              window.clearTimeout(fallbackTimer);
-              return;
-            }
-
-            gsap.fromTo(
-              targets,
-              { yPercent: 105, opacity: 0.001 },
-              {
-                yPercent: 0,
-                opacity: 1,
-                duration: 0.85,
-                ease: 'power3.out',
-                stagger: mode === 'words' ? 0.04 : 0.075,
-                clearProps: 'transform,opacity',
-                scrollTrigger: {
-                  trigger: el,
-                  start: 'top 90%',
-                  once: true,
-                  onEnter: () => window.clearTimeout(fallbackTimer),
-                },
-              },
-            );
-          },
-        });
-        splits.push(split);
-      } catch {
-        window.clearTimeout(fallbackTimer);
-        makeVisible(el);
-      }
-    });
+    // 2. Typography reveals ([data-split] / [data-text]) are owned by text-choreography.ts
 
     // 3. Fade/rise editorial reveals
     document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
@@ -548,7 +484,7 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
       : null;
 
   if (!reducedMotion && observer) {
-    document.querySelectorAll<HTMLElement>('[data-reveal], [data-split]').forEach((el) => {
+    document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
       observer.observe(el);
     });
   }

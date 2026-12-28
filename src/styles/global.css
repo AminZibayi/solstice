@@ -185,6 +185,12 @@ body {
   letter-spacing: 0;
 }
 
+/* 3D depth stage for the ERA text grammars (rotateX / rotateY splits) */
+[data-text="h"],
+[data-text="a"] {
+  perspective: 900px;
+}
+
 /* Signature architectural arch masks */
 .arch-top {
   border-top-left-radius: 999px;
