@@ -42,7 +42,7 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
   data-surface="light"
   data-location-arch
   data-arch-curtain
-  class="relative z-20 -mt-[16svh] bg-[var(--c-sky)] text-[var(--c-ink)] arch-curtain pt-20 sm:pt-28 lg:pt-32 pb-16 sm:pb-24 lg:pb-28 overflow-x-clip"
+  class="relative z-20 bg-[var(--c-sky)] text-[var(--c-ink)] arch-curtain pt-20 sm:pt-28 lg:pt-32 pb-16 sm:pb-24 lg:pb-28 overflow-x-clip"
 >
   <!-- Curved SVG textPath riding cleanly along the top arch rim below floating header pill -->
   <div
@@ -230,6 +230,39 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
       </div>
     </div>
   </div>
+  <script is:inline>
+  (() => {
+    const isFa = document.documentElement.lang === 'fa';
+    const faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    const fmt = (n) =>
+      isFa ? String(n).replace(/\d/g, (d) => faDigits[Number(d)] || d) : String(n);
+
+    document.querySelectorAll('[data-location-arch]').forEach((section) => {
+      const slides = Array.from(section.querySelectorAll('[data-location-slide]'));
+      const prev = section.querySelector('[data-location-prev]');
+      const next = section.querySelector('[data-location-next]');
+      const idxEl = section.querySelector('[data-location-index]');
+      const metaEl = section.querySelector('[data-location-meta]');
+      const capEl = section.querySelector('[data-location-caption]');
+      let cur = 0;
+
+      const metaData = slides.map((s) => s.querySelector('img')?.alt || '');
+      const metaLabels = slides.map((s) => s.dataset.meta || '');
+      const show = (nextIdx) => {
+        cur = (nextIdx + slides.length) % slides.length;
+        slides.forEach((s, i) => {
+          s.dataset.active = i === cur ? 'true' : 'false';
+        });
+        if (idxEl) idxEl.textContent = fmt(cur + 1);
+        if (metaEl && metaLabels[cur]) metaEl.textContent = metaLabels[cur];
+        if (capEl && metaData[cur]) capEl.textContent = metaData[cur];
+      };
+
+      prev?.addEventListener('click', () => show(cur - 1));
+      next?.addEventListener('click', () => show(cur + 1));
+    });
+  })();
+  </script>
 </section>
 
 <style>
@@ -242,36 +275,3 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
   pointer-events: auto;
 }
 </style>
-
-<script is:inline>
-(() => {
-  const isFa = document.documentElement.lang === 'fa';
-  const faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-  const fmt = (n) => (isFa ? String(n).replace(/\d/g, (d) => faDigits[Number(d)] || d) : String(n));
-
-  document.querySelectorAll('[data-location-arch]').forEach((section) => {
-    const slides = Array.from(section.querySelectorAll('[data-location-slide]'));
-    const prev = section.querySelector('[data-location-prev]');
-    const next = section.querySelector('[data-location-next]');
-    const idxEl = section.querySelector('[data-location-index]');
-    const metaEl = section.querySelector('[data-location-meta]');
-    const capEl = section.querySelector('[data-location-caption]');
-    let cur = 0;
-
-    const metaData = slides.map((s) => s.querySelector('img')?.alt || '');
-    const metaLabels = slides.map((s) => s.dataset.meta || '');
-    const show = (nextIdx) => {
-      cur = (nextIdx + slides.length) % slides.length;
-      slides.forEach((s, i) => {
-        s.dataset.active = i === cur ? 'true' : 'false';
-      });
-      if (idxEl) idxEl.textContent = fmt(cur + 1);
-      if (metaEl && metaLabels[cur]) metaEl.textContent = metaLabels[cur];
-      if (capEl && metaData[cur]) capEl.textContent = metaData[cur];
-    };
-
-    prev?.addEventListener('click', () => show(cur - 1));
-    next?.addEventListener('click', () => show(cur + 1));
-  });
-})();
-</script>

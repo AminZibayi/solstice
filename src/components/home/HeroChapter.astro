@@ -369,6 +369,183 @@ const heroAlt =
       </div>
     </div>
   </div>
+  <script is:inline>
+  (() => {
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const isRTL = document.documentElement.dir === 'rtl';
+    let openId = null;
+    let pinnedByClick = false;
+    let closeTimer = null;
+
+    const getCard = (id) => document.querySelector(`[data-hotspot-card="${id}"]`);
+    const getTrigger = (id) => document.querySelector(`[data-hotspot-trigger="${id}"]`);
+    const getWrap = (id) => document.querySelector(`[data-hotspot-wrap="${id}"]`);
+
+    const positionCard = (card, trigger) => {
+      const rect = trigger.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const cardW = card.offsetWidth || Math.min(vw * 0.82, 296);
+      const cardH = card.offsetHeight || 318;
+
+      if (vw < 640) {
+        const left = Math.max(16, Math.min(vw - cardW - 16, (vw - cardW) / 2));
+        const top = Math.max(88, Math.min(vh - cardH - 28, (vh - cardH) / 2));
+        card.dataset.side = 'right';
+        card.style.left = `${left}px`;
+        card.style.top = `${top}px`;
+        return;
+      }
+
+      // Place card tightly beside the morphed X pin (matching ERA reference)
+      const preferLeft = rect.left + rect.width / 2 > vw * 0.56;
+      const pinClear = 20;
+      let side = preferLeft ? 'left' : 'right';
+      let left = side === 'left' ? rect.left - cardW - pinClear : rect.right + pinClear;
+
+      if (side === 'right' && left + cardW + 20 > vw) {
+        side = 'left';
+        left = rect.left - cardW - pinClear;
+      } else if (side === 'left' && left < 20) {
+        side = 'right';
+        left = rect.right + pinClear;
+      }
+
+      left = Math.max(20, Math.min(vw - cardW - 20, left));
+
+      let top = rect.top + rect.height / 2 - cardH / 2;
+      top = Math.max(82, Math.min(vh - cardH - 28, top));
+
+      card.dataset.side = side;
+      card.style.left = `${left}px`;
+      card.style.top = `${top}px`;
+    };
+
+    const closeAll = () => {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      if (!openId) return;
+      const card = getCard(openId);
+      const trigger = getTrigger(openId);
+      const wrap = getWrap(openId);
+      if (card) card.dataset.open = 'false';
+      if (trigger) {
+        trigger.setAttribute('aria-expanded', 'false');
+        if (trigger.dataset.labelOpen)
+          trigger.setAttribute('aria-label', trigger.dataset.labelOpen);
+      }
+      if (wrap) wrap.dataset.open = 'false';
+      openId = null;
+      pinnedByClick = false;
+    };
+
+    const openCard = (id, viaClick = false) => {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      if (openId && openId !== id) closeAll();
+      const card = getCard(id);
+      const trigger = getTrigger(id);
+      const wrap = getWrap(id);
+      if (!card || !trigger) return;
+      positionCard(card, trigger);
+      card.dataset.open = 'true';
+      trigger.setAttribute('aria-expanded', 'true');
+      if (trigger.dataset.labelClose)
+        trigger.setAttribute('aria-label', trigger.dataset.labelClose);
+      if (wrap) wrap.dataset.open = 'true';
+      openId = id;
+      if (viaClick) pinnedByClick = true;
+    };
+
+    const scheduleClose = () => {
+      if (pinnedByClick) return;
+      if (closeTimer) clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => {
+        if (!pinnedByClick) closeAll();
+      }, 220);
+    };
+
+    document.querySelectorAll('[data-hotspot-trigger]').forEach((trigger) => {
+      const id = trigger.dataset.hotspotTrigger;
+      const card = getCard(id);
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (openId === id && pinnedByClick) {
+          closeAll();
+        } else {
+          openCard(id, true);
+        }
+      });
+
+      if (canHover) {
+        trigger.addEventListener('mouseenter', () => {
+          if (!pinnedByClick || openId === id) openCard(id, false);
+        });
+        trigger.addEventListener('mouseleave', scheduleClose);
+        trigger.addEventListener('focus', () => {
+          if (!pinnedByClick || openId === id) openCard(id, false);
+        });
+        trigger.addEventListener('blur', scheduleClose);
+      }
+
+      if (card) {
+        card.addEventListener('mouseenter', () => {
+          if (closeTimer) {
+            clearTimeout(closeTimer);
+            closeTimer = null;
+          }
+        });
+        card.addEventListener('mouseleave', () => {
+          if (canHover) scheduleClose();
+        });
+      }
+    });
+
+    document.querySelectorAll('[data-hotspot-close]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeAll();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!openId) return;
+      const card = getCard(openId);
+      const trigger = getTrigger(openId);
+      if (card?.contains(e.target) || trigger?.contains(e.target)) return;
+      closeAll();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && openId) closeAll();
+    });
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (openId && window.scrollY > window.innerHeight * 0.28) closeAll();
+      },
+      { passive: true },
+    );
+
+    window.addEventListener(
+      'resize',
+      () => {
+        if (!openId) return;
+        const card = getCard(openId);
+        const trigger = getTrigger(openId);
+        if (card && trigger) positionCard(card, trigger);
+      },
+      { passive: true },
+    );
+    void isRTL;
+  })();
+  </script>
 </section>
 
 <style>
@@ -659,179 +836,3 @@ const heroAlt =
   }
 }
 </style>
-
-<script is:inline>
-(() => {
-  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const isRTL = document.documentElement.dir === 'rtl';
-  let openId = null;
-  let pinnedByClick = false;
-  let closeTimer = null;
-
-  const getCard = (id) => document.querySelector(`[data-hotspot-card="${id}"]`);
-  const getTrigger = (id) => document.querySelector(`[data-hotspot-trigger="${id}"]`);
-  const getWrap = (id) => document.querySelector(`[data-hotspot-wrap="${id}"]`);
-
-  const positionCard = (card, trigger) => {
-    const rect = trigger.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const cardW = card.offsetWidth || Math.min(vw * 0.82, 296);
-    const cardH = card.offsetHeight || 318;
-
-    if (vw < 640) {
-      const left = Math.max(16, Math.min(vw - cardW - 16, (vw - cardW) / 2));
-      const top = Math.max(88, Math.min(vh - cardH - 28, (vh - cardH) / 2));
-      card.dataset.side = 'right';
-      card.style.left = `${left}px`;
-      card.style.top = `${top}px`;
-      return;
-    }
-
-    // Place card tightly beside the morphed X pin (matching ERA reference)
-    const preferLeft = rect.left + rect.width / 2 > vw * 0.56;
-    const pinClear = 20;
-    let side = preferLeft ? 'left' : 'right';
-    let left = side === 'left' ? rect.left - cardW - pinClear : rect.right + pinClear;
-
-    if (side === 'right' && left + cardW + 20 > vw) {
-      side = 'left';
-      left = rect.left - cardW - pinClear;
-    } else if (side === 'left' && left < 20) {
-      side = 'right';
-      left = rect.right + pinClear;
-    }
-
-    left = Math.max(20, Math.min(vw - cardW - 20, left));
-
-    let top = rect.top + rect.height / 2 - cardH / 2;
-    top = Math.max(82, Math.min(vh - cardH - 28, top));
-
-    card.dataset.side = side;
-    card.style.left = `${left}px`;
-    card.style.top = `${top}px`;
-  };
-
-  const closeAll = () => {
-    if (closeTimer) {
-      clearTimeout(closeTimer);
-      closeTimer = null;
-    }
-    if (!openId) return;
-    const card = getCard(openId);
-    const trigger = getTrigger(openId);
-    const wrap = getWrap(openId);
-    if (card) card.dataset.open = 'false';
-    if (trigger) {
-      trigger.setAttribute('aria-expanded', 'false');
-      if (trigger.dataset.labelOpen) trigger.setAttribute('aria-label', trigger.dataset.labelOpen);
-    }
-    if (wrap) wrap.dataset.open = 'false';
-    openId = null;
-    pinnedByClick = false;
-  };
-
-  const openCard = (id, viaClick = false) => {
-    if (closeTimer) {
-      clearTimeout(closeTimer);
-      closeTimer = null;
-    }
-    if (openId && openId !== id) closeAll();
-    const card = getCard(id);
-    const trigger = getTrigger(id);
-    const wrap = getWrap(id);
-    if (!card || !trigger) return;
-    positionCard(card, trigger);
-    card.dataset.open = 'true';
-    trigger.setAttribute('aria-expanded', 'true');
-    if (trigger.dataset.labelClose) trigger.setAttribute('aria-label', trigger.dataset.labelClose);
-    if (wrap) wrap.dataset.open = 'true';
-    openId = id;
-    if (viaClick) pinnedByClick = true;
-  };
-
-  const scheduleClose = () => {
-    if (pinnedByClick) return;
-    if (closeTimer) clearTimeout(closeTimer);
-    closeTimer = setTimeout(() => {
-      if (!pinnedByClick) closeAll();
-    }, 220);
-  };
-
-  document.querySelectorAll('[data-hotspot-trigger]').forEach((trigger) => {
-    const id = trigger.dataset.hotspotTrigger;
-    const card = getCard(id);
-
-    trigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (openId === id && pinnedByClick) {
-        closeAll();
-      } else {
-        openCard(id, true);
-      }
-    });
-
-    if (canHover) {
-      trigger.addEventListener('mouseenter', () => {
-        if (!pinnedByClick || openId === id) openCard(id, false);
-      });
-      trigger.addEventListener('mouseleave', scheduleClose);
-      trigger.addEventListener('focus', () => {
-        if (!pinnedByClick || openId === id) openCard(id, false);
-      });
-      trigger.addEventListener('blur', scheduleClose);
-    }
-
-    if (card) {
-      card.addEventListener('mouseenter', () => {
-        if (closeTimer) {
-          clearTimeout(closeTimer);
-          closeTimer = null;
-        }
-      });
-      card.addEventListener('mouseleave', () => {
-        if (canHover) scheduleClose();
-      });
-    }
-  });
-
-  document.querySelectorAll('[data-hotspot-close]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      closeAll();
-    });
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!openId) return;
-    const card = getCard(openId);
-    const trigger = getTrigger(openId);
-    if (card?.contains(e.target) || trigger?.contains(e.target)) return;
-    closeAll();
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && openId) closeAll();
-  });
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (openId && window.scrollY > window.innerHeight * 0.28) closeAll();
-    },
-    { passive: true },
-  );
-
-  window.addEventListener(
-    'resize',
-    () => {
-      if (!openId) return;
-      const card = getCard(openId);
-      const trigger = getTrigger(openId);
-      if (card && trigger) positionCard(card, trigger);
-    },
-    { passive: true },
-  );
-  void isRTL;
-})();
-</script>

@@ -325,8 +325,9 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
     });
 
     // 5. Rising Arch Curtain Parallax
-    document.querySelectorAll<HTMLElement>('[data-arch-curtain]').forEach((el) => {
-      const textArc = el.querySelector<HTMLElement>('[data-arch-textpath]');
+    document.querySelectorAll<HTMLElement>('[data-arch-curtain]').forEach((curtain) => {
+      // 1. Existing SVG rim textPath horizontal drift
+      const textArc = curtain.querySelector<HTMLElement>('[data-arch-textpath]');
       if (textArc) {
         gsap.fromTo(
           textArc,
@@ -335,10 +336,33 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
             xPercent: rtl ? -6 : 6,
             ease: 'none',
             scrollTrigger: {
-              trigger: el,
+              trigger: curtain,
               start: 'top bottom',
               end: 'bottom top',
               scrub: true,
+            },
+          },
+        );
+      }
+
+      // 2. Receding parallax on preceding full-bleed dark section (zero exposed edges!)
+      const prevWrap = curtain.previousElementSibling as HTMLElement | null;
+      const prevMedia = prevWrap?.querySelector<HTMLElement>('[data-arch-prev-media]');
+      if (prevMedia) {
+        gsap.fromTo(
+          prevMedia,
+          { scale: 1.05, yPercent: 0, filter: 'brightness(1)' },
+          {
+            scale: 0.96,
+            yPercent: 6,
+            filter: 'brightness(0.76)',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: curtain,
+              start: 'top bottom',
+              end: 'top 15%',
+              scrub: 0.4,
+              invalidateOnRefresh: true,
             },
           },
         );

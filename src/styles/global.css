@@ -62,6 +62,10 @@
   --dur-editorial: 800ms;
 }
 
+:root {
+  --arch-rise: clamp(3.75rem, 9.5vw, 8.5rem);
+}
+
 :root[data-theme="dusk"] {
   color-scheme: dark;
 
@@ -199,12 +203,31 @@ body {
 }
 
 .arch-curtain {
-  border-top-left-radius: 50% clamp(3.5rem, 9.5vw, 8.5rem);
-  border-top-right-radius: 50% clamp(3.5rem, 9.5vw, 8.5rem);
+  position: relative;
+  margin-top: calc(var(--arch-rise) * -1 - 2px);
+  border-top-left-radius: 50% var(--arch-rise);
+  border-top-right-radius: 50% var(--arch-rise);
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
-  box-shadow: 0 -22px 60px rgba(20, 5, 14, 0.22);
-  overflow: clip;
+  box-shadow: 0 -22px 60px rgba(20, 5, 14, 0.24);
+  overflow-x: clip;
+}
+
+/* Wrapper + sticky stage for any full-bleed section immediately preceding an .arch-curtain */
+.arch-prev-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 768px) {
+  .arch-prev-sticky {
+    position: sticky;
+    top: 0;
+  }
+}
+
+.arch-prev-bleed {
+  padding-bottom: calc(clamp(5rem, 8vh, 7rem) + var(--arch-rise));
 }
 
 /* Towering condensed serif utility (LTR Instrument Serif, RTL Parastoo) */
