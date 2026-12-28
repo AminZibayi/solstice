@@ -90,7 +90,7 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
       <h2
         class="font-condensed-serif text-[clamp(2.5rem,6.6vw,6.2rem)] leading-[0.9] text-[var(--c-ink)] flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 rtl:leading-[1.2]"
       >
-        <span>{locale === 'fa' ? 'تهران' : 'TEHRAN'}</span>
+        <span data-text="h">{locale === 'fa' ? 'تهران' : 'TEHRAN'}</span>
         <BrandEmblem
           size={58}
           ringText={ringText}
@@ -98,7 +98,7 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
           ringId={`loc-emblem-${locale}`}
           class="w-12 h-12 sm:w-14 sm:h-14 text-[var(--c-ink)]"
         />
-        <span>{locale === 'fa' ? 'البرز' : 'ALBORZ'}</span>
+        <span data-text="h">{locale === 'fa' ? 'البرز' : 'ALBORZ'}</span>
       </h2>
 
       <p class="mx-auto max-w-2xl text-xs sm:text-sm text-[var(--c-ink)]/80 leading-relaxed">
@@ -200,19 +200,23 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
       <!-- Open-canvas editorial prose & quote (zero boxy cards!) -->
       <div class="lg:col-span-5 space-y-10">
         <p
-          data-split="lines"
+          data-text="p"
           class="font-display text-3xl sm:text-4xl leading-[1.12] text-[var(--c-ink)] rtl:leading-[1.4]"
         >
           {data.headline}
         </p>
 
-        <p data-reveal class="text-base text-[var(--c-ink)]/82 leading-[1.78]">
+        <p
+          data-text="p"
+          data-text-delay="0.14"
+          class="text-base text-[var(--c-ink)]/82 leading-[1.78]"
+        >
           {data.body}
         </p>
 
         <blockquote
-          data-reveal
-          data-reveal-delay="0.1"
+          data-text="p"
+          data-text-delay="0.14"
           class="border-s border-[var(--c-ink)]/35 ps-6 space-y-4"
         >
           <p

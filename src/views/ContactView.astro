@@ -125,12 +125,17 @@ const labelValiasr = locale === 'fa' ? 'محور ولیعصر' : 'VALIASR AVE.';
             {pageData.eyebrow}
           </p>
           <h1
+            data-text="h"
             class="font-display text-start text-[clamp(2.85rem,6.8vw,5.75rem)] leading-[0.9] font-normal text-ink rtl:leading-[1.2]"
           >
             {pageData.title}
           </h1>
           {pageData.scriptAccent && (
-            <p class="font-accent mt-1 py-2 text-[clamp(1.75rem,3.6vw,2.65rem)] themed-accent">
+            <p
+              data-text="a"
+              data-text-delay="0.16"
+              class="font-accent mt-1 py-2 text-[clamp(1.75rem,3.6vw,2.65rem)] themed-accent"
+            >
               {pageData.scriptAccent}
             </p>
           )}

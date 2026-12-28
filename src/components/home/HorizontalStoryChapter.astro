@@ -343,6 +343,7 @@ const petals = [
               {data.chapterLabel}
             </p>
             <h2
+              data-text="h"
               class="font-condensed-serif text-[clamp(2.55rem,7.2vw,6.8rem)] leading-[0.88] text-[var(--c-ink)] rtl:leading-[1.22]"
             >
               {locale === 'fa' ? (
@@ -360,6 +361,8 @@ const petals = [
               )}
             </h2>
             <p
+              data-text="a"
+              data-text-delay="0.16"
               class="font-accent text-[clamp(1.9rem,4.2vw,3.3rem)] text-[var(--c-plum)] py-1 dusk-blush"
             >
               {data.beats[0]?.scriptWord || (locale === 'fa' ? 'هشتی و حوض' : 'hashti & silence')}
@@ -438,7 +441,11 @@ const petals = [
           <div
             class="flex flex-col items-start lg:items-center text-start lg:text-center gap-6 lg:w-[38%]"
           >
-            <p class="font-accent text-[clamp(2rem,4vw,3.2rem)] text-[var(--c-plum)] dusk-blush">
+            <p
+              data-text="a"
+              data-text-delay="0.16"
+              class="font-accent text-[clamp(2rem,4vw,3.2rem)] text-[var(--c-plum)] dusk-blush"
+            >
               {data.beats[2]?.scriptWord || (locale === 'fa' ? 'آرامش عصر' : 'quietude')}
             </p>
             <h3
@@ -503,7 +510,11 @@ const petals = [
               >
                 {locale === 'fa' ? 'پناهگاه معماری' : 'THE SANCTUARY'}
               </p>
-              <p class="font-accent text-[clamp(2.2rem,5vw,4rem)] text-[var(--c-plum)] dusk-blush">
+              <p
+                data-text="a"
+                data-text-delay="0.16"
+                class="font-accent text-[clamp(2.2rem,5vw,4rem)] text-[var(--c-plum)] dusk-blush"
+              >
                 {locale === 'fa' ? 'برای همیشه' : 'yours'}
               </p>
               <p

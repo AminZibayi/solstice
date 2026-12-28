@@ -149,17 +149,18 @@ const heroAlt =
       <h1
         class="font-condensed-serif text-[clamp(3.3rem,10.2vw,8.8rem)] leading-[0.86] text-[#FAF9F4] drop-shadow-md rtl:leading-[1.22]"
       >
-        <span data-split="words" data-split-immediate="true" class="block">
+        <span data-text="h" data-text-trigger="hero" class="block">
           {data.titleLine1}
         </span>
-        <span data-split="words" data-split-immediate="true" class="block">
+        <span data-text="h" data-text-trigger="hero" class="block">
           {data.titleLine2}
         </span>
       </h1>
 
       <p
-        data-reveal
-        data-reveal-delay="0.18"
+        data-text="a"
+        data-text-trigger="hero"
+        data-text-delay="0.22"
         class="hero-script font-accent text-[clamp(1.9rem,4.4vw,3.6rem)] py-2 leading-[1.35] -mt-1 sm:-mt-2"
       >
         {data.scriptAccent}

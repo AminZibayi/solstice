@@ -58,17 +58,25 @@ const img = resolveImage(data.image);
     </p>
 
     <h2
-      data-split="lines"
+      data-text="h"
       class="font-condensed-serif text-[clamp(3rem,8.4vw,7.4rem)] leading-[0.88] text-[#FAF9F4] rtl:leading-[1.24]"
     >
       {data.headline}
     </h2>
 
-    <p class="font-accent text-[clamp(2.2rem,5vw,4rem)] text-[var(--c-blush)] py-1 leading-[1.35]">
+    <p
+      data-text="a"
+      data-text-delay="0.18"
+      class="font-accent text-[clamp(2.2rem,5vw,4rem)] text-[var(--c-blush)] py-1 leading-[1.35]"
+    >
       {data.scriptWord}
     </p>
 
-    <p class="mx-auto max-w-lg text-sm sm:text-base text-[#FAF9F4]/90 leading-relaxed">
+    <p
+      data-text="p"
+      data-text-delay="0.28"
+      class="mx-auto max-w-lg text-sm sm:text-base text-[#FAF9F4]/90 leading-relaxed"
+    >
       {data.body}
     </p>
 
