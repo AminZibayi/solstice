@@ -930,12 +930,33 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
     { signal },
   );
 
+  const resetWakeForTopButton = (btn: HTMLButtonElement, isPointerClick: boolean) => {
+    if (clickAwakeTimerId !== null) {
+      window.clearTimeout(clickAwakeTimerId);
+      clickAwakeTimerId = null;
+    }
+    isClickAwake = false;
+    if (idleTimerId !== null) {
+      window.clearTimeout(idleTimerId);
+      idleTimerId = null;
+    }
+    isScrollActive = false;
+    if (isPointerClick) {
+      isRootFocused = false;
+      isFocused = false;
+      btn.blur();
+    }
+    syncVisibility();
+  };
+
   // Desktop back-to-top button
   if (desktop?.topBtn) {
-    desktop.topBtn.addEventListener(
+    const topBtn = desktop.topBtn;
+    topBtn.addEventListener(
       'click',
       (e: MouseEvent) => {
         e.preventDefault();
+        resetWakeForTopButton(topBtn, e.detail > 0);
         scrollToPosition(0, { duration: 1.0 });
       },
       { signal },
@@ -944,13 +965,15 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
 
   // Mobile dial button: return to top when scrolled, or advance cleanly when at top
   if (mobile?.topBtn) {
-    mobile.topBtn.addEventListener(
+    const topBtn = mobile.topBtn;
+    topBtn.addEventListener(
       'click',
       (e: MouseEvent) => {
         e.preventDefault();
         if (!isScrollable) return;
         const y = currentScrollY || window.scrollY;
         if (y > 40) {
+          resetWakeForTopButton(topBtn, e.detail > 0);
           scrollToPosition(0, { duration: 1.0 });
         } else {
           const nextChapter = chapters.find((ch) => ch.top > 40);
@@ -964,11 +987,25 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
     );
   }
 
-  // Wake & keep visible when hovered, clicked, or focused (even at load, idle, or footer)
+  const matchesFocusVisible = (el: EventTarget | null): boolean => {
+    if (!(el instanceof Element)) return false;
+    try {
+      return el.matches(':focus-visible');
+    } catch {
+      return true;
+    }
+  };
+
+  const isTopButtonTarget = (el: EventTarget | null): boolean => {
+    return el instanceof Element && el.closest('[data-sundial-top]') !== null;
+  };
+
+  // Wake & keep visible when hovered, clicked, or keyboard-focused
   const attachRootVisibilityListeners = (root: HTMLElement) => {
     root.addEventListener(
       'pointerenter',
-      () => {
+      (e: PointerEvent) => {
+        if (e.pointerType === 'touch') return;
         isRootHovered = true;
         syncVisibility();
       },
@@ -976,7 +1013,8 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
     );
     root.addEventListener(
       'pointerleave',
-      () => {
+      (e: PointerEvent) => {
+        if (e.pointerType === 'touch') return;
         isRootHovered = false;
         syncVisibility();
       },
@@ -984,21 +1022,24 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
     );
     root.addEventListener(
       'pointerdown',
-      () => {
+      (e: PointerEvent) => {
+        if (isTopButtonTarget(e.target)) return;
         wakeFromInteraction();
       },
       { signal },
     );
     root.addEventListener(
       'click',
-      () => {
+      (e: MouseEvent) => {
+        if (isTopButtonTarget(e.target)) return;
         wakeFromInteraction();
       },
       { signal },
     );
     root.addEventListener(
       'focusin',
-      () => {
+      (e: FocusEvent) => {
+        if (!matchesFocusVisible(e.target)) return;
         isRootFocused = true;
         syncVisibility();
       },
