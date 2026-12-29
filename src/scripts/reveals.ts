@@ -1,19 +1,8 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
-export interface RevealHandles {
-  splits: SplitText[];
-  cleanup: () => void;
-}
-
-/**
- * CRITICAL RTL SAFEGUARD:
- * In Persian (`dir="rtl"`), SplitText must ONLY split by `lines`.
- * Splitting by `chars` breaks cursive shaping and ligatures.
- */
 function isDocumentRTL(): boolean {
   return document.documentElement.dir === 'rtl';
 }
@@ -24,8 +13,7 @@ function makeVisible(el: HTMLElement): void {
   el.style.transform = 'none';
 }
 
-export function initReveals(reducedMotion: boolean): RevealHandles {
-  const splits: SplitText[] = [];
+export function initReveals(reducedMotion: boolean): () => void {
   const heroWaitCancels: Array<() => void> = [];
   const ctx = gsap.context(() => {
     const rtl = isDocumentRTL();
@@ -218,16 +206,44 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
     document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
       const delay = Number(el.dataset.revealDelay || '0');
       const distance = Number(el.dataset.revealY || '28');
+      const isHeroTrigger = el.dataset.revealTrigger === 'hero';
+      const toVars: gsap.TweenVars = {
+        y: 0,
+        opacity: 1,
+        duration: 0.85,
+        delay,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      };
+
+      if (isHeroTrigger && document.documentElement.dataset.preloading) {
+        const tween = gsap.fromTo(el, { y: distance, opacity: 0.001 }, { ...toVars, paused: true });
+        let played = false;
+        const play = () => {
+          if (played) return;
+          played = true;
+          tween.play();
+        };
+        const fallbackTimer = window.setTimeout(play, 4000);
+        window.addEventListener('solstice:hero-reveal', play, { once: true });
+        heroWaitCancels.push(() => {
+          window.clearTimeout(fallbackTimer);
+          window.removeEventListener('solstice:hero-reveal', play);
+          tween.kill();
+        });
+        return;
+      }
+
+      if (isHeroTrigger) {
+        gsap.fromTo(el, { y: distance, opacity: 0.001 }, toVars);
+        return;
+      }
+
       gsap.fromTo(
         el,
         { y: distance, opacity: 0.001 },
         {
-          y: 0,
-          opacity: 1,
-          duration: 0.85,
-          delay,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
+          ...toVars,
           scrollTrigger: {
             trigger: el,
             start: 'top 92%',
@@ -281,16 +297,16 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
         );
       }
 
-      // 2. Receding parallax on preceding full-bleed dark section (zero exposed edges!)
-      const prevWrap = curtain.previousElementSibling as HTMLElement | null;
-      const prevMedia = prevWrap?.querySelector<HTMLElement>('[data-arch-prev-media]');
+      // 2. Receding parallax on preceding full-bleed dark section (scale >= 1.0 keeps all edges full-bleed)
+      const prevSection = curtain.previousElementSibling as HTMLElement | null;
+      const prevMedia = prevSection?.querySelector<HTMLElement>('[data-arch-prev-media]');
       if (prevMedia) {
         gsap.fromTo(
           prevMedia,
-          { scale: 1.05, yPercent: 0, filter: 'brightness(1)' },
+          { scale: 1.08, yPercent: 0, filter: 'brightness(1)' },
           {
-            scale: 0.96,
-            yPercent: 6,
+            scale: 1.0,
+            yPercent: 0,
             filter: 'brightness(0.76)',
             ease: 'none',
             scrollTrigger: {
@@ -471,10 +487,16 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
               if (entry.isIntersecting) {
                 const el = entry.target as HTMLElement;
                 window.setTimeout(() => {
-                  if (Number(getComputedStyle(el).opacity) < 0.1) {
+                  if (
+                    el.dataset.revealTrigger === 'hero' &&
+                    document.documentElement.dataset.preloading
+                  ) {
+                    return;
+                  }
+                  if (!gsap.isTweening(el) && Number(getComputedStyle(el).opacity) < 0.1) {
                     makeVisible(el);
                   }
-                }, 1050);
+                }, 1400);
                 observer?.unobserve(el);
               }
             });
@@ -485,26 +507,19 @@ export function initReveals(reducedMotion: boolean): RevealHandles {
 
   if (!reducedMotion && observer) {
     document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
+      if (el.dataset.revealTrigger === 'hero' && document.documentElement.dataset.preloading) {
+        return;
+      }
       observer.observe(el);
     });
   }
 
-  return {
-    splits,
-    cleanup() {
-      observer?.disconnect();
-      heroWaitCancels.forEach((cancel) => {
-        cancel();
-      });
-      heroWaitCancels.length = 0;
-      splits.forEach((s) => {
-        try {
-          s.revert();
-        } catch {
-          // Ignore already reverted
-        }
-      });
-      ctx.revert();
-    },
+  return () => {
+    observer?.disconnect();
+    heroWaitCancels.forEach((cancel) => {
+      cancel();
+    });
+    heroWaitCancels.length = 0;
+    ctx.revert();
   };
 }
