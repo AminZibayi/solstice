@@ -1,0 +1,147 @@
+---
+interface Props {
+  maskId?: string;
+  size?: number;
+  class?: string;
+}
+
+const { maskId = 'header-lunar-eclipse-mask', size = 26, class: className = '' } = Astro.props;
+---
+
+<svg
+  class:list={['header-eclipse-svg', className]}
+  width={size}
+  height={size}
+  viewBox="0 0 40 40"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+>
+  <defs>
+    <mask id={maskId}>
+      <rect width="40" height="40" fill="white" />
+      <circle class="he-shadow" cx="20" cy="20" r="8.2" fill="black" />
+    </mask>
+  </defs>
+
+  <circle
+    class="he-ring"
+    cx="20"
+    cy="20"
+    r="17.5"
+    stroke="currentColor"
+    stroke-opacity="0.34"
+    stroke-width="0.8"
+    stroke-dasharray="1.8 3.2"
+  />
+
+  <g class="he-corona" stroke="currentColor" stroke-width="0.9" stroke-linecap="round">
+    <line x1="20" y1="6.2" x2="20" y2="8.8" />
+    <line x1="20" y1="31.2" x2="20" y2="33.8" />
+    <line x1="6.2" y1="20" x2="8.8" y2="20" />
+    <line x1="31.2" y1="20" x2="33.8" y2="20" />
+    <line x1="10.2" y1="10.2" x2="12.1" y2="12.1" />
+    <line x1="27.9" y1="27.9" x2="29.8" y2="29.8" />
+    <line x1="29.8" y1="10.2" x2="27.9" y2="12.1" />
+    <line x1="12.1" y1="27.9" x2="10.2" y2="29.8" />
+  </g>
+
+  <circle cx="20" cy="20" r="8.4" fill="currentColor" mask={`url(#${maskId})`} />
+
+  <circle class="he-star he-star-1" cx="31.5" cy="10.5" r="1" fill="#f8bbcb" />
+  <circle class="he-star he-star-2" cx="9.2" cy="12" r="0.8" fill="currentColor" />
+  <circle class="he-star he-star-3" cx="32.5" cy="28.8" r="0.9" fill="#f8bbcb" />
+</svg>
+
+<style>
+.header-eclipse-svg {
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.he-ring {
+  transform-origin: 20px 20px;
+  transition:
+    transform 960ms var(--ease-arch),
+    stroke 500ms var(--ease-editorial),
+    opacity 500ms var(--ease-editorial);
+}
+
+.he-shadow {
+  transition: transform 860ms var(--ease-arch);
+}
+
+.he-corona {
+  transform-origin: 20px 20px;
+  transition:
+    transform 720ms var(--ease-editorial),
+    opacity 520ms var(--ease-editorial);
+}
+
+.he-star {
+  opacity: 0;
+  transform-origin: center;
+  transition: opacity 520ms ease 160ms;
+}
+
+:global(:root[data-theme="dawn"]) .he-shadow,
+:global(:root:not([data-theme])) .he-shadow {
+  transform: translate(16px, -16px);
+}
+
+:global(:root[data-theme="dawn"]) .he-corona,
+:global(:root:not([data-theme])) .he-corona {
+  opacity: 0.82;
+  transform: scale(1);
+}
+
+:global(:root[data-theme="dusk"]) .he-ring {
+  transform: rotate(90deg);
+  stroke: #f8bbcb;
+  opacity: 0.72;
+}
+
+:global(:root[data-theme="dusk"]) .he-shadow {
+  transform: translate(4.8px, -3.6px);
+}
+
+:global(:root[data-theme="dusk"]) .he-corona {
+  opacity: 0;
+  transform: scale(0.5) rotate(30deg);
+}
+
+:global(:root[data-theme="dusk"]) .he-star {
+  opacity: 1;
+  animation: he-twinkle 2.6s ease-in-out infinite;
+}
+
+:global(:root[data-theme="dusk"]) .he-star-2 {
+  animation-delay: 0.85s;
+}
+
+:global(:root[data-theme="dusk"]) .he-star-3 {
+  animation-delay: 1.65s;
+}
+
+@keyframes he-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.84);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .he-ring,
+  .he-shadow,
+  .he-corona,
+  .he-star {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}
+</style>

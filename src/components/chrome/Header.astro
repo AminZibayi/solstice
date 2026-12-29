@@ -2,6 +2,7 @@
 import type { Locale } from '@/lib/i18n';
 import { getOppositeLocale, localizePath, switchLocaleUrl, withBase } from '@/lib/i18n';
 import BrandEmblem from './BrandEmblem.astro';
+import LunarEclipseIcon from './LunarEclipseIcon.astro';
 
 interface Props {
   locale: Locale;
@@ -119,34 +120,7 @@ const isActive = (href: string, key: string) => {
           aria-pressed="false"
           class="theme-toggle corner-btn inline-flex items-center justify-center w-10 h-10 rounded-full border transition-colors duration-200 cursor-pointer"
         >
-          <svg
-            viewBox="0 0 24 24"
-            class="icon-sun w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="4" />
-            <path
-              d="M12 2.5v2.5M12 19v2.5M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2.5 12H5M19 12h2.5M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"
-              stroke-linecap="round"
-            />
-          </svg>
-          <svg
-            viewBox="0 0 24 24"
-            class="icon-moon w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            aria-hidden="true"
-          >
-            <path
-              d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <LunarEclipseIcon maskId="header-eclipse-desktop" size={26} />
         </button>
 
         <a
@@ -228,34 +202,7 @@ const isActive = (href: string, key: string) => {
           aria-pressed="false"
           class="theme-toggle inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[var(--c-on-plum)]/25 bg-[var(--c-plum)]/70 backdrop-blur-sm text-[var(--c-on-plum)] hover:bg-[var(--c-on-plum)]/15 transition-colors cursor-pointer shrink-0"
         >
-          <svg
-            viewBox="0 0 24 24"
-            class="icon-sun w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="4" />
-            <path
-              d="M12 2.5v2.5M12 19v2.5M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2.5 12H5M19 12h2.5M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"
-              stroke-linecap="round"
-            />
-          </svg>
-          <svg
-            viewBox="0 0 24 24"
-            class="icon-moon w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            aria-hidden="true"
-          >
-            <path
-              d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <LunarEclipseIcon maskId="header-eclipse-drawer" size={26} />
         </button>
 
         <a
@@ -477,21 +424,6 @@ const isActive = (href: string, key: string) => {
   .corner-chrome[data-header-tone="light"] .corner-emblem {
     background-color: #f3f3ec;
   }
-}
-
-:global(:root[data-theme="dawn"]) .theme-toggle .icon-sun,
-:global(:root:not([data-theme])) .theme-toggle .icon-sun {
-  display: none;
-}
-:global(:root[data-theme="dawn"]) .theme-toggle .icon-moon,
-:global(:root:not([data-theme])) .theme-toggle .icon-moon {
-  display: block;
-}
-:global(:root[data-theme="dusk"]) .theme-toggle .icon-sun {
-  display: block;
-}
-:global(:root[data-theme="dusk"]) .theme-toggle .icon-moon {
-  display: none;
 }
 
 dialog.nav-drawer:modal {
