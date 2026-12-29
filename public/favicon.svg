@@ -18,6 +18,6 @@
     <path d="M0 -18 C5.5 -9, 9 -5.5, 18 0 C9 5.5, 5.5 9, 0 18 C-5.5 9, -9 5.5, -18 0 C-9 -5.5, -5.5 -9, 0 -18 Z" transform="rotate(45)" class="lotus-secondary" />
     <path d="M0 -18 C5.5 -9, 9 -5.5, 18 0 C9 5.5, 5.5 9, 0 18 C-5.5 9, -9 5.5, -18 0 C-9 -5.5, -5.5 -9, 0 -18 Z" class="lotus-primary" />
     <circle cx="0" cy="0" r="4.6" class="lotus-halo" />
-    <circle cx="0" cy="0" r="2.6" class="lotus-dot" />
+    <circle cx="0" cy="0" r="2.5" class="lotus-dot" />
   </g>
 </svg>
