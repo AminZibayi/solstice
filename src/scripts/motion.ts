@@ -578,6 +578,7 @@ export function initMotion(): void {
   if (document.fonts?.ready) {
     document.fonts.ready.then(() => {
       if (signal.aborted) return;
+      ScrollTrigger.sort();
       ScrollTrigger.refresh();
       headerToneController?.refresh();
       sunDialController?.refresh();
@@ -587,6 +588,7 @@ export function initMotion(): void {
     'load',
     () => {
       if (signal.aborted) return;
+      ScrollTrigger.sort();
       ScrollTrigger.refresh();
       headerToneController?.refresh();
       sunDialController?.refresh();

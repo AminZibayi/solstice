@@ -126,8 +126,14 @@ export function initHorizontalStory(reducedMotion: boolean): () => void {
     textCleanups.push(initHorizontalTextChoreography(track, scrollTween, reducedMotion));
   });
 
+  // Sort all triggers into DOM order BEFORE refreshing so #chapter-story's pin-spacer height
+  // is included when computing start offsets for every chapter below it.
+  ScrollTrigger.sort();
   ScrollTrigger.refresh();
-  const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 400);
+  const refreshTimer = window.setTimeout(() => {
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+  }, 400);
 
   return () => {
     window.clearTimeout(refreshTimer);
