@@ -902,6 +902,79 @@ test('SunDialProgress adapts tone across Dawn chapters and passes WCAG 2.2 AA in
   expect(axeSundialDusk.violations).toEqual([]);
 });
 
+test('SunDialProgress Variant A2 stays frameless at rest, shows glass on hover, and keeps ticks clear of orb (EN + FA)', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Desktop Variant A2 edge-flush rail geometry');
+
+  const parseAlpha = (color: string): number => {
+    const s = color.trim();
+    const slashMatch = s.match(/\/\s*([\d.]+)\s*\)$/);
+    if (slashMatch) return Number.parseFloat(slashMatch[1]);
+    const rgbaMatch = s.match(/^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\s*\)$/);
+    if (rgbaMatch) return Number.parseFloat(rgbaMatch[1]);
+    if (s.startsWith('rgb(') || s.startsWith('color(')) return 1;
+    return Number.NaN;
+  };
+
+  // EN (LTR): frameless rest, hover glass halo, ticks strictly left of orb
+  await openReadyPage(page, '/solstice/');
+  await page.mouse.move(10, 10);
+  await scrollInstantToRatio(page, 0.5);
+
+  const root = page.locator('aside[data-sundial="desktop"]');
+  const capsule = root.locator('.sundial-capsule');
+  await expect(root).toHaveAttribute('data-visible', 'true');
+
+  const restBg = await capsule.evaluate((el) => window.getComputedStyle(el).backgroundColor);
+  expect(parseAlpha(restBg)).toBe(0);
+
+  const enGap = await page.evaluate(() => {
+    const tick = document.querySelector<HTMLElement>(
+      'aside[data-sundial="desktop"] .sundial-tick[data-state="active"]',
+    );
+    const orb = document.querySelector<HTMLElement>(
+      'aside[data-sundial="desktop"] [data-sundial-orb]',
+    );
+    if (!tick || !orb) return null;
+    const tickRect = tick.getBoundingClientRect();
+    const orbRect = orb.getBoundingClientRect();
+    return { tickRight: tickRect.right, orbLeft: orbRect.left };
+  });
+  expect(enGap).not.toBeNull();
+  expect(enGap?.tickRight ?? 9999).toBeLessThanOrEqual((enGap?.orbLeft ?? 0) + 1);
+
+  await root.hover();
+  await expect
+    .poll(async () => {
+      const bg = await capsule.evaluate((el) => window.getComputedStyle(el).backgroundColor);
+      return parseAlpha(bg);
+    })
+    .toBeGreaterThan(0);
+
+  // FA (RTL): ticks mirror strictly right of orb
+  await openReadyPage(page, '/solstice/fa/');
+  await page.mouse.move(10, 10);
+  await scrollInstantToRatio(page, 0.5);
+  await expect(root).toHaveAttribute('data-visible', 'true');
+
+  const faGap = await page.evaluate(() => {
+    const tick = document.querySelector<HTMLElement>(
+      'aside[data-sundial="desktop"] .sundial-tick[data-state="active"]',
+    );
+    const orb = document.querySelector<HTMLElement>(
+      'aside[data-sundial="desktop"] [data-sundial-orb]',
+    );
+    if (!tick || !orb) return null;
+    const tickRect = tick.getBoundingClientRect();
+    const orbRect = orb.getBoundingClientRect();
+    return { tickLeft: tickRect.left, orbRight: orbRect.right };
+  });
+  expect(faGap).not.toBeNull();
+  expect(faGap?.tickLeft ?? 0).toBeGreaterThanOrEqual((faGap?.orbRight ?? 9999) - 1);
+});
+
 // ---------------------------------------------------------------------------
 // Motion, preloader & curved-arch regression suite (ERA motion parity)
 // ---------------------------------------------------------------------------
