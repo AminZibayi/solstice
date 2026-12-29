@@ -25,7 +25,7 @@ npm run preview   # Preview production build
 All brand metadata, Dawn/Dusk color tokens, preloader timing, page editorial copy, UI labels, projects, and floor plan metadata live in typed files under `src/content/`.
 
 - Open `/admin/` in production or via Sveltia's **Local Repository** workflow.
-- Update **Site Settings** (`src/content/settings/site.json`) for your practice name, monogram, Tehran/regional address, phone, WhatsApp URL, license, coordinates, socials, and SEO defaults.
+- Update **Site Settings** (`src/content/settings/site.json`) for your practice name, Tehran/regional address, phone, WhatsApp URL, license, coordinates, socials, and SEO defaults.
 - Update **Theme & Motion** (`src/content/settings/theme.json`) to tune Dawn and Dusk palette tokens, preloader duration, or arch motif flags.
 - Edit **Pages**, **Projects** (`en/` + `fa/`), and **Floor Plans** directly in the CMS.
 

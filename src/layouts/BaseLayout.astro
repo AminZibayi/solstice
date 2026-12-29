@@ -198,7 +198,9 @@ const structuredData = noindex
     <meta name="generator" content={Astro.generator}>
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="theme-color" content={theme.dawn.canvas}>
+    <link rel="icon" href={withBase('/favicon.ico')} sizes="32x32">
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')}>
+    <link rel="apple-touch-icon" sizes="180x180" href={withBase('/apple-touch-icon.png')}>
     <link rel="manifest" href={withBase('/site.webmanifest')}>
     <title>{seoTitle}</title>
     <meta name="description" content={seoDesc}>
@@ -284,8 +286,8 @@ const structuredData = noindex
 
     {showPreloader && theme.preloader.enabled && (
       <Preloader
+        locale={locale}
         brandName={brand.name}
-        monogram={site.monogram}
         subtitle={ui.preloader.subtitle}
         skipLabel={ui.preloader.skipLabel}
         enabled={theme.preloader.enabled}
@@ -297,7 +299,6 @@ const structuredData = noindex
       currentUrl={Astro.url}
       brandName={brand.name}
       brandFullName={brand.fullName}
-      monogram={site.monogram}
       email={site.email}
       phone={site.phone}
       officeAddress={site.officeAddress[locale]}
@@ -313,7 +314,6 @@ const structuredData = noindex
       locale={locale}
       brandName={brand.name}
       brandFullName={brand.fullName}
-      monogram={site.monogram}
       tagline={brand.tagline}
       email={site.email}
       phone={site.phone}

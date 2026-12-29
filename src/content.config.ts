@@ -27,7 +27,6 @@ const siteSettings = defineCollection({
         tagline: z.string(),
       }),
     }),
-    monogram: z.string(),
     foundedYear: z.number(),
     region: localizedString,
     email: z.string(),
