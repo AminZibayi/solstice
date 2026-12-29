@@ -17,12 +17,13 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
  */
 
 type TextGrammar = 'h' | 'a' | 'p';
-type TextTrigger = 'scroll' | 'hero';
+type TextTrigger = 'scroll' | 'hero' | 'horizontal';
 
 interface TextRevealContext {
   reducedMotion: boolean;
   delay: number;
   trigger: TextTrigger;
+  containerAnimation?: gsap.core.Animation;
   splits: SplitText[];
   cleanups: Array<() => void>;
 }
@@ -50,11 +51,41 @@ function forceRevealText(el: HTMLElement): void {
   });
 }
 
+function getTranslateY(transform: string): number {
+  if (!transform || transform === 'none') return 0;
+  try {
+    return new DOMMatrixReadOnly(transform).m42;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Returns true if the root element OR any split child is stuck hidden (opacity < 0.1)
+ * or translated outside its line mask (|translateY| > 2px) while no tween is actively running.
+ */
+function hasStuckTextNode(el: HTMLElement): boolean {
+  const candidates: Element[] = [
+    el,
+    ...Array.from(el.querySelectorAll('.split-char, .split-word, .split-line')),
+  ];
+  for (const node of candidates) {
+    if (gsap.isTweening(node)) continue;
+    const cs = getComputedStyle(node);
+    if (Number(cs.opacity) < 0.1) return true;
+    if (node.classList.contains('split-line') && Math.abs(getTranslateY(cs.transform)) > 2) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Shared reveal driver: builds the fromTo tween and wires the correct trigger.
- * - `scroll` : ScrollTrigger `once` reveal when the element scrolls into view.
- * - `hero`   : hidden synchronously, played on `solstice:hero-reveal` (or immediately
- *              when no preloader is active), so the Hero type lands inside the aperture.
+ * - `scroll`     : ScrollTrigger `once` reveal when the element scrolls into view.
+ * - `hero`       : hidden synchronously, played on `solstice:hero-reveal` (or immediately
+ *                  when no preloader is active), so the Hero type lands inside the aperture.
+ * - `horizontal` : ScrollTrigger `once` reveal driven by a horizontal `containerAnimation`.
  */
 function playReveal(
   el: HTMLElement,
@@ -102,6 +133,25 @@ function playReveal(
   if (ctx.trigger === 'hero') {
     // No preloader on this page — play the hero lockup immediately.
     gsap.fromTo(targets, fromVars, vars);
+    return;
+  }
+
+  if (ctx.trigger === 'horizontal' && ctx.containerAnimation) {
+    const isRTL = isDocumentRTL();
+    const triggerEl = el.closest('[data-h-spread]') || el;
+    const tween = gsap.fromTo(targets, fromVars, {
+      ...vars,
+      scrollTrigger: {
+        trigger: triggerEl,
+        containerAnimation: ctx.containerAnimation,
+        start: isRTL ? 'right 10%' : 'left 90%',
+        once: true,
+      },
+    });
+    ctx.cleanups.push(() => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    });
     return;
   }
 
@@ -222,12 +272,77 @@ export function animateTextP(el: HTMLElement, ctx: TextRevealContext): SplitText
 }
 
 /**
+ * Bind `[data-text-trigger="horizontal"]` elements inside a horizontal track to
+ * its `containerAnimation` so off-screen spreads animate as they enter horizontally.
+ */
+export function initHorizontalTextChoreography(
+  track: HTMLElement,
+  containerAnimation: gsap.core.Animation,
+  reducedMotion: boolean,
+): () => void {
+  const splits: SplitText[] = [];
+  const cleanups: Array<() => void> = [];
+  const elements = track.querySelectorAll<HTMLElement>('[data-text-trigger="horizontal"]');
+
+  if (!elements.length) return () => {};
+
+  const ctx = gsap.context(() => {
+    elements.forEach((el) => {
+      if (reducedMotion) {
+        makeVisible(el);
+        return;
+      }
+
+      const grammar = (el.dataset.text ?? 'p') as TextGrammar;
+      const delay = Number(el.dataset.textDelay ?? '0') || 0;
+      const opts: TextRevealContext = {
+        reducedMotion,
+        delay,
+        trigger: 'horizontal',
+        containerAnimation,
+        splits,
+        cleanups,
+      };
+
+      if (grammar === 'h') {
+        animateTextH(el, opts);
+      } else if (grammar === 'a') {
+        animateTextA(el, opts);
+      } else {
+        animateTextP(el, opts);
+      }
+    });
+  }, track);
+
+  return () => {
+    ctx.revert();
+    splits.forEach((split) => {
+      try {
+        split.revert();
+      } catch {
+        // Ignore already reverted
+      }
+    });
+    cleanups.forEach((fn) => {
+      try {
+        fn();
+      } catch {
+        // Ignore
+      }
+    });
+    cleanups.length = 0;
+    splits.length = 0;
+  };
+}
+
+/**
  * Boot the choreography for every `[data-text]` (and legacy `[data-split]`, aliased to `p`).
  * Returns a cleanup function that reverts splits, tweens, triggers and listeners.
  */
 export function initTextChoreography(reducedMotion: boolean): () => void {
   const splits: SplitText[] = [];
   const cleanups: Array<() => void> = [];
+  const failSafeTimers: number[] = [];
 
   const ctx = gsap.context(() => {
     const elements = document.querySelectorAll<HTMLElement>('[data-text], [data-split]');
@@ -237,6 +352,9 @@ export function initTextChoreography(reducedMotion: boolean): () => void {
         makeVisible(el);
         return;
       }
+
+      // Off-screen horizontal-track spreads are wired by horizontal.ts via containerAnimation.
+      if (el.dataset.textTrigger === 'horizontal') return;
 
       const grammar = (el.dataset.text ?? 'p') as TextGrammar;
       const delay = Number(el.dataset.textDelay ?? '0') || 0;
@@ -256,7 +374,7 @@ export function initTextChoreography(reducedMotion: boolean): () => void {
     ScrollTrigger.refresh();
   });
 
-  // Fail-safe IntersectionObserver: nothing may freeze invisible for more than ~1s.
+  // Fail-safe IntersectionObserver: nothing may freeze invisible or masked off-line.
   const observer =
     !reducedMotion && typeof IntersectionObserver !== 'undefined'
       ? new IntersectionObserver(
@@ -264,11 +382,18 @@ export function initTextChoreography(reducedMotion: boolean): () => void {
             entries.forEach((entry) => {
               if (!entry.isIntersecting) return;
               const el = entry.target as HTMLElement;
-              window.setTimeout(() => {
-                if (Number(getComputedStyle(el).opacity) < 0.1) {
+              const timer = window.setTimeout(() => {
+                if (
+                  el.dataset.textTrigger === 'hero' &&
+                  document.documentElement.dataset.preloading
+                ) {
+                  return;
+                }
+                if (hasStuckTextNode(el)) {
                   forceRevealText(el);
                 }
-              }, 1050);
+              }, 1400);
+              failSafeTimers.push(timer);
               observer?.unobserve(el);
             });
           },
@@ -278,12 +403,20 @@ export function initTextChoreography(reducedMotion: boolean): () => void {
 
   if (observer && !reducedMotion) {
     document.querySelectorAll<HTMLElement>('[data-text], [data-split]').forEach((el) => {
+      if (el.dataset.textTrigger === 'horizontal') return;
+      if (el.dataset.textTrigger === 'hero' && document.documentElement.dataset.preloading) {
+        return;
+      }
       observer?.observe(el);
     });
   }
 
   return () => {
     observer?.disconnect();
+    failSafeTimers.forEach((id) => {
+      window.clearTimeout(id);
+    });
+    failSafeTimers.length = 0;
     ctx.revert();
     splits.forEach((split) => {
       try {

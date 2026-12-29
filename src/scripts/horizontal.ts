@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { initHorizontalTextChoreography } from './text-choreography';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,6 +21,7 @@ export function initHorizontalStory(reducedMotion: boolean): () => void {
 
   const triggers: ScrollTrigger[] = [];
   const tweens: gsap.core.Tween[] = [];
+  const textCleanups: Array<() => void> = [];
 
   sections.forEach((section) => {
     const pinWrap = section.querySelector<HTMLElement>('[data-horizontal-pin]');
@@ -119,12 +121,19 @@ export function initHorizontalStory(reducedMotion: boolean): () => void {
       tweens.push(t);
       if (t.scrollTrigger) triggers.push(t.scrollTrigger);
     });
+
+    // Defer off-screen spread text reveals until each spread scrolls horizontally into view
+    textCleanups.push(initHorizontalTextChoreography(track, scrollTween, reducedMotion));
   });
 
   const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 400);
 
   return () => {
     window.clearTimeout(refreshTimer);
+    textCleanups.forEach((fn) => {
+      fn();
+    });
+    textCleanups.length = 0;
     tweens.forEach((t) => {
       t.kill();
     });
