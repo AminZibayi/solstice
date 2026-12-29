@@ -333,9 +333,9 @@ const petals = [
         <!-- SPREAD 1: Iconic towering condensed manifesto centered cleanly below corner bougainvillea -->
         <div
           data-h-spread
-          class="relative w-[100vw] h-full shrink-0 flex flex-col justify-center px-8 sm:px-16 lg:px-24 pt-20 sm:pt-24 pb-6"
+          class="story-spread relative w-[100vw] h-full shrink-0 flex flex-col justify-center px-6 sm:px-16 lg:px-24 pt-16 sm:pt-24 pb-4 sm:pb-6"
         >
-          <div class="relative z-10 max-w-[1000px] mx-auto text-center space-y-4">
+          <div class="relative z-10 max-w-[1000px] mx-auto text-center space-y-2.5 sm:space-y-4">
             <p
               class="text-[11px] uppercase tracking-[0.26em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case"
             >
@@ -343,7 +343,7 @@ const petals = [
             </p>
             <h2
               data-text="h"
-              class="font-condensed-serif text-[clamp(2.55rem,7.2vw,6.8rem)] leading-[0.88] text-[var(--c-ink)] rtl:leading-[1.22]"
+              class="story-spread1-title font-condensed-serif text-[clamp(2rem,7.2vw,6.8rem)] leading-[0.88] text-[var(--c-ink)] rtl:leading-[1.22]"
             >
               {locale === 'fa' ? (
                 <>
@@ -362,14 +362,14 @@ const petals = [
             <p
               data-text="a"
               data-text-delay="0.16"
-              class="font-accent text-[clamp(1.9rem,4.2vw,3.3rem)] text-[var(--c-plum)] py-1 dusk-blush"
+              class="font-accent text-[clamp(1.5rem,4.2vw,3.3rem)] text-[var(--c-plum)] py-0.5 sm:py-1 dusk-blush"
             >
               {data.beats[0]?.scriptWord || (locale === 'fa' ? 'هشتی و حوض' : 'hashti & silence')}
             </p>
             <p
               data-text="p"
               data-text-delay="0.28"
-              class="mx-auto max-w-lg text-sm sm:text-base text-[var(--c-muted)] leading-relaxed"
+              class="mx-auto max-w-lg text-xs sm:text-base text-[var(--c-muted)] leading-relaxed"
             >
               {data.beats[0]?.body}
             </p>
@@ -379,9 +379,11 @@ const petals = [
         <!-- SPREAD 2: Sculptural full-height arch photo -->
         <div
           data-h-spread
-          class="relative w-[96vw] sm:w-[92vw] lg:w-[88vw] h-full shrink-0 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-14 px-6 sm:px-14 lg:px-20 pt-28 sm:pt-32 pb-16"
+          class="story-spread relative w-[96vw] sm:w-[92vw] lg:w-[88vw] h-full shrink-0 grid grid-cols-1 lg:grid-cols-12 items-center content-center gap-4 sm:gap-6 lg:gap-14 px-5 sm:px-14 lg:px-20 pt-20 sm:pt-24 lg:pt-28 pb-4 sm:pb-10 lg:pb-16"
         >
-          <div class="lg:col-span-6 space-y-5 relative z-10 order-2 lg:order-1">
+          <div
+            class="lg:col-span-6 space-y-2.5 sm:space-y-4 lg:space-y-5 relative z-10 order-2 lg:order-1"
+          >
             <p
               data-text="p"
               data-text-trigger="horizontal"
@@ -392,7 +394,7 @@ const petals = [
             <h3
               data-text="h"
               data-text-trigger="horizontal"
-              class="font-condensed-serif text-[clamp(2.3rem,5.6vw,5rem)] leading-[0.9] text-[var(--c-ink)] rtl:leading-[1.25]"
+              class="story-spread-title font-condensed-serif text-[clamp(1.75rem,5.6vw,5rem)] leading-[0.9] text-[var(--c-ink)] rtl:leading-[1.25]"
             >
               {data.beats[1]?.title}
             </h3>
@@ -400,15 +402,15 @@ const petals = [
               data-text="p"
               data-text-trigger="horizontal"
               data-text-delay="0.16"
-              class="max-w-md text-sm sm:text-base text-[var(--c-muted)] leading-relaxed"
+              class="max-w-md text-xs sm:text-sm lg:text-base text-[var(--c-muted)] leading-relaxed"
             >
               {data.beats[1]?.body}
             </p>
           </div>
 
-          <div class="lg:col-span-6 order-1 lg:order-2 flex justify-center">
+          <div class="lg:col-span-6 order-1 lg:order-2 flex justify-center min-h-0">
             <div
-              class="arch-top relative w-full max-w-[460px] aspect-[4/5] max-h-[56svh] sm:max-h-[66svh] overflow-hidden bg-[var(--c-sky-soft)]"
+              class="story-spread-img arch-top relative w-full max-w-[460px] aspect-[4/5] max-h-[32svh] sm:max-h-[44svh] lg:max-h-[62svh] overflow-hidden bg-[var(--c-sky-soft)]"
             >
               {imgCourtyard && (
                 <div data-h-parallax="8" class="w-[116%] h-full -ms-[8%]">
@@ -430,10 +432,10 @@ const petals = [
         <!-- SPREAD 3: Dramatic horizon photo + circular magnetic data-arc ring -->
         <div
           data-h-spread
-          class="relative w-[96vw] sm:w-[92vw] lg:w-[88vw] h-full shrink-0 flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-14 px-6 sm:px-14 lg:px-20 pt-28 sm:pt-32 pb-16"
+          class="story-spread relative w-[96vw] sm:w-[92vw] lg:w-[88vw] h-full shrink-0 flex flex-col lg:flex-row items-center justify-center gap-4 sm:gap-6 lg:gap-14 px-5 sm:px-14 lg:px-20 pt-20 sm:pt-24 lg:pt-28 pb-4 sm:pb-10 lg:pb-16"
         >
           <div
-            class="relative w-full lg:w-[62%] aspect-[16/10] max-h-[56svh] overflow-hidden bg-[var(--c-sky)]"
+            class="story-spread-horizon relative w-full lg:w-[62%] aspect-[16/10] max-h-[32svh] sm:max-h-[44svh] lg:max-h-[54svh] overflow-hidden bg-[var(--c-sky)]"
           >
             {imgHorizon && (
               <div data-h-parallax="-8" class="w-[116%] h-full -ms-[8%]">
@@ -451,20 +453,20 @@ const petals = [
           </div>
 
           <div
-            class="flex flex-col items-start lg:items-center text-start lg:text-center gap-6 lg:w-[38%]"
+            class="flex flex-col items-start lg:items-center text-start lg:text-center gap-3 sm:gap-5 lg:gap-6 lg:w-[38%]"
           >
             <p
               data-text="a"
               data-text-trigger="horizontal"
               data-text-delay="0.16"
-              class="font-accent text-[clamp(2rem,4vw,3.2rem)] text-[var(--c-plum)] dusk-blush"
+              class="font-accent text-[clamp(1.6rem,4vw,3.2rem)] text-[var(--c-plum)] dusk-blush"
             >
               {data.beats[2]?.scriptWord || (locale === 'fa' ? 'آرامش عصر' : 'quietude')}
             </p>
             <h3
               data-text="h"
               data-text-trigger="horizontal"
-              class="font-condensed-serif text-[clamp(2.2rem,5vw,4.4rem)] leading-[0.92] text-[var(--c-ink)] rtl:leading-[1.25]"
+              class="story-spread-title font-condensed-serif text-[clamp(1.75rem,5vw,4.4rem)] leading-[0.92] text-[var(--c-ink)] rtl:leading-[1.25]"
             >
               {data.beats[2]?.title}
             </h3>
@@ -472,7 +474,7 @@ const petals = [
             <a
               href={localizePath(data.beats[3]?.ctaHref || '/projects', locale)}
               data-arc-cta
-              class="btn-circle-arc relative flex flex-col items-center justify-center w-36 h-36 sm:w-44 sm:h-44 rounded-full text-[var(--c-ink)] group"
+              class="story-arc-cta btn-circle-arc relative flex flex-col items-center justify-center w-28 h-28 sm:w-36 sm:h-36 lg:w-44 lg:h-44 rounded-full text-[var(--c-ink)] group shrink-0"
             >
               <svg
                 viewBox="0 0 160 160"
@@ -514,16 +516,16 @@ const petals = [
         <!-- SPREAD 4: Monumental closing typography + continuous single-line proximity timeline -->
         <div
           data-h-spread
-          class="relative w-[100vw] h-full shrink-0 flex flex-col justify-center px-6 sm:px-14 lg:px-20 pt-28 sm:pt-32 pb-16"
+          class="story-spread relative w-[100vw] h-full shrink-0 flex flex-col justify-center px-5 sm:px-14 lg:px-20 pt-20 sm:pt-24 lg:pt-28 pb-4 sm:pb-10 lg:pb-16"
         >
           <div
-            class="relative z-10 max-w-[1280px] mx-auto w-full text-center space-y-12 sm:space-y-16"
+            class="story-spread4-inner relative z-10 max-w-[1280px] mx-auto w-full text-center space-y-6 sm:space-y-10 lg:space-y-16"
           >
             <div class="space-y-1">
               <p
                 data-text="h"
                 data-text-trigger="horizontal"
-                class="font-condensed-serif text-[clamp(2.6rem,7.8vw,7.4rem)] leading-[0.86] text-[var(--c-ink)] rtl:leading-[1.2]"
+                class="story-spread4-title font-condensed-serif text-[clamp(2.1rem,7.8vw,7.4rem)] leading-[0.86] text-[var(--c-ink)] rtl:leading-[1.2]"
               >
                 {locale === 'fa' ? 'پناهگاه معماری' : 'THE SANCTUARY'}
               </p>
@@ -531,7 +533,7 @@ const petals = [
                 data-text="a"
                 data-text-trigger="horizontal"
                 data-text-delay="0.16"
-                class="font-accent text-[clamp(2.2rem,5vw,4rem)] text-[var(--c-plum)] dusk-blush"
+                class="font-accent text-[clamp(1.6rem,5vw,4rem)] text-[var(--c-plum)] dusk-blush"
               >
                 {locale === 'fa' ? 'برای همیشه' : 'yours'}
               </p>
@@ -539,16 +541,16 @@ const petals = [
                 data-text="h"
                 data-text-trigger="horizontal"
                 data-text-delay="0.12"
-                class="font-condensed-serif text-[clamp(2.6rem,7.8vw,7.4rem)] leading-[0.86] text-[var(--c-ink)] rtl:leading-[1.2]"
+                class="story-spread4-title font-condensed-serif text-[clamp(2.1rem,7.8vw,7.4rem)] leading-[0.86] text-[var(--c-ink)] rtl:leading-[1.2]"
               >
                 {locale === 'fa' ? 'امسال' : 'THIS YEAR'}
               </p>
             </div>
 
             <!-- Continuous single-line architectural proximity timeline (wraps cleanly on 390px mobile) -->
-            <div class="w-full border-t border-[var(--c-line)] pt-8">
-              <div class="flex flex-col md:flex-row items-center justify-between gap-6 md:gap-4">
-                <div class="grid grid-cols-3 gap-4 sm:gap-6 flex-1 w-full text-center">
+            <div class="w-full border-t border-[var(--c-line)] pt-5 sm:pt-8">
+              <div class="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-4">
+                <div class="grid grid-cols-3 gap-3 sm:gap-6 flex-1 w-full text-center">
                   {leftDists.map((d) => (
                     <div class="space-y-1 min-w-0">
                       <p class="text-xs sm:text-sm font-medium text-[var(--c-ink)] text-balance leading-tight">
@@ -564,10 +566,10 @@ const petals = [
                   size={48}
                   spinning={true}
                   ringId={`timeline-emblem-${locale}`}
-                  class="text-[var(--c-ink)] shrink-0"
+                  class="text-[var(--c-ink)] shrink-0 w-10 h-10 sm:w-12 sm:h-12"
                 />
 
-                <div class="grid grid-cols-3 gap-4 sm:gap-6 flex-1 w-full text-center">
+                <div class="grid grid-cols-3 gap-3 sm:gap-6 flex-1 w-full text-center">
                   {rightDists.map((d) => (
                     <div class="space-y-1 min-w-0">
                       <p class="text-xs sm:text-sm font-medium text-[var(--c-ink)] text-balance leading-tight">
@@ -655,5 +657,35 @@ const petals = [
 }
 [data-horizontal-chapter][data-horizontal-mode="static"] [data-h-spread] {
   scroll-snap-align: start;
+}
+@media (max-height: 620px) {
+  .story-spread {
+    padding-top: 4.5rem;
+    padding-bottom: 0.75rem;
+    gap: 0.75rem;
+  }
+  .story-spread1-title {
+    font-size: clamp(1.65rem, 7.2svh, 3.25rem);
+  }
+  .story-spread-title {
+    font-size: clamp(1.45rem, 6.2svh, 2.75rem);
+  }
+  .story-spread4-inner {
+    gap: 0;
+  }
+  .story-spread4-inner > * + * {
+    margin-top: 1rem;
+  }
+  .story-spread4-title {
+    font-size: clamp(1.75rem, 8svh, 3.6rem);
+  }
+  .story-spread-img,
+  .story-spread-horizon {
+    max-height: 28svh;
+  }
+  .story-arc-cta {
+    width: 6.25rem;
+    height: 6.25rem;
+  }
 }
 </style>

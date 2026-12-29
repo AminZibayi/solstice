@@ -344,14 +344,21 @@ const duskFlora = isFa ? 'گل شب‌بو' : 'Night Jasmine · Shab-boo';
   outline-offset: 4px;
 }
 
-/* Editorial 74px emblem scale */
+/* Editorial 74px emblem scale (compact on narrow/short viewports so hero controls never collide) */
 .flora-emblem {
   position: relative;
-  width: 74px;
-  height: 74px;
+  width: 52px;
+  height: 52px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
+}
+
+@media (min-width: 640px) and (min-height: 701px) {
+  .flora-emblem {
+    width: 74px;
+    height: 74px;
+  }
 }
 
 .flora-halo {

@@ -158,34 +158,39 @@ const isActive = (href: string, key: string) => {
   id="nav-drawer"
   closedby="any"
   aria-label={ui.nav.menu}
-  class="nav-drawer fixed inset-0 m-0 h-dvh w-screen max-w-none max-h-none border-0 bg-[var(--c-plum)] text-[var(--c-on-plum)] p-0 overflow-x-hidden"
+  class="nav-drawer fixed inset-0 m-0 h-dvh w-screen max-w-none max-h-none border-0 bg-[var(--c-plum)] text-[var(--c-on-plum)] p-0 overflow-x-hidden overflow-y-auto overscroll-contain"
 >
   <div
-    class="relative flex flex-col min-h-full w-full justify-between px-5 sm:px-10 lg:px-16 py-5 sm:py-8 overflow-hidden"
+    class="nav-drawer-inner relative flex flex-col min-h-full w-full justify-between px-5 sm:px-10 lg:px-16 py-4 sm:py-8"
   >
-    <!-- Subtle botanical drape inside drawer -->
-    <img
-      src={withBase('/botanicals/bougainvillea-right.webp')}
-      alt=""
+    <!-- Subtle botanical drape inside drawer (isolated so it never expands scrollWidth) -->
+    <div
+      class="pointer-events-none select-none absolute inset-0 overflow-hidden"
       aria-hidden="true"
-      class="botanical-sway-b pointer-events-none select-none absolute -top-6 right-[-2.5rem] w-[200px] sm:w-[300px] opacity-55"
     >
+      <img
+        src={withBase('/botanicals/bougainvillea-right.webp')}
+        alt=""
+        aria-hidden="true"
+        class="botanical-sway-b pointer-events-none select-none absolute -top-6 right-[-2.5rem] w-[200px] sm:w-[300px] opacity-55"
+      >
+    </div>
 
     <!-- Drawer Header -->
     <div
-      class="relative z-10 flex items-center justify-between gap-2 sm:gap-4 border-b border-[var(--c-on-plum)]/15 pb-4 sm:pb-5 min-w-0"
+      class="relative z-10 flex items-center justify-between gap-2 sm:gap-4 border-b border-[var(--c-on-plum)]/15 pb-3.5 sm:pb-5 min-w-0"
     >
       <a
         href={localizePath('/', locale)}
-        class="flex items-center gap-2.5 text-[var(--c-on-plum)] min-w-0 shrink"
+        class="flex items-center gap-2 sm:gap-2.5 text-[var(--c-on-plum)] min-w-0 shrink"
       >
         <BrandEmblem
           locale={locale}
           size={42}
           ringId={`drawer-emblem-${locale}`}
-          class="text-[var(--c-on-plum)] shrink-0"
+          class="text-[var(--c-on-plum)] shrink-0 w-9 h-9 sm:w-[42px] sm:h-[42px]"
         />
-        <span class="font-display text-xl sm:text-2xl leading-none truncate">
+        <span class="font-display text-lg sm:text-2xl leading-none truncate">
           <span class="sm:hidden">{brandName}</span>
           <span class="hidden sm:inline">{brandFullName}</span>
         </span>
@@ -238,14 +243,16 @@ const isActive = (href: string, key: string) => {
     </div>
 
     <!-- Drawer Main Monumental Links -->
-    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 py-10 my-auto items-end">
-      <nav aria-label={ui.nav.menu} class="lg:col-span-7 flex flex-col gap-2 sm:gap-3">
+    <div
+      class="nav-drawer-body relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 py-5 sm:py-8 lg:py-10 my-auto items-end"
+    >
+      <nav aria-label={ui.nav.menu} class="lg:col-span-7 flex flex-col gap-1 sm:gap-2.5">
         {drawerLinks.map((item, idx) => (
           <a
             href={item.href}
             data-drawer-link
             class:list={[
-              'group flex items-baseline gap-4 py-2 border-b border-[var(--c-on-plum)]/12 transition-colors',
+              'group flex items-baseline gap-3 sm:gap-4 py-1.5 sm:py-2 border-b border-[var(--c-on-plum)]/12 transition-colors',
               isActive(item.href, item.key)
                 ? 'text-[var(--c-blush)]'
                 : 'text-[var(--c-on-plum)] hover:text-[var(--c-blush)]',
@@ -254,18 +261,18 @@ const isActive = (href: string, key: string) => {
             <span class="text-xs tabular-nums opacity-55">
               {locale === 'fa' ? ['۰۱', '۰۲', '۰۳', '۰۴'][idx] : `0${idx + 1}`}
             </span>
-            <span class="font-condensed-serif text-5xl sm:text-6xl lg:text-7xl leading-[0.95] transition-transform duration-300 group-hover:translate-x-2 rtl:group-hover:-translate-x-2 rtl:leading-[1.2]">
+            <span class="nav-drawer-link-text font-condensed-serif text-4xl sm:text-5xl lg:text-7xl leading-[0.95] transition-transform duration-300 group-hover:translate-x-2 rtl:group-hover:-translate-x-2 rtl:leading-[1.2]">
               {item.label}
             </span>
           </a>
         ))}
 
-        <div class="pt-5">
+        <div class="pt-3 sm:pt-5">
           <button
             type="button"
             data-open-inquiry
             data-drawer-close
-            class="inline-flex items-center gap-3 px-7 py-4 rounded-full bg-[var(--c-blush)] text-[#14050E] text-sm font-medium hover:opacity-90 transition-opacity cursor-pointer"
+            class="inline-flex items-center gap-3 px-6 py-3 sm:px-7 sm:py-4 min-h-[44px] rounded-full bg-[var(--c-blush)] text-[#14050E] text-sm font-medium hover:opacity-90 transition-opacity cursor-pointer"
           >
             <span>{ui.nav.bookConsultation}</span>
             <svg
@@ -282,7 +289,9 @@ const isActive = (href: string, key: string) => {
         </div>
       </nav>
 
-      <div class="lg:col-span-5 space-y-5 text-sm font-body text-[var(--c-on-plum)]/85">
+      <div
+        class="lg:col-span-5 space-y-3 sm:space-y-5 text-sm font-body text-[var(--c-on-plum)]/85"
+      >
         <div class="space-y-1.5">
           <p class="font-body text-base font-medium text-[var(--c-on-plum)] leading-relaxed">
             {officeAddress}
@@ -432,6 +441,18 @@ dialog.nav-drawer:modal {
 }
 dialog.nav-drawer[open] {
   display: flex;
+}
+@media (max-height: 640px) {
+  .nav-drawer-inner {
+    padding-block: 0.875rem;
+  }
+  .nav-drawer-body {
+    padding-block: 0.75rem;
+    gap: 1rem;
+  }
+  .nav-drawer-link-text {
+    font-size: clamp(1.75rem, 6.5svh, 2.5rem);
+  }
 }
 </style>
 
