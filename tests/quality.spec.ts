@@ -1286,3 +1286,46 @@ test('Horizontal story spreads 2-4 wire data-text reveals pre-hidden before scro
     if (item.line0Y !== null) expect(item.line0Y, item.text).toBeGreaterThan(10);
   }
 });
+
+test('chapters below #chapter-story do not trigger prematurely before entering the viewport', async ({
+  page,
+}) => {
+  await openReadyPage(page, '/solstice/');
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-horizontal-chapter]')?.getAttribute('data-horizontal-mode') ===
+      'pinned',
+    undefined,
+    { timeout: 5000 },
+  );
+  await page.waitForTimeout(450);
+
+  // Scroll to 35% of the page (still inside/just exiting #chapter-story, well above lower chapters)
+  await scrollInstantToRatio(page, 0.35);
+  await page.waitForTimeout(250);
+
+  const early = await page.evaluate(() => {
+    const selectors = [
+      '#chapter-typologies h2',
+      '#chapter-materiality [data-text="a"]',
+      '#chapter-architecture h2',
+      '#chapter-facts h2',
+      '#chapter-rooftop h2',
+    ];
+    return selectors
+      .map((sel) => {
+        const el = document.querySelector<HTMLElement>(sel);
+        if (!el) return null;
+        const rect = el.getBoundingClientRect();
+        const ch = el.querySelector('.split-char') ?? el.querySelector('.split-word');
+        const op = ch ? Number(getComputedStyle(ch).opacity) : Number(getComputedStyle(el).opacity);
+        return { sel, top: Math.round(rect.top), vh: window.innerHeight, op };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null && item.top > item.vh);
+  });
+
+  expect(early.length).toBeGreaterThanOrEqual(4);
+  for (const item of early) {
+    expect(item.op, `${item.sel} fired early at top=${item.top}px (vh=${item.vh})`).toBe(0);
+  }
+});
