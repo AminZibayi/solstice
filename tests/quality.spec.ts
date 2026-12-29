@@ -1397,29 +1397,35 @@ test('chapters below #chapter-story do not trigger prematurely before entering t
 });
 
 for (const routePath of ['/solstice/', '/solstice/fa/'] as const) {
-  test(`hero lunar eclipse toggle switches theme & syncs a11y: ${routePath}`, async ({ page }) => {
+  test(`dual theme toggles (header eclipse + hero botanical) sync & pass WCAG: ${routePath}`, async ({
+    page,
+  }) => {
     await openReadyPage(page, routePath);
 
-    const toggle = page.locator('[data-hero-lunar-toggle]');
-    await expect(toggle).toBeVisible();
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    const heroToggle = page.locator('[data-hero-botanical-toggle]');
+    const headerToggle = page.locator('[data-site-header] [data-theme-toggle]').first();
 
-    const box = await toggle.boundingBox();
+    await expect(heroToggle).toBeVisible();
+    await expect(heroToggle).toHaveAttribute('aria-pressed', 'false');
+
+    const box = await heroToggle.boundingBox();
     expect(box).not.toBeNull();
     expect(box?.height).toBeGreaterThanOrEqual(44);
 
-    await toggle.click();
+    // Click bottom-left botanical toggle -> Dusk
+    await heroToggle.click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dusk');
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(heroToggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(headerToggle).toHaveAttribute('aria-pressed', 'true');
 
-    // Header utility button stays synchronized
-    await expect(page.locator('[data-site-header] [data-theme-toggle]').first()).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    // Click top-right Lunar Eclipse header icon -> Dawn
+    await headerToggle.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dawn');
+    await expect(heroToggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(headerToggle).toHaveAttribute('aria-pressed', 'false');
 
     const results = await new AxeBuilder({ page })
-      .include('[data-hero-lunar-toggle]')
+      .include('[data-hero-botanical-toggle]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
       .analyze();
     expect(results.violations).toEqual([]);
