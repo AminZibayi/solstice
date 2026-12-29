@@ -49,8 +49,10 @@ const home = homeEntry.data as unknown as {
   <HorizontalStoryChapter locale={locale} data={home.horizontalStory} />
   <CloudHorizonChapter locale={locale} />
   <TypologyShowcase locale={locale} data={home.typologyShowcase} />
-  <DisciplinesAmenitiesChapter locale={locale} data={home.disciplines} />
-  <MaterialityArchChapter locale={locale} data={home.materialityArch} />
+  <div class="arch-prev-wrap bg-[#14050E]" data-arch-pair>
+    <DisciplinesAmenitiesChapter locale={locale} data={home.disciplines} />
+    <MaterialityArchChapter locale={locale} data={home.materialityArch} />
+  </div>
   <ArchitectureSplitChapter locale={locale} data={home.architectureSplit} />
   <FactsAccordion locale={locale} data={home.facts} />
   <RooftopCtaChapter locale={locale} data={home.rooftopCta} />
