@@ -1395,3 +1395,33 @@ test('chapters below #chapter-story do not trigger prematurely before entering t
     expect(item.op, `${item.sel} fired early at top=${item.top}px (vh=${item.vh})`).toBe(0);
   }
 });
+
+for (const routePath of ['/solstice/', '/solstice/fa/'] as const) {
+  test(`hero lunar eclipse toggle switches theme & syncs a11y: ${routePath}`, async ({ page }) => {
+    await openReadyPage(page, routePath);
+
+    const toggle = page.locator('[data-hero-lunar-toggle]');
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+
+    const box = await toggle.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+
+    await toggle.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dusk');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+    // Header utility button stays synchronized
+    await expect(page.locator('[data-site-header] [data-theme-toggle]').first()).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    const results = await new AxeBuilder({ page })
+      .include('[data-hero-lunar-toggle]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations).toEqual([]);
+  });
+}
