@@ -2,7 +2,7 @@
 import { getImage } from 'astro:assets';
 import { type Locale, localizePath, withBase } from '@/lib/i18n';
 import { resolveImage } from '@/lib/media';
-import LunarEclipseToggle from './LunarEclipseToggle.astro';
+import BotanicalThemeToggle from './BotanicalThemeToggle.astro';
 
 interface Hotspot {
   id: string;
@@ -341,7 +341,7 @@ const heroAlt =
     >
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3">
-          <LunarEclipseToggle
+          <BotanicalThemeToggle
             locale={locale}
             dawnLabel={data.dawnLabel}
             duskLabel={data.duskLabel}
