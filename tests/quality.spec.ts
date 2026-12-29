@@ -34,6 +34,7 @@ async function dismissPreloader(page: Page): Promise<void> {
           Number.parseFloat(style.opacity || '1') < 0.05
         );
       },
+      undefined,
       { timeout: 3000 },
     )
     .catch(() => {});
@@ -42,13 +43,15 @@ async function dismissPreloader(page: Page): Promise<void> {
 async function openReadyPage(page: Page, routePath: string): Promise<void> {
   await page.addInitScript(() => {
     try {
-      sessionStorage.setItem('solstice_preloader_v2', '1');
+      sessionStorage.setItem('solstice_preloader_v3', '1');
     } catch {}
   });
   const response = await page.goto(routePath, { waitUntil: 'load' });
   expect(response?.status()).toBe(200);
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(550);
+  // dismissPreloader waits until the veil is removed (normal) or display:none (reduced motion)
+  await dismissPreloader(page);
+  await page.waitForTimeout(300);
 }
 
 async function scrollInstantToRatio(page: Page, ratio: number): Promise<void> {
@@ -61,6 +64,21 @@ async function scrollInstantToRatio(page: Page, ratio: number): Promise<void> {
     window.scrollTo({ top: Math.round(maxScroll * r), behavior: 'instant' });
   }, ratio);
   await page.waitForTimeout(220);
+}
+
+async function scrollThroughPage(page: Page, step = 480): Promise<void> {
+  const height = await page.evaluate(() =>
+    Math.max(
+      document.body ? document.body.scrollHeight : 0,
+      document.documentElement ? document.documentElement.scrollHeight : 0,
+    ),
+  );
+  for (let y = 0; y <= height; y += step) {
+    await page.evaluate((yy) => window.scrollTo({ top: yy, behavior: 'instant' }), y);
+    await page.waitForTimeout(70);
+  }
+  // Let once-triggered reveals + the IntersectionObserver fail-safe settle
+  await page.waitForTimeout(1300);
 }
 
 async function waitForScrollSettled(page: Page, timeoutMs = 2600): Promise<number> {
@@ -883,3 +901,142 @@ test('SunDialProgress adapts tone across Dawn chapters and passes WCAG 2.2 AA in
     .analyze();
   expect(axeSundialDusk.violations).toEqual([]);
 });
+
+// ---------------------------------------------------------------------------
+// Motion, preloader & curved-arch regression suite (ERA motion parity)
+// ---------------------------------------------------------------------------
+
+const ARCH_CURTAINS = ['#chapter-location', '#chapter-materiality'] as const;
+
+async function measureArchSeam(
+  page: Page,
+  selector: string,
+): Promise<{
+  ry: number;
+  overlapPx: number;
+  prevBottom: number;
+  curtainTop: number;
+}> {
+  return page.evaluate((sel) => {
+    const curtain = document.querySelector(sel) as HTMLElement | null;
+    if (!curtain) {
+      return { ry: 0, overlapPx: 0, prevBottom: 0, curtainTop: 0 };
+    }
+    const cs = getComputedStyle(curtain);
+    // borderTopLeftRadius computes as "<horizontal> <vertical>"; the vertical radius is the
+    // px value (horizontal is 50%). Fall back to parsing the last length if no px is present.
+    const radius = cs.borderTopLeftRadius.trim();
+    const pxMatch = radius.match(/([\d.]+)px/g);
+    const vertical = pxMatch ? pxMatch[pxMatch.length - 1] : (radius.split(/\s+/).pop() ?? '0');
+    const ry = Number.parseFloat(vertical);
+    const overlapPx = Math.abs(Number.parseFloat(cs.marginTop));
+    const prev = curtain.previousElementSibling as HTMLElement | null;
+    const prevBottom = prev ? prev.getBoundingClientRect().bottom : Number.NEGATIVE_INFINITY;
+    const curtainTop = curtain.getBoundingClientRect().top;
+    return { ry, overlapPx, prevBottom, curtainTop };
+  }, selector);
+}
+
+// Runs in both the desktop (1440x900) and mobile (390x844) Playwright projects.
+for (const route of [
+  { path: '/solstice/', label: 'EN' },
+  { path: '/solstice/fa/', label: 'FA' },
+]) {
+  test(`arch-curtain overlap math seals the seam: ${route.label}`, async ({ page }) => {
+    await openReadyPage(page, route.path);
+
+    for (const selector of ARCH_CURTAINS) {
+      await page.evaluate((sel) => {
+        document.querySelector(sel)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }, selector);
+      await page.waitForTimeout(250);
+
+      const seam = await measureArchSeam(page, selector);
+      expect(seam.ry, `${route.path} ${selector}: vertical radius resolves`).toBeGreaterThan(0);
+      // Overlap must cover at least the full vertical corner radius (no pale wedges).
+      expect(seam.overlapPx).toBeGreaterThanOrEqual(seam.ry);
+      // The preceding section's bottom must reach past the arch crown.
+      expect(seam.prevBottom).toBeGreaterThanOrEqual(seam.curtainTop + seam.ry - 1);
+    }
+  });
+}
+
+test('preloader blooms, completes within 3500ms, and unlocks scroll on first visit', async ({
+  page,
+}) => {
+  // Fresh context (no sessionStorage) => full intro bloom.
+  const response = await page.goto('/solstice/', { waitUntil: 'domcontentloaded' });
+  expect(response?.status()).toBe(200);
+
+  await page.waitForFunction(() => !document.getElementById('solstice-preloader'), undefined, {
+    timeout: 3500,
+  });
+
+  const state = await page.evaluate(() => ({
+    preloading: document.documentElement.dataset.preloading ?? null,
+    bodyOverflow: getComputedStyle(document.body).overflow,
+    seen: (() => {
+      try {
+        return sessionStorage.getItem('solstice_preloader_v3');
+      } catch {
+        return null;
+      }
+    })(),
+  }));
+  expect(state.preloading).toBeNull();
+  expect(state.bodyOverflow).not.toBe('hidden');
+  expect(state.seen).toBe('1');
+
+  // Scroll must be unlocked after the veil lifts.
+  await page.evaluate(() => window.scrollTo({ top: 240, behavior: 'instant' }));
+  await page.waitForTimeout(350);
+  const scrollY = await page.evaluate(() => window.scrollY);
+  expect(scrollY).toBeGreaterThan(0);
+});
+
+test('preloader is never visible under prefers-reduced-motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/solstice/', { waitUntil: 'load' });
+
+  for (const delay of [250, 900]) {
+    await page.waitForTimeout(delay);
+    const display = await page.evaluate(() => {
+      const pre = document.getElementById('solstice-preloader');
+      if (!pre) return 'removed';
+      return getComputedStyle(pre).display;
+    });
+    expect(display === 'none' || display === 'removed').toBe(true);
+  }
+});
+
+test('FA home never splits characters — cursive shaping stays intact', async ({ page }) => {
+  await openReadyPage(page, '/solstice/fa/');
+  await scrollThroughPage(page);
+
+  const splitCharCount = await page.evaluate(() => document.querySelectorAll('.split-char').length);
+  expect(splitCharCount).toBe(0);
+});
+
+for (const routePath of ['/solstice/', '/solstice/fa/']) {
+  test(`no stuck-invisible [data-text]/[data-reveal] text after full scroll: ${routePath}`, async ({
+    page,
+  }) => {
+    await openReadyPage(page, routePath);
+    await scrollThroughPage(page);
+
+    const stuck = await page.evaluate(() => {
+      const offenders: Array<{ text: string; opacity: number }> = [];
+      document.querySelectorAll('[data-text], [data-reveal]').forEach((el) => {
+        const opacity = Number(getComputedStyle(el).opacity);
+        if (opacity < 0.99) {
+          offenders.push({
+            text: (el.textContent ?? '').trim().slice(0, 30),
+            opacity,
+          });
+        }
+      });
+      return offenders;
+    });
+    expect(stuck).toEqual([]);
+  });
+}
