@@ -186,6 +186,72 @@ test('og:image meta tag exists and resolves HTTP 200', async ({ page, request })
   expect(res.status()).toBe(200);
 });
 
+test('brand icons, apple-touch-icon, and base-aware webmanifest resolve HTTP 200', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/solstice/', { waitUntil: 'load' });
+
+  const svgIconHref = await page
+    .locator('link[rel="icon"][type="image/svg+xml"]')
+    .getAttribute('href');
+  const icoIconHref = await page
+    .locator('link[rel="icon"][href$="favicon.ico"]')
+    .getAttribute('href');
+  const appleIconHref = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+  const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
+
+  expect(svgIconHref).toBe('/solstice/favicon.svg');
+  expect(icoIconHref).toBe('/solstice/favicon.ico');
+  expect(appleIconHref).toBe('/solstice/apple-touch-icon.png');
+  expect(manifestHref).toBe('/solstice/site.webmanifest');
+
+  for (const href of [svgIconHref, icoIconHref, appleIconHref, manifestHref]) {
+    const res = await request.get(href as string);
+    expect(res.status(), `${href} should return 200`).toBe(200);
+  }
+
+  const manifestRes = await request.get(manifestHref as string);
+  const manifest = (await manifestRes.json()) as {
+    id: string;
+    start_url: string;
+    scope: string;
+    icons: Array<{ src: string; sizes: string; purpose?: string }>;
+  };
+
+  expect(manifest.id).toBe('/solstice/');
+  expect(manifest.start_url).toBe('/solstice/');
+  expect(manifest.scope).toBe('/solstice/');
+  expect(manifest.icons.length).toBeGreaterThanOrEqual(4);
+
+  const purposes = new Set(manifest.icons.map((i) => `${i.sizes}:${i.purpose ?? 'any'}`));
+  expect(purposes.has('192x192:any')).toBe(true);
+  expect(purposes.has('512x512:any')).toBe(true);
+  expect(purposes.has('192x192:maskable')).toBe(true);
+  expect(purposes.has('512x512:maskable')).toBe(true);
+
+  for (const icon of manifest.icons) {
+    expect(icon.src.startsWith('/solstice/icons/')).toBe(true);
+    const iconRes = await request.get(icon.src);
+    expect(iconRes.status(), `Manifest icon ${icon.src} should return 200`).toBe(200);
+  }
+});
+
+test('Persian preloader renders Persepolis 8-Petal astrolabe emblem without English ring text', async ({
+  page,
+}) => {
+  await page.goto('/solstice/fa/', { waitUntil: 'domcontentloaded' });
+
+  const emblem = page.locator('#solstice-preloader svg[data-brand-emblem]');
+  await expect(emblem).toHaveAttribute('data-emblem-locale', 'fa');
+  await expect(emblem.locator('[data-astrolabe-ring] line')).toHaveCount(24);
+  await expect(emblem.locator('[data-persepolis-lotus] [data-lotus-petal]')).toHaveCount(2);
+  await expect(emblem.locator('textPath')).toHaveCount(0);
+
+  const emblemText = (await emblem.textContent()) ?? '';
+  expect(emblemText).not.toMatch(/SOLSTICE|ARCHITECTS/i);
+});
+
 test('Hero hotspot pin 2 opens without navigating and morphs to close icon on desktop', async ({
   page,
   isMobile,
