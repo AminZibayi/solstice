@@ -8,7 +8,6 @@ interface Props {
   currentUrl: URL;
   brandName: string;
   brandFullName: string;
-  monogram: string;
   email: string;
   phone: string;
   officeAddress: string;
@@ -29,18 +28,8 @@ interface Props {
   };
 }
 
-const {
-  locale,
-  currentUrl,
-  brandName,
-  brandFullName,
-  monogram,
-  email,
-  phone,
-  officeAddress,
-  socials,
-  ui,
-} = Astro.props;
+const { locale, currentUrl, brandName, brandFullName, email, phone, officeAddress, socials, ui } =
+  Astro.props;
 
 const otherLocale = getOppositeLocale(locale);
 const localeSwitchHref = switchLocaleUrl(currentUrl, otherLocale);
@@ -56,8 +45,6 @@ const drawerLinks = [
   { href: localizePath('/', locale), label: ui.nav.home, key: 'home' },
   ...navLinks,
 ];
-
-const ringText = locale === 'fa' ? 'سولستیس • معماری •' : 'SOLSTICE • ARCHITECTS •';
 
 const isActive = (href: string, key: string) => {
   const cleanPath = pathname.replace(/\/$/, '') || '/';
@@ -82,9 +69,8 @@ const isActive = (href: string, key: string) => {
       class="corner-emblem pointer-events-auto group inline-flex items-center justify-center rounded-full transition-opacity duration-200 hover:opacity-80"
     >
       <BrandEmblem
-        monogram={monogram}
+        locale={locale}
         size={64}
-        ringText={ringText}
         spinning={true}
         ringId={`header-emblem-${locale}`}
         class="w-12 h-12 sm:w-16 sm:h-16"
@@ -221,9 +207,8 @@ const isActive = (href: string, key: string) => {
         class="flex items-center gap-2.5 text-[var(--c-on-plum)] min-w-0 shrink"
       >
         <BrandEmblem
-          monogram={monogram}
+          locale={locale}
           size={42}
-          ringText={ringText}
           ringId={`drawer-emblem-${locale}`}
           class="text-[var(--c-on-plum)] shrink-0"
         />
@@ -483,11 +468,13 @@ const isActive = (href: string, key: string) => {
 
 @media (prefers-reduced-transparency: reduce) {
   .corner-chrome[data-header-tone="dark"] .chameleon-pill,
-  .corner-chrome[data-header-tone="dark"] .corner-btn {
+  .corner-chrome[data-header-tone="dark"] .corner-btn,
+  .corner-chrome[data-header-tone="dark"] .corner-emblem {
     background-color: #240a19;
   }
   .corner-chrome[data-header-tone="light"] .chameleon-pill,
-  .corner-chrome[data-header-tone="light"] .corner-btn {
+  .corner-chrome[data-header-tone="light"] .corner-btn,
+  .corner-chrome[data-header-tone="light"] .corner-emblem {
     background-color: #f3f3ec;
   }
 }

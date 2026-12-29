@@ -1,15 +1,16 @@
 ---
+import type { Locale } from '@/lib/i18n';
 import BrandEmblem from './BrandEmblem.astro';
 
 interface Props {
+  locale: Locale;
   brandName: string;
-  monogram?: string;
   subtitle: string;
   skipLabel: string;
   enabled?: boolean;
 }
 
-const { brandName, monogram = 'S', subtitle, skipLabel, enabled = true } = Astro.props;
+const { locale, brandName, subtitle, skipLabel, enabled = true } = Astro.props;
 ---
 
 {enabled && (
@@ -77,10 +78,9 @@ const { brandName, monogram = 'S', subtitle, skipLabel, enabled = true } = Astro
     >
       <div class="preloader-spin">
         <BrandEmblem
-          monogram={monogram}
+          locale={locale}
           size={84}
-          ringText="SOLSTICE • ARCHITECTS •"
-          ringId="preloader-ring"
+          ringId={`preloader-ring-${locale}`}
           class="text-[#F3F3EC]"
         />
       </div>

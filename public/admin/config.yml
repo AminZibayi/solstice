@@ -5,7 +5,7 @@ backend:
 
 site_url: https://aminzibayi.github.io/solstice
 display_url: https://solstice-template.example
-logo_url: /favicon.svg
+logo_url: ../favicon.svg
 
 media_folder: src/assets/images
 public_folder: /src/assets/images
@@ -42,7 +42,6 @@ collections:
                   - { label: Short Name (FA), name: name, widget: string }
                   - { label: Full Name (FA), name: fullName, widget: string }
                   - { label: Tagline (FA), name: tagline, widget: string }
-          - { label: Monogram, name: monogram, widget: string }
           - { label: Founded Year, name: foundedYear, widget: number, value_type: int }
           - label: Region
             name: region
