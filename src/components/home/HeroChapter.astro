@@ -2,6 +2,7 @@
 import { getImage } from 'astro:assets';
 import { type Locale, localizePath, withBase } from '@/lib/i18n';
 import { resolveImage } from '@/lib/media';
+import LunarEclipseToggle from './LunarEclipseToggle.astro';
 
 interface Hotspot {
   id: string;
@@ -340,27 +341,11 @@ const heroAlt =
     >
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3">
-          <fieldset
-            class="inline-flex items-center p-1 m-0 rounded-full bg-[#14050E]/68 backdrop-blur-md border border-[#FAF9F4]/30"
-          >
-            <legend class="sr-only">{`${data.dawnLabel} / ${data.duskLabel}`}</legend>
-            <button
-              type="button"
-              data-set-theme="dawn"
-              aria-pressed="true"
-              class="hero-theme-btn px-4 py-2 min-h-[36px] rounded-full text-[11px] uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer rtl:tracking-normal rtl:normal-case"
-            >
-              {data.dawnLabel}
-            </button>
-            <button
-              type="button"
-              data-set-theme="dusk"
-              aria-pressed="false"
-              class="hero-theme-btn px-4 py-2 min-h-[36px] rounded-full text-[11px] uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer rtl:tracking-normal rtl:normal-case"
-            >
-              {data.duskLabel}
-            </button>
-          </fieldset>
+          <LunarEclipseToggle
+            locale={locale}
+            dawnLabel={data.dawnLabel}
+            duskLabel={data.duskLabel}
+          />
         </div>
 
         <p
@@ -588,17 +573,6 @@ const heroAlt =
 }
 :global(:root[data-theme="dusk"]) .hero-script {
   color: #f8bbcb;
-}
-
-.hero-theme-btn {
-  color: #faf9f4;
-  background-color: transparent;
-}
-:global(:root[data-theme="dawn"]) .hero-theme-btn[data-set-theme="dawn"],
-:global(:root:not([data-theme])) .hero-theme-btn[data-set-theme="dawn"],
-:global(:root[data-theme="dusk"]) .hero-theme-btn[data-set-theme="dusk"] {
-  background-color: #faf9f4;
-  color: #17233b;
 }
 
 /* Pool CTA strictly ignores clicks while hidden behind/at top of hero */
