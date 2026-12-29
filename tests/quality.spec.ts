@@ -1431,3 +1431,70 @@ for (const routePath of ['/solstice/', '/solstice/fa/'] as const) {
     expect(results.violations).toEqual([]);
   });
 }
+
+test.describe('Header LocaleSubDial (Study II — Diagonal Sub-Dial Monogram)', () => {
+  test('matches 40x40px geometric parity with theme toggle on EN and FA', async ({ page }) => {
+    for (const route of ['/solstice/', '/solstice/fa/']) {
+      await openReadyPage(page, route);
+
+      const themeBtn = page.locator('header .theme-toggle').first();
+      const localeDial = page.locator('header [data-locale-dial]').first();
+
+      await expect(localeDial).toBeVisible();
+
+      const themeBox = await themeBtn.boundingBox();
+      const dialBox = await localeDial.boundingBox();
+
+      expect(themeBox).not.toBeNull();
+      expect(dialBox).not.toBeNull();
+
+      // Strict 40x40px circle parity (±1px tolerance for subpixel DPR rounding)
+      expect(Math.abs((dialBox?.width ?? 0) - 40)).toBeLessThanOrEqual(1);
+      expect(Math.abs((dialBox?.height ?? 0) - 40)).toBeLessThanOrEqual(1);
+      expect(Math.abs((dialBox?.width ?? 0) - (themeBox?.width ?? 0))).toBeLessThanOrEqual(1);
+      expect(Math.abs((dialBox?.height ?? 0) - (themeBox?.height ?? 0))).toBeLessThanOrEqual(1);
+
+      // Verify target script emphasis and active script recession
+      const isFaRoute = route.startsWith('/solstice/fa');
+      const expectedTarget = isFaRoute ? 'en' : 'fa';
+      const expectedCurrent = isFaRoute ? 'fa' : 'en';
+
+      await expect(localeDial.locator(`[data-script="${expectedTarget}"]`)).toHaveAttribute(
+        'data-emphasized',
+        'true',
+      );
+      await expect(localeDial.locator(`[data-script="${expectedCurrent}"]`)).toHaveAttribute(
+        'data-emphasized',
+        'false',
+      );
+
+      const targetOpacity = await localeDial
+        .locator(`[data-script="${expectedTarget}"]`)
+        .evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity));
+      const currentOpacity = await localeDial
+        .locator(`[data-script="${expectedCurrent}"]`)
+        .evaluate((el) => Number.parseFloat(getComputedStyle(el).opacity));
+      expect(targetOpacity).toBe(1);
+      expect(currentOpacity).toBeLessThan(0.5);
+
+      // Dial stays LTR on both LTR and RTL routes
+      await expect(localeDial).toHaveAttribute('dir', 'ltr');
+      const svgDirection = await localeDial
+        .locator('svg')
+        .evaluate((el) => getComputedStyle(el).direction);
+      expect(svgDirection).toBe('ltr');
+    }
+  });
+
+  test('navigates cleanly between EN and FA routes', async ({ page }) => {
+    await openReadyPage(page, '/solstice/');
+    const dial = page.locator('header [data-locale-dial]').first();
+    await expect(dial).toHaveAttribute('hreflang', 'fa');
+
+    await dial.click();
+    await expect(page).toHaveURL(/\/solstice\/fa\/?$/);
+
+    const faDial = page.locator('header [data-locale-dial]').first();
+    await expect(faDial).toHaveAttribute('hreflang', 'en');
+  });
+});
