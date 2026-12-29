@@ -32,7 +32,7 @@ const slidesWithImg = data.slides.map((s) => ({
   resolved: resolveImage(s.image),
 }));
 const total = locale === 'fa' ? '۳' : String(data.slides.length);
-const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN • ALBORZ •';
+const ringText = locale === 'en' ? 'TEHRAN • ALBORZ •' : undefined;
 ---
 
 <!-- Giant rising Powder-Sky arch curtain cleanly overlaying pinned hero -->
@@ -92,6 +92,7 @@ const ringText = locale === 'fa' ? 'تهران • البرز •' : 'TEHRAN •
       >
         <span data-text="h">{locale === 'fa' ? 'تهران' : 'TEHRAN'}</span>
         <BrandEmblem
+          locale={locale}
           size={58}
           ringText={ringText}
           spinning={true}

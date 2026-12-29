@@ -35,7 +35,6 @@ const imgCourtyard =
   resolveImage(data.beats[1]?.image || 'interior-living.png') || resolveImage('courtyard-arch.png');
 const imgHorizon =
   resolveImage(data.beats[2]?.image || 'terrace-horizon.png') || resolveImage('interior-suite.png');
-const ringText = locale === 'fa' ? 'سولستیس • معماری •' : 'SOLSTICE • ARCHITECTS •';
 
 const leftDists = data.distances.slice(0, 3);
 const rightDists = data.distances.slice(3, 6);
@@ -561,8 +560,8 @@ const petals = [
                 </div>
 
                 <BrandEmblem
+                  locale={locale}
                   size={48}
-                  ringText={ringText}
                   spinning={true}
                   ringId={`timeline-emblem-${locale}`}
                   class="text-[var(--c-ink)] shrink-0"
