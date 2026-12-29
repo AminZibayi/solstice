@@ -1498,3 +1498,84 @@ test.describe('Header LocaleSubDial (Study II — Diagonal Sub-Dial Monogram)', 
     await expect(faDial).toHaveAttribute('hreflang', 'en');
   });
 });
+
+for (const routePath of ['/solstice/', '/solstice/fa/'] as const) {
+  test(`Obsidian Iwan hero CTA scrub, RTL shaping, focus & WCAG: ${routePath}`, async ({
+    page,
+  }) => {
+    const isFa = routePath.includes('/fa/');
+    await openReadyPage(page, routePath);
+
+    // 1. scroll = 0: pill removed, CTA inactive and non-focusable
+    await expect(page.locator('[data-hero-title-group] a')).toHaveCount(0);
+    const poolWrap = page.locator('[data-hero-pool-cta]');
+    const iwanLink = page.locator('[data-iwan-cta]');
+    await expect(poolWrap).toHaveAttribute('data-pool-active', 'false');
+    await expect(iwanLink).toHaveAttribute('tabindex', '-1');
+    const restPointerEvents = await iwanLink.evaluate((el) => getComputedStyle(el).pointerEvents);
+    expect(restPointerEvents).toBe('none');
+
+    // 2. scroll = 46% of hero travel (200svh hero => 100svh travel)
+    await page.evaluate(() => {
+      const hero = document.querySelector<HTMLElement>('[data-hero-chapter]');
+      const travel = hero ? hero.offsetHeight - window.innerHeight : window.innerHeight;
+      window.scrollTo({ top: Math.round(travel * 0.46), behavior: 'instant' });
+    });
+    await page.waitForTimeout(350);
+
+    await expect(poolWrap).toHaveAttribute('data-pool-active', 'true');
+    await expect(iwanLink).toHaveAttribute('tabindex', '0');
+
+    const titleOpacity = await page
+      .locator('[data-hero-title-group]')
+      .evaluate((el) => Number(getComputedStyle(el).opacity));
+    expect(titleOpacity).toBe(0);
+
+    const expectedHref = isFa ? '/solstice/fa/projects/' : '/solstice/projects/';
+    await expect(iwanLink).toHaveAttribute('href', expectedHref);
+
+    // 3. FA RTL shaping: zero letter-spacing on Persian label (computes to "0px" or "normal")
+    if (isFa) {
+      const letterSpacing = await page
+        .locator('[data-iwan-cta] .iwan-sans')
+        .evaluate((el) => getComputedStyle(el).letterSpacing);
+      expect(['0px', 'normal']).toContain(letterSpacing);
+    }
+
+    // 4. WCAG 2.2 AA in both dawn and dusk themes
+    const dawnAxe = await new AxeBuilder({ page })
+      .include('[data-iwan-cta]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+      .analyze();
+    expect(dawnAxe.violations).toEqual([]);
+
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'dusk';
+    });
+    await page.waitForTimeout(100);
+    const duskAxe = await new AxeBuilder({ page })
+      .include('[data-iwan-cta]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+      .analyze();
+    expect(duskAxe.violations).toEqual([]);
+  });
+}
+
+test('Obsidian Iwan hero CTA respects prefers-reduced-motion', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  try {
+    await openReadyPage(page, '/solstice/');
+    const poolWrap = page.locator('[data-hero-pool-cta]');
+    const iwanLink = page.locator('[data-iwan-cta]');
+    const leftLine = page.locator('[data-iwan-line="left"]');
+
+    await expect(poolWrap).toHaveAttribute('data-pool-active', 'true');
+    await expect(iwanLink).toHaveAttribute('tabindex', '0');
+    await expect(iwanLink).toBeVisible();
+    const lineDisplay = await leftLine.evaluate((el) => getComputedStyle(el).display);
+    expect(lineDisplay).toBe('none');
+  } finally {
+    await context.close();
+  }
+});
