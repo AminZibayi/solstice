@@ -1,5 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
+import { getEntry } from 'astro:content';
 import BrandEmblem from '@/components/chrome/BrandEmblem.astro';
 import type { Locale } from '@/lib/i18n';
 import { resolveImage } from '@/lib/media';
@@ -32,7 +33,11 @@ const slidesWithImg = data.slides.map((s) => ({
   resolved: resolveImage(s.image),
 }));
 const total = locale === 'fa' ? '۳' : String(data.slides.length);
-const ringText = locale === 'en' ? 'TEHRAN • ALBORZ •' : undefined;
+const siteEntry = locale === 'en' ? await getEntry('siteSettings', 'site') : undefined;
+const ringText =
+  locale === 'en'
+    ? (siteEntry?.data.region.en || 'TEHRAN • ALBORZ').replace(/·/gu, '•')
+    : undefined;
 ---
 
 <!-- Giant rising Powder-Sky arch curtain cleanly overlaying pinned hero -->
