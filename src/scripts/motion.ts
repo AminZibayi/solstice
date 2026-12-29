@@ -177,6 +177,59 @@ function initMagneticArcs(reducedMotion: boolean): () => void {
   return () => abort.abort();
 }
 
+/**
+ * 2-plane magnetic hover for the Hero Obsidian Iwan Doors stamp:
+ * - Inner obsidian disc glides +/-10px toward pointer
+ * - Outer hit wrapper follows subtly (+/-4px) for tactile depth
+ */
+function initIwanStampMagnetic(reducedMotion: boolean): () => void {
+  const stamps = Array.from(document.querySelectorAll<HTMLElement>('[data-iwan-cta]'));
+  if (!stamps.length || reducedMotion) return () => {};
+
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!canHover) return () => {};
+
+  const abort = new AbortController();
+  const { signal } = abort;
+
+  stamps.forEach((btn) => {
+    const disc = btn.querySelector<HTMLElement>('[data-iwan-disc]');
+    if (!disc) return;
+
+    const btnX = gsap.quickTo(btn, 'x', { duration: 0.5, ease: 'power3.out' });
+    const btnY = gsap.quickTo(btn, 'y', { duration: 0.5, ease: 'power3.out' });
+    const discX = gsap.quickTo(disc, 'x', { duration: 0.38, ease: 'power3.out' });
+    const discY = gsap.quickTo(disc, 'y', { duration: 0.38, ease: 'power3.out' });
+
+    btn.addEventListener(
+      'pointermove',
+      (e: PointerEvent) => {
+        const rect = btn.getBoundingClientRect();
+        const nx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+        const ny = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+        btnX(nx * 4);
+        btnY(ny * 4);
+        discX(nx * 10);
+        discY(ny * 10);
+      },
+      { signal },
+    );
+
+    btn.addEventListener(
+      'pointerleave',
+      () => {
+        btnX(0);
+        btnY(0);
+        discX(0);
+        discY(0);
+      },
+      { signal },
+    );
+  });
+
+  return () => abort.abort();
+}
+
 function initScrollToTop(reducedMotion: boolean): (e: Event) => void {
   return (event: Event) => {
     const target = event.target as HTMLElement | null;
@@ -460,11 +513,13 @@ export function initMotion(): void {
   initInquiryTriggers(signal);
 
   const stopArcs = initMagneticArcs(reducedMotion);
+  const stopIwanMagnetic = initIwanStampMagnetic(reducedMotion);
   const stopVideos = initLiveFlowerVideos(reducedMotion);
   const stopClouds = initDeferredClouds();
   initDuskHeroHydration(signal);
   signal.addEventListener('abort', () => {
     stopArcs();
+    stopIwanMagnetic();
     stopVideos();
     stopClouds();
   });

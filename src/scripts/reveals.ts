@@ -13,6 +13,186 @@ function makeVisible(el: HTMLElement): void {
   el.style.transform = 'none';
 }
 
+function setupHeroObsidianIwan(
+  hero: HTMLElement,
+  reducedMotion: boolean,
+  heroWaitCancels: Array<() => void>,
+): void {
+  const stage = hero.querySelector<HTMLElement>('[data-hero-stage]');
+  const media = hero.querySelector<HTMLElement>('[data-hero-media]');
+  const titleGroup = hero.querySelector<HTMLElement>('[data-hero-title-group]');
+  const poolCta = hero.querySelector<HTMLElement>('[data-hero-pool-cta]');
+  const iwanLink = poolCta?.querySelector<HTMLAnchorElement>('[data-iwan-cta]');
+  const lineLeft = poolCta?.querySelector<HTMLElement>('[data-iwan-line="left"]');
+  const lineRight = poolCta?.querySelector<HTMLElement>('[data-iwan-line="right"]');
+  const iwanDisc = poolCta?.querySelector<HTMLElement>('[data-iwan-disc]');
+  const ghostA = poolCta?.querySelector<HTMLElement>('[data-iwan-ghost="a"]');
+  const ghostB = poolCta?.querySelector<HTMLElement>('[data-iwan-ghost="b"]');
+  const hotspots = hero.querySelector<HTMLElement>('[data-hero-hotspots]');
+  const bottomBar = hero.querySelector<HTMLElement>('[data-hero-bottom]');
+  const leftBranch = hero.querySelector<HTMLElement>('[data-hero-branch="left"]');
+  const rightBranch = hero.querySelector<HTMLElement>('[data-hero-branch="right"]');
+
+  if (!stage) return;
+
+  const setPoolActive = (active: boolean) => {
+    if (!poolCta) return;
+    poolCta.dataset.poolActive = active ? 'true' : 'false';
+    if (iwanLink) iwanLink.tabIndex = active ? 0 : -1;
+  };
+
+  if (reducedMotion) {
+    setPoolActive(true);
+    if (lineLeft) lineLeft.style.display = 'none';
+    if (lineRight) lineRight.style.display = 'none';
+    if (iwanDisc) {
+      iwanDisc.style.clipPath = 'none';
+      iwanDisc.style.opacity = '1';
+    }
+    if (ghostA) ghostA.style.opacity = '1';
+    if (ghostB) ghostB.style.opacity = '1';
+    return;
+  }
+
+  setPoolActive(false);
+
+  const updateBottomChrome = (progress: number) => {
+    if (!bottomBar) return;
+    const opacity = Math.max(0, Math.min(1, 1 - (progress - 0.7) / 0.14));
+    bottomBar.style.opacity = String(opacity);
+    bottomBar.style.pointerEvents = opacity < 0.1 ? 'none' : 'auto';
+  };
+  updateBottomChrome(0);
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: hero,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 0.65,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        setPoolActive(self.progress >= 0.34 && self.progress <= 0.86);
+        updateBottomChrome(self.progress);
+        if (titleGroup) {
+          const hidden = Number(getComputedStyle(titleGroup).opacity) <= 0.02;
+          titleGroup.style.visibility = hidden ? 'hidden' : 'visible';
+          titleGroup.style.pointerEvents = 'none';
+        }
+      },
+    },
+  });
+
+  // 1. Zooming hero media (hand off cleanly after preloader bloom)
+  if (media) {
+    const attachHeroMedia = () => {
+      tl.fromTo(
+        media,
+        { scale: 1, yPercent: 0 },
+        { scale: 1.12, yPercent: 5, ease: 'none', duration: 1 },
+        0,
+      );
+    };
+    const preloading = document.documentElement.dataset.preloading;
+    if (preloading === 'intro' || preloading === 'short') {
+      let attached = false;
+      let fallbackTimer = 0;
+      const cleanupWait = () => {
+        window.clearTimeout(fallbackTimer);
+        window.removeEventListener('solstice:preloader-done', onPreloaderDone);
+      };
+      function onPreloaderDone(): void {
+        if (attached) return;
+        attached = true;
+        cleanupWait();
+        attachHeroMedia();
+      }
+      fallbackTimer = window.setTimeout(onPreloaderDone, 4500);
+      window.addEventListener('solstice:preloader-done', onPreloaderDone, { once: true });
+      heroWaitCancels.push(cleanupWait);
+    } else {
+      attachHeroMedia();
+    }
+  }
+
+  // 2. Title clears cleanly to TRUE opacity 0 by progress = 0.22 (no ghost behind stamp!)
+  if (titleGroup) {
+    tl.fromTo(
+      titleGroup,
+      { yPercent: 0, opacity: 1 },
+      { yPercent: -24, opacity: 0, ease: 'power1.out', duration: 0.22 },
+      0,
+    );
+  }
+
+  // 3. Hotspots fade out early (0.05 -> 0.17)
+  if (hotspots) {
+    tl.fromTo(
+      hotspots,
+      { opacity: 1 },
+      { opacity: 0, pointerEvents: 'none', ease: 'power1.out', duration: 0.12 },
+      0.05,
+    );
+  }
+
+  // 4. Obsidian Iwan Doors vertical shutter choreography
+  if (poolCta && iwanDisc) {
+    const shutterTravel = window.matchMedia('(min-width: 640px)').matches ? 92 : 82;
+
+    // 4a. Draw vertical shutter hairlines at center (0.14 -> 0.25)
+    if (lineLeft && lineRight) {
+      tl.fromTo(
+        [lineLeft, lineRight],
+        { scaleY: 0, opacity: 0, x: 0 },
+        { scaleY: 1, opacity: 1, ease: 'power2.out', duration: 0.11 },
+        0.14,
+      );
+      // 4b. Part left & right like Persian iwan doors (0.22 -> 0.43)
+      tl.to(lineLeft, { x: -shutterTravel, ease: 'power2.out', duration: 0.21 }, 0.22);
+      tl.to(lineRight, { x: shutterTravel, ease: 'power2.out', duration: 0.21 }, 0.22);
+      // 4c. Dissolve hairlines once stamp is unveiled (0.38 -> 0.50)
+      tl.to([lineLeft, lineRight], { opacity: 0, ease: 'power1.in', duration: 0.12 }, 0.38);
+    }
+
+    // 4d. Unclip obsidian disc horizontally from 50% vertical seam (0.22 -> 0.43)
+    tl.fromTo(
+      iwanDisc,
+      {
+        clipPath: 'inset(0 50% 0 50% round 999px)',
+        opacity: 0,
+      },
+      {
+        clipPath: 'inset(0 0% 0 0% round 999px)',
+        opacity: 1,
+        ease: 'power2.out',
+        duration: 0.21,
+      },
+      0.22,
+    );
+
+    // 4e. Dual opposing ghost rings settle in (0.34 -> 0.48)
+    if (ghostA && ghostB) {
+      tl.fromTo(
+        [ghostA, ghostB],
+        { opacity: 0 },
+        { opacity: 1, ease: 'power1.out', duration: 0.14 },
+        0.34,
+      );
+    }
+
+    // 4f. Graceful exit as Section 2 arch climbs (0.78 -> 0.94)
+    tl.to(poolCta, { opacity: 0, y: -12, ease: 'power1.in', duration: 0.16 }, 0.78);
+  }
+
+  // 5. Botanical corner parallax
+  if (leftBranch) {
+    tl.to(leftBranch, { xPercent: -10, yPercent: -8, ease: 'none', duration: 1 }, 0);
+  }
+  if (rightBranch) {
+    tl.to(rightBranch, { xPercent: 10, yPercent: -8, ease: 'none', duration: 1 }, 0);
+  }
+}
+
 export function initReveals(reducedMotion: boolean): () => void {
   const heroWaitCancels: Array<() => void> = [];
   const ctx = gsap.context(() => {
@@ -26,124 +206,15 @@ export function initReveals(reducedMotion: boolean): () => void {
         .forEach((el) => {
           makeVisible(el);
         });
+      document.querySelectorAll<HTMLElement>('[data-hero-chapter]').forEach((hero) => {
+        setupHeroObsidianIwan(hero, true, heroWaitCancels);
+      });
       return;
     }
 
-    // 1. Pinned Hero Cinematic Zoom, Bottom Bar Fade & Pool CTA Activation
+    // 1. Pinned Hero Cinematic Zoom, Bottom Bar Fade & Obsidian Iwan Doors Shutter CTA
     document.querySelectorAll<HTMLElement>('[data-hero-chapter]').forEach((hero) => {
-      const stage = hero.querySelector<HTMLElement>('[data-hero-stage]');
-      const media = hero.querySelector<HTMLElement>('[data-hero-media]');
-      const titleGroup = hero.querySelector<HTMLElement>('[data-hero-title-group]');
-      const poolCta = hero.querySelector<HTMLElement>('[data-hero-pool-cta]');
-      const poolLink = poolCta?.querySelector<HTMLAnchorElement>('[data-arc-cta]');
-      const hotspots = hero.querySelector<HTMLElement>('[data-hero-hotspots]');
-      const bottomBar = hero.querySelector<HTMLElement>('[data-hero-bottom]');
-      const leftBranch = hero.querySelector<HTMLElement>('[data-hero-branch="left"]');
-      const rightBranch = hero.querySelector<HTMLElement>('[data-hero-branch="right"]');
-
-      if (!stage) return;
-
-      const setPoolActive = (active: boolean) => {
-        if (!poolCta) return;
-        poolCta.dataset.poolActive = active ? 'true' : 'false';
-        if (poolLink) poolLink.tabIndex = active ? 0 : -1;
-      };
-      setPoolActive(false);
-
-      const updateBottomChrome = (progress: number) => {
-        if (!bottomBar) return;
-        const opacity = Math.max(0, Math.min(1, 1 - (progress - 0.68) / 0.14));
-        bottomBar.style.opacity = String(opacity);
-        bottomBar.style.pointerEvents = opacity < 0.1 ? 'none' : 'auto';
-      };
-      updateBottomChrome(0);
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: hero,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.65,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            setPoolActive(self.progress >= 0.24);
-            updateBottomChrome(self.progress);
-            if (titleGroup) {
-              const hidden = Number(getComputedStyle(titleGroup).opacity) <= 0.02;
-              titleGroup.style.visibility = hidden ? 'hidden' : 'visible';
-              titleGroup.style.pointerEvents = 'none';
-            }
-          },
-        },
-      });
-
-      if (media) {
-        const attachHeroMedia = () => {
-          tl.fromTo(
-            media,
-            { scale: 1, yPercent: 0 },
-            { scale: 1.12, yPercent: 5, ease: 'none', duration: 1 },
-            0,
-          );
-        };
-        const preloading = document.documentElement.dataset.preloading;
-        if (preloading === 'intro' || preloading === 'short') {
-          // Preloader owns [data-hero-media] scale until its bloom completes; hand off afterward
-          let attached = false;
-          let fallbackTimer = 0;
-          const cleanupWait = () => {
-            window.clearTimeout(fallbackTimer);
-            window.removeEventListener('solstice:preloader-done', onPreloaderDone);
-          };
-          function onPreloaderDone(): void {
-            if (attached) return;
-            attached = true;
-            cleanupWait();
-            attachHeroMedia();
-          }
-          fallbackTimer = window.setTimeout(onPreloaderDone, 4500);
-          window.addEventListener('solstice:preloader-done', onPreloaderDone, { once: true });
-          heroWaitCancels.push(cleanupWait);
-        } else {
-          attachHeroMedia();
-        }
-      }
-      if (titleGroup) {
-        tl.fromTo(
-          titleGroup,
-          { yPercent: 0, opacity: 1 },
-          { yPercent: -24, opacity: 0, ease: 'power1.out', duration: 0.22 },
-          0,
-        );
-      }
-      if (hotspots) {
-        tl.fromTo(
-          hotspots,
-          { opacity: 1 },
-          {
-            opacity: 0,
-            pointerEvents: 'none',
-            ease: 'power1.out',
-            duration: 0.18,
-          },
-          0.08,
-        );
-      }
-      if (poolCta) {
-        tl.fromTo(
-          poolCta,
-          { scale: 0.72, opacity: 0, y: 32 },
-          { scale: 1, opacity: 1, y: 0, ease: 'power2.out', duration: 0.34 },
-          0.22,
-        );
-        tl.to(poolCta, { opacity: 0, scale: 0.94, ease: 'power1.in', duration: 0.22 }, 0.76);
-      }
-      if (leftBranch) {
-        tl.to(leftBranch, { xPercent: -10, yPercent: -8, ease: 'none', duration: 1 }, 0);
-      }
-      if (rightBranch) {
-        tl.to(rightBranch, { xPercent: 10, yPercent: -8, ease: 'none', duration: 1 }, 0);
-      }
+      setupHeroObsidianIwan(hero, false, heroWaitCancels);
     });
 
     // 1b. Cloud Horizon volumetric parting & ridge zoom
