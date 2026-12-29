@@ -68,6 +68,11 @@ export function initReveals(reducedMotion: boolean): () => void {
           onUpdate: (self) => {
             setPoolActive(self.progress >= 0.24);
             updateBottomChrome(self.progress);
+            if (titleGroup) {
+              const hidden = Number(getComputedStyle(titleGroup).opacity) <= 0.02;
+              titleGroup.style.visibility = hidden ? 'hidden' : 'visible';
+              titleGroup.style.pointerEvents = 'none';
+            }
           },
         },
       });
@@ -77,7 +82,7 @@ export function initReveals(reducedMotion: boolean): () => void {
           tl.fromTo(
             media,
             { scale: 1, yPercent: 0 },
-            { scale: 1.12, yPercent: 5, ease: 'none' },
+            { scale: 1.12, yPercent: 5, ease: 'none', duration: 1 },
             0,
           );
         };
@@ -107,7 +112,7 @@ export function initReveals(reducedMotion: boolean): () => void {
         tl.fromTo(
           titleGroup,
           { yPercent: 0, opacity: 1 },
-          { yPercent: -24, opacity: 0.08, ease: 'none' },
+          { yPercent: -24, opacity: 0, ease: 'power1.out', duration: 0.22 },
           0,
         );
       }
@@ -134,10 +139,10 @@ export function initReveals(reducedMotion: boolean): () => void {
         tl.to(poolCta, { opacity: 0, scale: 0.94, ease: 'power1.in', duration: 0.22 }, 0.76);
       }
       if (leftBranch) {
-        tl.to(leftBranch, { xPercent: -10, yPercent: -8, ease: 'none' }, 0);
+        tl.to(leftBranch, { xPercent: -10, yPercent: -8, ease: 'none', duration: 1 }, 0);
       }
       if (rightBranch) {
-        tl.to(rightBranch, { xPercent: 10, yPercent: -8, ease: 'none' }, 0);
+        tl.to(rightBranch, { xPercent: 10, yPercent: -8, ease: 'none', duration: 1 }, 0);
       }
     });
 
