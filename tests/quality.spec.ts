@@ -1248,3 +1248,41 @@ test('SplitText lines are pre-hidden before scroll and quote line-height is not 
     expect(ty).toBeGreaterThan(10);
   }
 });
+
+test('Horizontal story spreads 2-4 wire data-text reveals pre-hidden before scrolling', async ({
+  page,
+}) => {
+  await openReadyPage(page, '/solstice/');
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-horizontal-chapter]')?.getAttribute('data-horizontal-mode') ===
+      'pinned',
+    undefined,
+    { timeout: 5000 },
+  );
+
+  const items = await page.evaluate(() => {
+    return Array.from(
+      document.querySelectorAll<HTMLElement>('[data-text-trigger="horizontal"]'),
+    ).map((el) => ({
+      text: (el.textContent ?? '').trim().slice(0, 24),
+      ready: el.dataset.textReady ?? null,
+      char0Op: el.querySelector('.split-char')
+        ? Number(getComputedStyle(el.querySelector('.split-char') as Element).opacity)
+        : null,
+      line0Y: el.querySelector('.split-line')
+        ? new DOMMatrixReadOnly(
+            getComputedStyle(el.querySelector('.split-line') as Element).transform,
+          ).m42
+        : null,
+    }));
+  });
+
+  // Spread 2 (eyebrow, heading, body), Spread 3 (accent, heading), Spread 4 (3 lines)
+  expect(items.length).toBeGreaterThanOrEqual(8);
+  for (const item of items) {
+    expect(item.ready, item.text).toBe('true');
+    if (item.char0Op !== null) expect(item.char0Op, item.text).toBe(0);
+    if (item.line0Y !== null) expect(item.line0Y, item.text).toBeGreaterThan(10);
+  }
+});
