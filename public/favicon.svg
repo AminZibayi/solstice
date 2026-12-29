@@ -1,15 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#340C24" />
-  <path
-    d="M16 52V30C16 20.0589 23.1634 12 32 12C40.8366 12 48 20.0589 48 30V52"
-    stroke="#F3F3EC"
-    stroke-width="2.5"
-  />
-  <path
-    d="M23 52V31C23 25.4772 27.0294 21 32 21C36.9706 21 41 25.4772 41 31V52"
-    stroke="#F8BBCB"
-    stroke-width="1.75"
-  />
-  <circle cx="32" cy="30" r="4.5" fill="#F8BBCB" />
-  <line x1="12" y1="52" x2="52" y2="52" stroke="#F3F3EC" stroke-width="2" />
+  <style>
+    .bg { fill: #340C24; stroke: none; }
+    .lotus-primary { fill: #F3F3EC; fill-opacity: 0.94; stroke: #F3F3EC; stroke-width: 0.5; stroke-linejoin: round; }
+    .lotus-secondary { fill: #F8BBCB; fill-opacity: 0.36; stroke: #F8BBCB; stroke-width: 0.85; stroke-linejoin: round; }
+    .lotus-halo { fill: #340C24; }
+    .lotus-dot { fill: #F8BBCB; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #240A19; stroke: #F8BBCB; stroke-opacity: 0.32; stroke-width: 1.5; }
+      .lotus-primary { fill: #F3F3EC; stroke: #F3F3EC; }
+      .lotus-secondary { fill: #F8BBCB; fill-opacity: 0.42; stroke: #F8BBCB; }
+      .lotus-halo { fill: #240A19; }
+      .lotus-dot { fill: #F8BBCB; }
+    }
+  </style>
+  <rect class="bg" x="1" y="1" width="62" height="62" rx="15" />
+  <g transform="translate(32 32) scale(1.2800)">
+    <path d="M0 -18 C5.5 -9, 9 -5.5, 18 0 C9 5.5, 5.5 9, 0 18 C-5.5 9, -9 5.5, -18 0 C-9 -5.5, -5.5 -9, 0 -18 Z" transform="rotate(45)" class="lotus-secondary" />
+    <path d="M0 -18 C5.5 -9, 9 -5.5, 18 0 C9 5.5, 5.5 9, 0 18 C-5.5 9, -9 5.5, -18 0 C-9 -5.5, -5.5 -9, 0 -18 Z" class="lotus-primary" />
+    <circle cx="0" cy="0" r="4.6" class="lotus-halo" />
+    <circle cx="0" cy="0" r="2.6" class="lotus-dot" />
+  </g>
 </svg>
