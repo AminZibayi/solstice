@@ -157,3 +157,32 @@ export function progressToDisplayPercent(progress: number): number {
   if (progress >= 0.998) return 100;
   return Math.min(99, Math.max(1, Math.round(progress * 100)));
 }
+
+/**
+ * Splits a CMS `ctaLabel` into an editorial serif lead word and tracked sans remainder
+ * without requiring any Sveltia CMS schema migration.
+ *
+ * Examples:
+ * - "Explore Works" -> { primary: "Explore", secondary: "Works" }
+ * - "مرور آثار"     -> { primary: "مرور", secondary: "آثار" }
+ */
+export function splitHeroCtaLabel(
+  raw: string,
+  fallbackPrimary: string,
+  fallbackSecondary: string,
+): {
+  primary: string;
+  secondary: string;
+} {
+  const parts = raw.trim().split(/\s+/).filter(Boolean);
+  if (parts.length <= 1) {
+    return {
+      primary: parts[0] || fallbackPrimary,
+      secondary: fallbackSecondary,
+    };
+  }
+  return {
+    primary: parts[0],
+    secondary: parts.slice(1).join(' '),
+  };
+}

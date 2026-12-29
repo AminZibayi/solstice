@@ -1,6 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
-import { type Locale, localizePath, withBase } from '@/lib/i18n';
+import { type Locale, localizePath, splitHeroCtaLabel, withBase } from '@/lib/i18n';
 import { resolveImage } from '@/lib/media';
 import BotanicalThemeToggle from './BotanicalThemeToggle.astro';
 
@@ -53,6 +53,12 @@ const duskDesktop = imgDusk
 const duskMobile = imgMobDusk
   ? await getImage({ src: imgMobDusk, format: 'webp', widths: [480, 780], quality: 76 })
   : undefined;
+
+const { primary: ctaPrimary, secondary: ctaSecondary } = splitHeroCtaLabel(
+  data.ctaLabel,
+  locale === 'fa' ? 'مرور' : 'Explore',
+  locale === 'fa' ? 'آثار' : 'Works',
+);
 
 const heroAlt =
   locale === 'fa'
@@ -169,61 +175,45 @@ const heroAlt =
       </p>
     </div>
 
-    <!-- Rising Circular Magnetic SVG `data-arc` CTA Ring (inactive & pointer-events-none until scrolled in!) -->
+    <!-- Obsidian Iwan Doors circular stamp anchored at Pool 62% (inactive & pointer-events-none until scrolled in!) -->
     <div
       data-hero-pool-cta
       data-pool-active="false"
-      class="hero-pool-cta pointer-events-none absolute inset-x-0 top-[56%] sm:top-[52%] -translate-y-1/2 z-20 flex justify-center"
+      class="hero-iwan-cta pointer-events-none absolute inset-x-0 top-[62%] -translate-y-1/2 z-20 flex items-center justify-center"
     >
+      <!-- Parting vertical architectural shutter hairlines -->
+      <span data-iwan-line="left" class="iwan-shutter-line" aria-hidden="true"></span>
+      <span data-iwan-line="right" class="iwan-shutter-line" aria-hidden="true"></span>
+
       <a
         href={localizePath(data.ctaHref, locale)}
-        data-arc-cta
+        data-iwan-cta
         tabindex="-1"
-        class="btn-circle-arc hero-pool-link relative flex flex-col items-center justify-center w-36 h-36 sm:w-44 sm:h-44 rounded-full text-[#FAF9F4] bg-[#14050E]/64 backdrop-blur-sm text-center px-4 group"
+        aria-label={data.ctaLabel}
+        class="iwan-cta relative flex items-center justify-center w-[164px] h-[164px] sm:w-[180px] sm:h-[180px] rounded-full cursor-pointer group"
       >
-        <svg
-          viewBox="0 0 160 160"
-          class="absolute inset-0 w-full h-full -rotate-90"
-          aria-hidden="true"
-        >
-          <circle
-            cx="80"
-            cy="80"
-            r="76"
-            fill="none"
-            stroke="currentColor"
-            stroke-opacity="0.38"
-            stroke-width="1"
-          />
-          <circle
-            data-arc
-            cx="80"
-            cy="80"
-            r="76"
-            fill="none"
-            stroke="#F8BBCB"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            stroke-dasharray="477.5"
-            stroke-dashoffset="477.5"
-            class="arc-ring"
-          />
-        </svg>
-        <span
-          class="text-[11px] uppercase tracking-[0.2em] font-medium leading-snug rtl:tracking-normal rtl:normal-case"
-        >
-          {data.ctaLabel}
+        <!-- Dual opposing offset ghost rings (converge concentrically on hover/focus) -->
+        <span data-iwan-ghost="a" class="iwan-ghost iwan-ghost--a" aria-hidden="true"></span>
+        <span data-iwan-ghost="b" class="iwan-ghost iwan-ghost--b" aria-hidden="true"></span>
+
+        <!-- Obsidian Plum core medallion unveiled horizontally by the shutter clip-path -->
+        <span data-iwan-disc class="iwan-disc">
+          <span class="iwan-bloom" aria-hidden="true"></span>
+          <span class="iwan-content">
+            <span class="iwan-serif font-display italic">{ctaPrimary}</span>
+            <span class="iwan-sans">{ctaSecondary}</span>
+            <svg
+              viewBox="0 0 16 16"
+              class="iwan-arrow w-4 h-4 rtl:rotate-180"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              aria-hidden="true"
+            >
+              <path d="M2 8h12M9.5 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
         </span>
-        <svg
-          viewBox="0 0 16 16"
-          class="w-4 h-4 mt-2 rtl:rotate-180 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.4"
-          aria-hidden="true"
-        >
-          <path d="M2 8h12M9.5 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
       </a>
     </div>
 
@@ -567,24 +557,159 @@ const heroAlt =
   color: #f8bbcb;
 }
 
-/* Pool CTA strictly ignores clicks while hidden behind/at top of hero */
-.hero-pool-cta .hero-pool-link {
+/* Strictly ignore pointer events until scrolled into the active window */
+.hero-iwan-cta .iwan-cta {
   pointer-events: none;
 }
-.hero-pool-cta[data-pool-active="true"] .hero-pool-link {
+.hero-iwan-cta[data-pool-active="true"] .iwan-cta {
   pointer-events: auto;
 }
 
-/* Full crisp circular hairline at rest, full 360° blush sweep on hover/focus */
-.arc-ring {
-  opacity: 0;
-  transition:
-    stroke-dashoffset 680ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 260ms ease;
+.iwan-shutter-line {
+  position: absolute;
+  width: 1px;
+  height: 216px;
+  background: rgba(248, 187, 203, 0.78);
+  pointer-events: none;
+  will-change: transform, opacity;
 }
-.btn-circle-arc:is(:hover, :focus-visible) .arc-ring {
-  stroke-dashoffset: 0;
-  opacity: 1;
+@media (min-width: 640px) {
+  .iwan-shutter-line {
+    height: 236px;
+  }
+}
+
+.iwan-cta:focus-visible {
+  outline: 2px solid #f8bbcb;
+  outline-offset: 8px;
+}
+
+.iwan-ghost {
+  position: absolute;
+  inset: 2px;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    transform 480ms var(--ease-arch),
+    border-color 320ms var(--ease-editorial);
+}
+.iwan-ghost--a {
+  border: 1px solid rgba(250, 249, 244, 0.52);
+  transform: translate3d(-8px, -7px, 0);
+}
+.iwan-ghost--b {
+  border: 1px solid rgba(248, 187, 203, 0.65);
+  transform: translate3d(8px, 7px, 0);
+}
+
+.iwan-cta:is(:hover, :focus-visible) .iwan-ghost--a {
+  transform: translate3d(0, 0, 0) scale(1.09);
+  border-color: rgba(250, 249, 244, 0.88);
+}
+.iwan-cta:is(:hover, :focus-visible) .iwan-ghost--b {
+  transform: translate3d(0, 0, 0) scale(1.04);
+  border-color: #f8bbcb;
+}
+
+.iwan-disc {
+  position: relative;
+  width: 156px;
+  height: 156px;
+  border-radius: 9999px;
+  background: rgba(20, 5, 14, 0.92);
+  border: 1px solid rgba(250, 249, 244, 0.22);
+  color: #faf9f4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 26px 60px rgba(6, 1, 4, 0.56);
+  will-change: clip-path, transform, opacity;
+}
+@media (min-width: 640px) {
+  .iwan-disc {
+    width: 172px;
+    height: 172px;
+  }
+}
+
+.iwan-bloom {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: #faf9f4;
+  transform: scale(0);
+  transition: transform 480ms var(--ease-arch);
+}
+.iwan-cta:is(:hover, :focus-visible) .iwan-bloom {
+  transform: scale(1.03);
+}
+
+.iwan-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: color 360ms var(--ease-editorial);
+}
+.iwan-cta:is(:hover, :focus-visible) .iwan-content {
+  color: #14050e;
+}
+
+.iwan-serif {
+  font-size: 1.65rem;
+  line-height: 1;
+}
+:global(:root[dir="rtl"]) .iwan-serif {
+  font-style: normal;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.iwan-sans {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #f8bbcb;
+  transition: color 360ms var(--ease-editorial);
+}
+.iwan-cta:is(:hover, :focus-visible) .iwan-sans {
+  color: #340c24;
+}
+:global(:root[dir="rtl"]) .iwan-sans {
+  letter-spacing: 0 !important;
+  text-transform: none;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.iwan-arrow {
+  margin-top: 4px;
+  transition: transform 340ms var(--ease-arch);
+}
+.iwan-cta:is(:hover, :focus-visible) .iwan-arrow {
+  transform: translateX(5px);
+}
+:global(:root[dir="rtl"]) .iwan-cta:is(:hover, :focus-visible) .iwan-arrow {
+  transform: translateX(-5px) rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iwan-shutter-line {
+    display: none;
+  }
+  .iwan-disc {
+    clip-path: none !important;
+    opacity: 1 !important;
+  }
+  .iwan-ghost {
+    opacity: 1 !important;
+  }
 }
 
 @keyframes hotspot-ping {
