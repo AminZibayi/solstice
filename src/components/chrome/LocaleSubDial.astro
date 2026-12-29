@@ -1,0 +1,130 @@
+---
+import type { Locale } from '@/lib/i18n';
+
+interface Props {
+  href: string;
+  currentLocale: Locale;
+  targetLocale: Locale;
+  ariaLabel: string;
+  class?: string;
+}
+
+const { href, currentLocale, targetLocale, ariaLabel, class: className = '' } = Astro.props;
+
+const enActive = targetLocale === 'en';
+const faActive = targetLocale === 'fa';
+---
+
+<a
+  href={href}
+  hreflang={targetLocale}
+  aria-label={ariaLabel}
+  dir="ltr"
+  data-locale-dial
+  data-current-locale={currentLocale}
+  data-target-locale={targetLocale}
+  class:list={[
+    'corner-btn locale-subdial inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-full border transition-colors duration-200 cursor-pointer',
+    className,
+  ]}
+>
+  <span class="sr-only">{ariaLabel}</span>
+  <svg class="locale-subdial-svg" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <line
+      class="locale-subdial-slash"
+      x1="23"
+      y1="8"
+      x2="9"
+      y2="24"
+      stroke="currentColor"
+      stroke-opacity="0.34"
+      stroke-width="0.75"
+      stroke-linecap="round"
+    />
+    <text
+      x="6.5"
+      y="14.5"
+      class="locale-subdial-en"
+      data-script="en"
+      data-emphasized={enActive ? 'true' : 'false'}
+      opacity={enActive ? '1' : '0.42'}
+    >
+      En
+    </text>
+    <text
+      x="16.5"
+      y="24.5"
+      class="locale-subdial-fa"
+      data-script="fa"
+      data-emphasized={faActive ? 'true' : 'false'}
+      opacity={faActive ? '1' : '0.42'}
+    >
+      فا
+    </text>
+  </svg>
+</a>
+
+<style>
+.locale-subdial {
+  position: relative;
+  padding: 0;
+}
+
+.locale-subdial:focus-visible {
+  outline: 2px solid var(--c-blush, #f8bbcb);
+  outline-offset: 2px;
+}
+
+.locale-subdial-svg {
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.locale-subdial-slash {
+  transition:
+    stroke 360ms var(--ease-editorial, cubic-bezier(0.25, 1, 0.5, 1)),
+    stroke-opacity 360ms var(--ease-editorial, cubic-bezier(0.25, 1, 0.5, 1));
+}
+
+.locale-subdial:hover .locale-subdial-slash,
+.locale-subdial:focus-visible .locale-subdial-slash {
+  stroke: var(--c-blush, #f8bbcb);
+  stroke-opacity: 0.95;
+}
+
+/* Explicit font families so both scripts stay crisp regardless of html[dir] */
+.locale-subdial-en {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 11px;
+  fill: currentColor;
+  letter-spacing: 0.01em;
+  transition: opacity 320ms ease;
+}
+
+.locale-subdial-fa {
+  font-family: "Parastoo Variable", "Parastoo", "Amiri", Georgia, serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 12px;
+  fill: currentColor;
+  letter-spacing: 0 !important;
+  transition: opacity 320ms ease;
+}
+
+.locale-subdial:hover [data-emphasized="false"],
+.locale-subdial:focus-visible [data-emphasized="false"] {
+  opacity: 0.68;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .locale-subdial-slash,
+  .locale-subdial-en,
+  .locale-subdial-fa {
+    transition: none;
+  }
+}
+</style>
