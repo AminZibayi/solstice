@@ -140,12 +140,11 @@ function playReveal(
 
   if (ctx.trigger === 'horizontal' && ctx.containerAnimation) {
     const isRTL = isDocumentRTL();
-    const triggerEl = el.closest('[data-h-spread]') || el;
     let played = false;
     const st = ScrollTrigger.create({
-      trigger: triggerEl,
+      trigger: el,
       containerAnimation: ctx.containerAnimation,
-      start: isRTL ? 'right left' : 'left right',
+      start: isRTL ? 'right 8%' : 'left 92%',
       once: true,
       onEnter: () => {
         if (played) return;
@@ -211,7 +210,13 @@ export function animateTextH(el: HTMLElement, ctx: TextRevealContext): SplitText
             : { rotateY: 90, yPercent: 50, opacity: 0 },
           rtl
             ? { rotateX: 0, yPercent: 0, opacity: 1, duration: 1.2, stagger: 0.09 }
-            : { rotateY: 0, yPercent: 0, opacity: 1, duration: 1.2, stagger: 0.05 },
+            : {
+                rotateY: 0,
+                yPercent: 0,
+                opacity: 1,
+                duration: 1.2,
+                stagger: targets.length > 18 ? { amount: 0.75, from: 'start' } : 0.05,
+              },
           ctx,
         );
       },

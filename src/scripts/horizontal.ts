@@ -126,6 +126,7 @@ export function initHorizontalStory(reducedMotion: boolean): () => void {
     textCleanups.push(initHorizontalTextChoreography(track, scrollTween, reducedMotion));
   });
 
+  ScrollTrigger.refresh();
   const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 400);
 
   return () => {

@@ -367,7 +367,11 @@ const petals = [
             >
               {data.beats[0]?.scriptWord || (locale === 'fa' ? 'هشتی و حوض' : 'hashti & silence')}
             </p>
-            <p class="mx-auto max-w-lg text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
+            <p
+              data-text="p"
+              data-text-delay="0.28"
+              class="mx-auto max-w-lg text-sm sm:text-base text-[var(--c-muted)] leading-relaxed"
+            >
               {data.beats[0]?.body}
             </p>
           </div>
@@ -380,16 +384,25 @@ const petals = [
         >
           <div class="lg:col-span-6 space-y-5 relative z-10 order-2 lg:order-1">
             <p
+              data-text="p"
+              data-text-trigger="horizontal"
               class="text-[11px] uppercase tracking-[0.22em] text-[var(--c-muted)] rtl:tracking-normal rtl:normal-case"
             >
               {data.beats[1]?.index} — {data.beats[1]?.eyebrow}
             </p>
             <h3
+              data-text="h"
+              data-text-trigger="horizontal"
               class="font-condensed-serif text-[clamp(2.3rem,5.6vw,5rem)] leading-[0.9] text-[var(--c-ink)] rtl:leading-[1.25]"
             >
               {data.beats[1]?.title}
             </h3>
-            <p class="max-w-md text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
+            <p
+              data-text="p"
+              data-text-trigger="horizontal"
+              data-text-delay="0.16"
+              class="max-w-md text-sm sm:text-base text-[var(--c-muted)] leading-relaxed"
+            >
               {data.beats[1]?.body}
             </p>
           </div>
@@ -450,6 +463,8 @@ const petals = [
               {data.beats[2]?.scriptWord || (locale === 'fa' ? 'آرامش عصر' : 'quietude')}
             </p>
             <h3
+              data-text="h"
+              data-text-trigger="horizontal"
               class="font-condensed-serif text-[clamp(2.2rem,5vw,4.4rem)] leading-[0.92] text-[var(--c-ink)] rtl:leading-[1.25]"
             >
               {data.beats[2]?.title}
@@ -507,6 +522,8 @@ const petals = [
           >
             <div class="space-y-1">
               <p
+                data-text="h"
+                data-text-trigger="horizontal"
                 class="font-condensed-serif text-[clamp(2.6rem,7.8vw,7.4rem)] leading-[0.86] text-[var(--c-ink)] rtl:leading-[1.2]"
               >
                 {locale === 'fa' ? 'پناهگاه معماری' : 'THE SANCTUARY'}
@@ -520,6 +537,9 @@ const petals = [
                 {locale === 'fa' ? 'برای همیشه' : 'yours'}
               </p>
               <p
+                data-text="h"
+                data-text-trigger="horizontal"
+                data-text-delay="0.12"
                 class="font-condensed-serif text-[clamp(2.6rem,7.8vw,7.4rem)] leading-[0.86] text-[var(--c-ink)] rtl:leading-[1.2]"
               >
                 {locale === 'fa' ? 'امسال' : 'THIS YEAR'}
