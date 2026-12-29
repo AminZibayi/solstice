@@ -2,6 +2,7 @@
 import type { Locale } from '@/lib/i18n';
 import { getOppositeLocale, localizePath, switchLocaleUrl, withBase } from '@/lib/i18n';
 import BrandEmblem from './BrandEmblem.astro';
+import LocaleSubDial from './LocaleSubDial.astro';
 import LunarEclipseIcon from './LunarEclipseIcon.astro';
 
 interface Props {
@@ -123,14 +124,12 @@ const isActive = (href: string, key: string) => {
           <LunarEclipseIcon maskId="header-eclipse-desktop" size={26} />
         </button>
 
-        <a
+        <LocaleSubDial
           href={localeSwitchHref}
-          hreflang={otherLocale}
-          aria-label={ui.nav.switchLocale}
-          class="corner-btn locale-switch-text inline-flex items-center justify-center px-3 h-10 rounded-full border text-[11px] font-medium transition-colors duration-200 whitespace-nowrap"
-        >
-          {otherLocale === 'fa' ? 'فا' : 'EN'}
-        </a>
+          currentLocale={locale}
+          targetLocale={otherLocale}
+          ariaLabel={ui.nav.switchLocale}
+        />
 
         <button
           type="button"
