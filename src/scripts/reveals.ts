@@ -239,41 +239,62 @@ export function initReveals(reducedMotion: boolean): () => void {
         return;
       }
 
-      gsap.fromTo(
-        el,
-        { y: distance, opacity: 0.001 },
-        {
-          ...toVars,
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 92%',
-            once: true,
-          },
-        },
-      );
+      let played = false;
+      const reveal = () => {
+        if (played) return;
+        played = true;
+        gsap.to(el, { ...toVars, overwrite: true });
+      };
+
+      gsap.set(el, { y: distance, opacity: 0.001 });
+      const st = ScrollTrigger.create({
+        trigger: el,
+        start: 'top 95%',
+        once: true,
+        onEnter: reveal,
+      });
+      if (
+        el.getBoundingClientRect().top < window.innerHeight &&
+        el.getBoundingClientRect().bottom > 0
+      ) {
+        st.kill();
+        reveal();
+      }
     });
 
-    // 4. Stagger groups
+    // 4. Stagger groups (set all items hidden upfront so later items never flash before stagger)
     document.querySelectorAll<HTMLElement>('[data-reveal-group]').forEach((group) => {
       const items = group.querySelectorAll<HTMLElement>('[data-reveal-item]');
       if (!items.length) return;
-      gsap.fromTo(
-        items,
-        { y: 26, opacity: 0.001 },
-        {
+      let played = false;
+      const reveal = () => {
+        if (played) return;
+        played = true;
+        gsap.to(items, {
           y: 0,
           opacity: 1,
           duration: 0.78,
           stagger: 0.08,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: group,
-            start: 'top 88%',
-            once: true,
-          },
-        },
-      );
+          overwrite: true,
+        });
+      };
+
+      gsap.set(items, { y: 26, opacity: 0.001 });
+      const st = ScrollTrigger.create({
+        trigger: group,
+        start: 'top 92%',
+        once: true,
+        onEnter: reveal,
+      });
+      if (
+        group.getBoundingClientRect().top < window.innerHeight &&
+        group.getBoundingClientRect().bottom > 0
+      ) {
+        st.kill();
+        reveal();
+      }
     });
 
     // 5. Rising Arch Curtain Parallax

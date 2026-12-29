@@ -162,21 +162,23 @@ body {
   }
 }
 
-.font-display {
-  font-family: var(--f-display);
-  line-height: var(--lh-display);
-  letter-spacing: var(--ls-display);
-}
+@layer components {
+  .font-display {
+    font-family: var(--f-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--ls-display);
+  }
 
-.font-body {
-  font-family: var(--f-body);
-  line-height: var(--lh-body);
-}
+  .font-body {
+    font-family: var(--f-body);
+    line-height: var(--lh-body);
+  }
 
-.font-accent {
-  font-family: var(--f-accent);
-  line-height: 1.4;
-  padding-block: 0.15em;
+  .font-accent {
+    font-family: var(--f-accent);
+    line-height: 1.4;
+    padding-block: 0.15em;
+  }
 }
 
 :root[dir="rtl"] .font-accent {
@@ -185,10 +187,22 @@ body {
   letter-spacing: 0;
 }
 
+/* Pre-hide text choreography targets until SplitText sets each child's initial pose (zero flash) */
+:root.js [data-text]:not([data-text-ready]),
+:root.js [data-split]:not([data-text-ready]) {
+  visibility: hidden;
+}
+
 /* 3D depth stage for the ERA text grammars (rotateX / rotateY splits) */
 [data-text="h"],
 [data-text="a"] {
   perspective: 900px;
+}
+
+/* Give line masks breathing room so italic serif descenders and Persian diacritics never clip */
+.split-line-mask {
+  padding-block: 0.12em;
+  margin-block: -0.12em;
 }
 
 /* Signature architectural arch masks */
@@ -596,5 +610,10 @@ select:user-valid {
   .botanical-petal {
     display: none !important;
     animation: none !important;
+  }
+
+  [data-text],
+  [data-split] {
+    visibility: visible !important;
   }
 }

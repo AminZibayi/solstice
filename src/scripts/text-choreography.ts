@@ -33,6 +33,7 @@ function isDocumentRTL(): boolean {
 }
 
 function makeVisible(el: HTMLElement): void {
+  el.dataset.textReady = 'true';
   el.style.opacity = '1';
   el.style.visibility = 'visible';
   el.style.transform = 'none';
@@ -40,6 +41,7 @@ function makeVisible(el: HTMLElement): void {
 
 /** Force-reveal an element plus any SplitText children (fail-safe backstop). */
 function forceRevealText(el: HTMLElement): void {
+  el.dataset.textReady = 'true';
   el.style.opacity = '1';
   el.style.visibility = 'visible';
   el.style.transform = 'none';
@@ -81,11 +83,11 @@ function hasStuckTextNode(el: HTMLElement): boolean {
 }
 
 /**
- * Shared reveal driver: builds the fromTo tween and wires the correct trigger.
- * - `scroll`     : ScrollTrigger `once` reveal when the element scrolls into view.
- * - `hero`       : hidden synchronously, played on `solstice:hero-reveal` (or immediately
- *                  when no preloader is active), so the Hero type lands inside the aperture.
- * - `horizontal` : ScrollTrigger `once` reveal driven by a horizontal `containerAnimation`.
+ * Shared reveal driver matching era-residence.com's exact `initial` -> `reveal` lifecycle:
+ *  1. `gsap.set(targets, fromVars)` puts EVERY child into its hidden starting pose synchronously.
+ *  2. Marks `el.dataset.textReady = 'true'` and `visibility: visible` (zero unsplit or stagger flash).
+ *  3. Triggers `gsap.to(targets, toVars)` on enter (never staggered `fromTo` inside `scrollTrigger`,
+ *     which leaves later staggered lines visibly flashing at y: 0 until their delay starts).
  */
 function playReveal(
   el: HTMLElement,
@@ -94,12 +96,7 @@ function playReveal(
   toVars: gsap.TweenVars,
   ctx: TextRevealContext,
 ): void {
-  if (!targets || targets.length === 0) {
-    makeVisible(el);
-    return;
-  }
-
-  if (ctx.reducedMotion) {
+  if (!targets || targets.length === 0 || ctx.reducedMotion) {
     makeVisible(el);
     return;
   }
@@ -109,59 +106,84 @@ function playReveal(
     ...toVars,
     ease: 'eraOut',
     delay: baseDelay + ctx.delay,
+    overwrite: true,
   };
+
+  // Lock every split child into its starting pose BEFORE unveiling the parent container
+  gsap.set(targets, fromVars);
+  el.dataset.textReady = 'true';
+  el.style.visibility = 'visible';
 
   // Hero-triggered text waits for the preloader's aperture bloom to open.
   if (ctx.trigger === 'hero' && document.documentElement.dataset.preloading) {
-    const tween = gsap.fromTo(targets, fromVars, { ...vars, paused: true });
     let played = false;
     const play = () => {
       if (played) return;
       played = true;
-      tween.play();
+      gsap.to(targets, vars);
     };
     window.addEventListener('solstice:hero-reveal', play, { once: true });
     const fallback = window.setTimeout(play, 4000);
     ctx.cleanups.push(() => {
       window.removeEventListener('solstice:hero-reveal', play);
       window.clearTimeout(fallback);
-      tween.kill();
+      gsap.killTweensOf(targets);
     });
     return;
   }
 
   if (ctx.trigger === 'hero') {
-    // No preloader on this page — play the hero lockup immediately.
-    gsap.fromTo(targets, fromVars, vars);
+    // No preloader on this page — play the hero lockup immediately from the hidden initial pose.
+    gsap.to(targets, vars);
     return;
   }
 
   if (ctx.trigger === 'horizontal' && ctx.containerAnimation) {
     const isRTL = isDocumentRTL();
     const triggerEl = el.closest('[data-h-spread]') || el;
-    const tween = gsap.fromTo(targets, fromVars, {
-      ...vars,
-      scrollTrigger: {
-        trigger: triggerEl,
-        containerAnimation: ctx.containerAnimation,
-        start: isRTL ? 'right 10%' : 'left 90%',
-        once: true,
+    let played = false;
+    const st = ScrollTrigger.create({
+      trigger: triggerEl,
+      containerAnimation: ctx.containerAnimation,
+      start: isRTL ? 'right left' : 'left right',
+      once: true,
+      onEnter: () => {
+        if (played) return;
+        played = true;
+        gsap.to(targets, vars);
       },
     });
     ctx.cleanups.push(() => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      st.kill();
+      gsap.killTweensOf(targets);
     });
     return;
   }
 
-  gsap.fromTo(targets, fromVars, {
-    ...vars,
-    scrollTrigger: {
-      trigger: el,
-      start: 'top 90%',
-      once: true,
-    },
+  let played = false;
+  const reveal = () => {
+    if (played) return;
+    played = true;
+    gsap.to(targets, vars);
+  };
+
+  const st = ScrollTrigger.create({
+    trigger: el,
+    start: 'top bottom',
+    once: true,
+    onEnter: reveal,
+  });
+
+  // Ensure elements already above the fold reveal immediately (subpage hero headings, etc.)
+  const rect = el.getBoundingClientRect();
+  if (rect.top < window.innerHeight && rect.bottom > 0) {
+    st.kill();
+    reveal();
+  }
+
+  ctx.cleanups.push(() => {
+    st.kill();
+    gsap.killTweensOf(targets);
   });
 }
 
@@ -185,11 +207,11 @@ export function animateTextH(el: HTMLElement, ctx: TextRevealContext): SplitText
           el,
           targets,
           rtl
-            ? { rotateX: 44, yPercent: 52, opacity: 0 }
+            ? { rotateX: 44, yPercent: 50, opacity: 0 }
             : { rotateY: 90, yPercent: 50, opacity: 0 },
           rtl
-            ? { rotateX: 0, yPercent: 0, opacity: 1, duration: 1.15, stagger: 0.09 }
-            : { rotateY: 0, yPercent: 0, opacity: 1, duration: 1.15, stagger: 0.042 },
+            ? { rotateX: 0, yPercent: 0, opacity: 1, duration: 1.2, stagger: 0.09 }
+            : { rotateY: 0, yPercent: 0, opacity: 1, duration: 1.2, stagger: 0.05 },
           ctx,
         );
       },
@@ -213,7 +235,7 @@ export function animateTextA(el: HTMLElement, ctx: TextRevealContext): SplitText
       return null;
     }
     const fromVars = { clipPath: 'inset(0% 0% 0% 100%)', x: 14, opacity: 0 };
-    const toVars = { clipPath: 'inset(0% 0% 0% 0%)', x: 0, opacity: 1, duration: 1.15 };
+    const toVars = { clipPath: 'inset(0% 0% 0% 0%)', x: 0, opacity: 1, duration: 1.2 };
     playReveal(el, [el], fromVars, toVars, ctx);
     return null;
   }
@@ -230,7 +252,7 @@ export function animateTextA(el: HTMLElement, ctx: TextRevealContext): SplitText
           el,
           self.chars as Element[],
           { rotateX: 90, x: '4rem', transformOrigin: 'center bottom', opacity: 0 },
-          { rotateX: 0, x: 0, opacity: 1, duration: 1.15, stagger: 0.055 },
+          { rotateX: 0, x: 0, opacity: 1, duration: 1.2, stagger: 0.055 },
           ctx,
         );
       },
@@ -257,8 +279,8 @@ export function animateTextP(el: HTMLElement, ctx: TextRevealContext): SplitText
         playReveal(
           el,
           self.lines as Element[],
-          { yPercent: 112 },
-          { yPercent: 0, duration: 1.1, stagger: 0.1 },
+          { yPercent: 110 },
+          { yPercent: 0, duration: 1.2, stagger: 0.1 },
           ctx,
         );
       },

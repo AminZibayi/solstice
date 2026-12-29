@@ -542,7 +542,14 @@ export function initMotion(): void {
             cleanupHorizontal = initHorizontalStory(reducedMotion);
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          document
+            .querySelectorAll<HTMLElement>('[data-text-trigger="horizontal"]')
+            .forEach((el) => {
+              el.dataset.textReady = 'true';
+              el.style.visibility = 'visible';
+            });
+        });
     }, 600);
   }
 

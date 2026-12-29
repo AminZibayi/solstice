@@ -248,6 +248,11 @@ const structuredData = noindex
     })();
     </script>
 
+    <!-- Mark JS availability before first paint so [data-text] can hide cleanly until split -->
+    <script is:inline>
+    document.documentElement.classList.add('js');
+    </script>
+
     {showPreloader && theme.preloader.enabled && (
       <script is:inline>
         (() => { const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; if
@@ -261,6 +266,10 @@ const structuredData = noindex
       <style>
       [data-preloader] {
         display: none !important;
+      }
+      [data-text],
+      [data-split] {
+        visibility: visible !important;
       }
       </style>
     </noscript>
