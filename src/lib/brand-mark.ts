@@ -8,10 +8,7 @@ export const LOTUS_VIEWBOX_RADIUS = 18;
 export const LOTUS_PETAL_PATH =
   'M0 -18 C5.5 -9, 9 -5.5, 18 0 C9 5.5, 5.5 9, 0 18 C-5.5 9, -9 5.5, -18 0 C-9 -5.5, -5.5 -9, 0 -18 Z';
 
-export const LOTUS_INNER_PATH =
-  'M0 -10.5 C3 -5.25, 5.25 -3, 10.5 0 C5.25 3, 3 5.25, 0 10.5 C-3 5.25, -5.25 3, -10.5 0 C-5.25 -3, -3 -5.25, 0 -10.5 Z';
-
-export const LOTUS_SOLAR_DOT_RADIUS = 2.6;
+export const LOTUS_SOLAR_DOT_RADIUS = 2.5;
 export const LOTUS_SOLAR_HALO_RADIUS = 4.6;
 
 export interface BrandThemePalette {
@@ -34,21 +31,23 @@ export interface RingLayout {
   text: string;
   fontSize: number;
   letterSpacing: string;
-  textLength?: number;
+  textLength: number;
+  lengthAdjust: 'spacing' | 'spacingAndGlyphs';
 }
 
-const RING_RADIUS = 45.5;
+export const RING_RADIUS = 45;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 /**
- * Computes auto-fitting circular SVG textPath parameters for EN brand rings
- * so both short names ("Solstice Architects") and long studio names wrap
- * cleanly around the emblem perimeter without overlapping or clipping.
+ * Computes evenly distributed 360° circular SVG textPath parameters for EN brand rings
+ * so both short names ("Solstice Architects") and long studio names fill the bezel
+ * uniformly without clipping or uneven tail gaps.
  */
 export function computeEmblemRingLayout(rawName: string): RingLayout {
   const cleaned = rawName
     .trim()
     .toUpperCase()
+    .replace(/·/gu, '•')
     .replace(/\s*•\s*$/u, '');
   const base = cleaned || 'SOLSTICE ARCHITECTS';
 
@@ -56,36 +55,30 @@ export function computeEmblemRingLayout(rawName: string): RingLayout {
   const fullText = repeats === 2 ? `${base} • ${base} •` : `${base} •`;
   const charCount = fullText.length;
 
-  // Target comfortable average advance width of ~0.62em + tracking
-  const baseFontSize = 8.4;
-  const targetEmWidth = 0.72;
-  const estimatedWidth = charCount * baseFontSize * targetEmWidth;
+  const targetLength = Math.round(RING_CIRCUMFERENCE * 0.965); // ~273u on r=45
+  const baseFontSize = 7.4;
+  const estimatedNaturalWidth = charCount * baseFontSize * 0.82;
 
-  if (estimatedWidth <= RING_CIRCUMFERENCE * 0.94) {
+  if (estimatedNaturalWidth <= targetLength) {
     return {
       text: fullText,
       fontSize: baseFontSize,
-      letterSpacing: '0.16em',
+      letterSpacing: '0em',
+      textLength: targetLength,
+      lengthAdjust: 'spacing',
     };
   }
 
-  // Scale down font size proportionally while keeping legible bounds
-  const scale = (RING_CIRCUMFERENCE * 0.93) / estimatedWidth;
+  const scale = targetLength / estimatedNaturalWidth;
   const fontSize = Math.max(5.8, Math.min(baseFontSize, Number((baseFontSize * scale).toFixed(2))));
-  const letterSpacing = charCount > 44 ? '0.06em' : charCount > 34 ? '0.1em' : '0.13em';
-
-  // Use textLength when a very long name would still risk touching its tail
-  const adjustedEstimate = charCount * fontSize * (charCount > 44 ? 0.62 : 0.68);
-  const textLength =
-    adjustedEstimate > RING_CIRCUMFERENCE * 0.92
-      ? Math.round(RING_CIRCUMFERENCE * 0.92)
-      : undefined;
+  const needsGlyphAdjust = charCount * fontSize * 0.72 > targetLength;
 
   return {
     text: fullText,
     fontSize,
-    letterSpacing,
-    ...(textLength ? { textLength } : {}),
+    letterSpacing: '0em',
+    textLength: targetLength,
+    lengthAdjust: needsGlyphAdjust ? 'spacingAndGlyphs' : 'spacing',
   };
 }
 
@@ -137,7 +130,7 @@ function renderLotusIconCore(options: {
 
 /**
  * Generates an OS light/dark adaptive SVG favicon synced to theme.json.
- * Both light and dark modes share the Persepolis 8-Petal lotus geometry.
+ * Preserves bold high-contrast filled Persepolis 8-Petal geometry for 16px legibility.
  */
 export function renderAdaptiveFaviconSvg(theme: BrandThemeConfig): string {
   const lightBg = theme.dawn.plum;
@@ -151,7 +144,6 @@ export function renderAdaptiveFaviconSvg(theme: BrandThemeConfig): string {
   const darkSecondary = theme.dusk.blush;
   const darkDot = theme.dusk.blush;
 
-  // Fill ~72% of the 64x64 viewBox (radius 18 -> scale ~1.28)
   const core = renderLotusIconCore({
     cx: 32,
     cy: 32,
@@ -201,7 +193,6 @@ export function renderRasterIconSvg(
   const secondary = theme.dawn.blush;
   const dot = theme.dawn.blush;
 
-  // Maskable icons keep the emblem comfortably within the W3C 80% safe zone (~60% total diameter)
   const diameterRatio = maskable ? 0.58 : 0.72;
   const scale = (size * diameterRatio) / (LOTUS_VIEWBOX_RADIUS * 2);
   const rx = rounded ? Math.round(size * 0.22) : 0;
