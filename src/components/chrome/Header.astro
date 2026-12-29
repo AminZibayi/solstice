@@ -376,19 +376,19 @@ const isActive = (href: string, key: string) => {
 }
 
 /* Synchronize utility circles (.corner-btn) with the same glass tokens */
-.corner-btn {
+.corner-chrome :global(.corner-btn) {
   color: inherit;
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   background-color: rgba(36, 10, 25, 0.68);
   border-color: rgba(250, 249, 244, 0.18);
 }
-.corner-chrome[data-header-tone="dark"] .corner-btn {
+.corner-chrome[data-header-tone="dark"] :global(.corner-btn) {
   background-color: rgba(36, 10, 25, 0.68);
   border-color: rgba(250, 249, 244, 0.18);
   color: #faf9f4;
 }
-.corner-chrome[data-header-tone="light"] .corner-btn {
+.corner-chrome[data-header-tone="light"] :global(.corner-btn) {
   background-color: rgba(243, 243, 236, 0.84);
   border-color: rgba(23, 35, 59, 0.16);
   color: #17233b;
@@ -414,12 +414,12 @@ const isActive = (href: string, key: string) => {
 
 @media (prefers-reduced-transparency: reduce) {
   .corner-chrome[data-header-tone="dark"] .chameleon-pill,
-  .corner-chrome[data-header-tone="dark"] .corner-btn,
+  .corner-chrome[data-header-tone="dark"] :global(.corner-btn),
   .corner-chrome[data-header-tone="dark"] .corner-emblem {
     background-color: #240a19;
   }
   .corner-chrome[data-header-tone="light"] .chameleon-pill,
-  .corner-chrome[data-header-tone="light"] .corner-btn,
+  .corner-chrome[data-header-tone="light"] :global(.corner-btn),
   .corner-chrome[data-header-tone="light"] .corner-emblem {
     background-color: #f3f3ec;
   }

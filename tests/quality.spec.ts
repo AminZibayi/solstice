@@ -1454,6 +1454,26 @@ test.describe('Header LocaleSubDial (Study II — Diagonal Sub-Dial Monogram)', 
       expect(Math.abs((dialBox?.width ?? 0) - (themeBox?.width ?? 0))).toBeLessThanOrEqual(1);
       expect(Math.abs((dialBox?.height ?? 0) - (themeBox?.height ?? 0))).toBeLessThanOrEqual(1);
 
+      // Chameleon glass surface parity (must not be transparent)
+      const themeGlass = await themeBtn.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return {
+          backgroundColor: cs.backgroundColor,
+          borderColor: cs.borderTopColor,
+          backdropFilter: cs.backdropFilter,
+        };
+      });
+      const dialGlass = await localeDial.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return {
+          backgroundColor: cs.backgroundColor,
+          borderColor: cs.borderTopColor,
+          backdropFilter: cs.backdropFilter,
+        };
+      });
+      expect(dialGlass.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+      expect(dialGlass).toEqual(themeGlass);
+
       // Verify target script emphasis and active script recession
       const isFaRoute = route.startsWith('/solstice/fa');
       const expectedTarget = isFaRoute ? 'en' : 'fa';
