@@ -155,7 +155,7 @@ const heroAlt =
       </p>
 
       <h1
-        class="hero-title font-condensed-serif text-[clamp(2.5rem,10.2vw,8.8rem)] leading-[0.86] text-[#FAF9F4] drop-shadow-md rtl:leading-[1.22]"
+        class="hero-title font-condensed-serif text-[clamp(3rem,10.2vw,8.8rem)] leading-[0.86] text-[#FAF9F4] drop-shadow-md rtl:leading-[1.22]"
       >
         <span data-text="h" data-text-trigger="hero" class="block">
           {data.titleLine1}
@@ -169,7 +169,7 @@ const heroAlt =
         data-text="a"
         data-text-trigger="hero"
         data-text-delay="0.22"
-        class="hero-script font-accent text-[clamp(1.45rem,4.4vw,3.6rem)] py-1 sm:py-2 leading-[1.35] -mt-1 sm:-mt-2"
+        class="hero-script font-accent text-[clamp(1.75rem,4.4vw,3.6rem)] py-1 sm:py-2 leading-[1.35] -mt-1 sm:-mt-2"
       >
         {data.scriptAccent}
       </p>
@@ -179,7 +179,7 @@ const heroAlt =
     <div
       data-hero-pool-cta
       data-pool-active="false"
-      class="hero-iwan-cta pointer-events-none absolute inset-x-0 top-[44%] sm:top-[62%] -translate-y-1/2 z-20 flex items-center justify-center"
+      class="hero-iwan-cta pointer-events-none absolute inset-x-0 top-[46%] sm:top-[62%] -translate-y-1/2 z-20 flex items-center justify-center"
     >
       <!-- Parting vertical architectural shutter hairlines -->
       <span data-iwan-line="left" class="iwan-shutter-line" aria-hidden="true"></span>
@@ -190,7 +190,7 @@ const heroAlt =
         data-iwan-cta
         tabindex="-1"
         aria-label={data.ctaLabel}
-        class="iwan-cta relative flex items-center justify-center w-[144px] h-[144px] sm:w-[180px] sm:h-[180px] rounded-full cursor-pointer group"
+        class="iwan-cta relative flex items-center justify-center w-[164px] h-[164px] sm:w-[180px] sm:h-[180px] rounded-full cursor-pointer group"
       >
         <!-- Dual opposing offset ghost rings (converge concentrically on hover/focus) -->
         <span data-iwan-ghost="a" class="iwan-ghost iwan-ghost--a" aria-hidden="true"></span>
@@ -570,7 +570,7 @@ const heroAlt =
 .iwan-shutter-line {
   position: absolute;
   width: 1px;
-  height: 188px;
+  height: 216px;
   background: rgba(248, 187, 203, 0.78);
   pointer-events: none;
   will-change: transform, opacity;
@@ -616,8 +616,8 @@ const heroAlt =
 
 .iwan-disc {
   position: relative;
-  width: 136px;
-  height: 136px;
+  width: 156px;
+  height: 156px;
   border-radius: 9999px;
   background: rgba(20, 5, 14, 0.92);
   border: 1px solid rgba(250, 249, 244, 0.22);
@@ -634,6 +634,19 @@ const heroAlt =
   .iwan-disc {
     width: 172px;
     height: 172px;
+  }
+}
+@media (max-width: 360px), (max-height: 620px) {
+  .iwan-cta {
+    width: 144px;
+    height: 144px;
+  }
+  .iwan-disc {
+    width: 136px;
+    height: 136px;
+  }
+  .iwan-shutter-line {
+    height: 188px;
   }
 }
 

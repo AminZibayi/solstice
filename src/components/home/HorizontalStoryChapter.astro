@@ -653,64 +653,107 @@ const petals = [
 [data-horizontal-chapter][data-horizontal-mode="static"] [data-h-spread] {
   scroll-snap-align: start;
 }
-/* Fluid vw + svh sizing so all 4 spreads (and the Read All Works circle) always fit inside [data-horizontal-viewport] */
+/* Keep spreads monumental and floating; remove wasted dead padding and gently ease only on short viewports */
 .story-spread {
-  padding-top: clamp(4.25rem, 10svh, 6.75rem);
-  padding-bottom: clamp(0.75rem, 3svh, 2.5rem);
+  padding-top: clamp(4.75rem, 9svh, 6.5rem);
+  padding-bottom: clamp(0.75rem, 2.5svh, 2rem);
 }
 .story-spread1-inner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(0.4rem, 1.8svh, 1.15rem);
+  gap: 1rem;
 }
 .story-spread1-title {
-  font-size: clamp(1.75rem, min(7vw, 9.8svh), 6.6rem);
+  font-size: clamp(2.35rem, 7.2vw, 6.8rem);
   line-height: 0.88;
 }
 :global(:root[dir="rtl"]) .story-spread1-title {
-  font-size: clamp(1.65rem, min(6.2vw, 7.6svh), 5.2rem);
-  line-height: 1.2;
+  font-size: clamp(2.1rem, 6.4vw, 5.8rem);
+  line-height: 1.22;
 }
 .story-spread-script {
-  font-size: clamp(1.35rem, min(4.1vw, 5.2svh), 3.2rem);
-  line-height: 1.3;
+  font-size: clamp(1.8rem, 4.2vw, 3.3rem);
+  line-height: 1.32;
 }
 .story-spread-title {
-  font-size: clamp(1.6rem, min(5vw, 7.2svh), 4.6rem);
+  font-size: clamp(2.1rem, 5.4vw, 5rem);
   line-height: 0.92;
 }
 :global(:root[dir="rtl"]) .story-spread-title {
-  font-size: clamp(1.5rem, min(4.6vw, 6.2svh), 4rem);
-  line-height: 1.22;
+  font-size: clamp(1.9rem, 4.8vw, 4.4rem);
+  line-height: 1.25;
 }
 .story-spread3-col {
-  gap: clamp(0.65rem, 2.4svh, 1.5rem);
+  gap: 1.35rem;
 }
 .story-spread3-title {
-  font-size: clamp(1.55rem, min(4.4vw, 6.4svh), 4.1rem);
+  font-size: clamp(2rem, 4.6vw, 4.4rem);
 }
 :global(:root[dir="rtl"]) .story-spread3-title {
-  font-size: clamp(1.45rem, min(4vw, 5.6svh), 3.5rem);
+  font-size: clamp(1.85rem, 4.2vw, 3.8rem);
 }
 .story-arc-cta {
-  width: clamp(6.5rem, min(14vw, 20.5svh), 11rem);
-  height: clamp(6.5rem, min(14vw, 20.5svh), 11rem);
+  width: 9rem;
+  height: 9rem;
+}
+@media (min-width: 640px) {
+  .story-arc-cta {
+    width: 11rem;
+    height: 11rem;
+  }
 }
 .story-spread4-inner {
   display: flex;
   flex-direction: column;
-  gap: clamp(1rem, 3.8svh, 3.5rem);
+  gap: clamp(2rem, 5svh, 4rem);
 }
 .story-spread4-title {
-  font-size: clamp(1.8rem, min(7.4vw, 10.2svh), 7.2rem);
+  font-size: clamp(2.4rem, 7.6vw, 7.4rem);
   line-height: 0.86;
 }
 :global(:root[dir="rtl"]) .story-spread4-title {
-  font-size: clamp(1.7rem, min(6.5vw, 8.2svh), 5.6rem);
-  line-height: 1.18;
+  font-size: clamp(2.1rem, 6.8vw, 6.2rem);
+  line-height: 1.2;
 }
-@media (max-height: 620px) {
+
+/* Gentle height-only breathing room when laptop/landscape height is tight (<= 740px) */
+@media (max-height: 740px) {
+  .story-spread1-inner {
+    gap: 0.65rem;
+  }
+  .story-spread1-title {
+    font-size: clamp(2rem, min(7vw, 9.6svh), 5.6rem);
+  }
+  :global(:root[dir="rtl"]) .story-spread1-title {
+    font-size: clamp(1.8rem, min(6.2vw, 7.6svh), 4.6rem);
+  }
+  .story-spread-script {
+    font-size: clamp(1.5rem, min(4vw, 5.4svh), 2.75rem);
+  }
+  .story-spread3-col {
+    gap: 1rem;
+  }
+  .story-spread3-title {
+    font-size: clamp(1.85rem, min(4.4vw, 6.8svh), 3.6rem);
+  }
+  :global(:root[dir="rtl"]) .story-spread3-title {
+    font-size: clamp(1.65rem, min(4vw, 5.8svh), 3.2rem);
+  }
+  .story-arc-cta {
+    width: clamp(8rem, 22svh, 9.75rem);
+    height: clamp(8rem, 22svh, 9.75rem);
+  }
+  .story-spread4-inner {
+    gap: clamp(1.25rem, 3.8svh, 2.75rem);
+  }
+  .story-spread4-title {
+    font-size: clamp(2rem, min(7.2vw, 10svh), 5.8rem);
+  }
+}
+
+/* Stacked mobile (< 1024px) on very short screens keeps photo & copy balanced without clipping */
+@media (max-width: 1023px) and (max-height: 620px) {
   .story-spread {
     padding-top: 4.25rem;
     padding-bottom: 0.5rem;
@@ -718,7 +761,11 @@ const petals = [
   }
   .story-spread-img,
   .story-spread-horizon {
-    max-height: 28svh;
+    max-height: 30svh;
+  }
+  .story-arc-cta {
+    width: 7rem;
+    height: 7rem;
   }
 }
 </style>

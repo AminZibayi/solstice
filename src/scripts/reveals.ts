@@ -137,7 +137,7 @@ function setupHeroObsidianIwan(
 
   // 4. Obsidian Iwan Doors vertical shutter choreography
   if (poolCta && iwanDisc) {
-    const shutterTravel = window.matchMedia('(min-width: 640px)').matches ? 92 : 74;
+    const shutterTravel = window.matchMedia('(min-width: 640px)').matches ? 92 : 82;
 
     // 4a. Draw vertical shutter hairlines at center (0.14 -> 0.25)
     if (lineLeft && lineRight) {
