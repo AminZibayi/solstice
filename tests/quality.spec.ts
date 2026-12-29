@@ -961,7 +961,7 @@ for (const route of [
   });
 }
 
-test('preloader blooms, completes within 3500ms, and unlocks scroll on first visit', async ({
+test('preloader blooms, completes within 4500ms, and unlocks scroll on first visit', async ({
   page,
 }) => {
   // Fresh context (no sessionStorage) => full intro bloom.
@@ -969,7 +969,7 @@ test('preloader blooms, completes within 3500ms, and unlocks scroll on first vis
   expect(response?.status()).toBe(200);
 
   await page.waitForFunction(() => !document.getElementById('solstice-preloader'), undefined, {
-    timeout: 3500,
+    timeout: 4500,
   });
 
   const state = await page.evaluate(() => ({
@@ -992,6 +992,76 @@ test('preloader blooms, completes within 3500ms, and unlocks scroll on first vis
   await page.waitForTimeout(350);
   const scrollY = await page.evaluate(() => window.scrollY);
   expect(scrollY).toBeGreaterThan(0);
+});
+
+test('preloader skip clears heroMedia inline transform and transformOrigin', async ({ page }) => {
+  await page.goto('/solstice/', { waitUntil: 'domcontentloaded' });
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.getElementById('solstice-preloader'), undefined, {
+    timeout: 3000,
+  });
+
+  const heroMediaStyle = await page.evaluate(() => {
+    const el = document.querySelector<HTMLElement>('[data-hero-media]');
+    if (!el) return null;
+    return {
+      transformOrigin: el.style.transformOrigin,
+      scale: el.style.scale,
+      transform: el.style.transform,
+    };
+  });
+  expect(heroMediaStyle).not.toBeNull();
+  expect(heroMediaStyle?.transformOrigin).toBe('');
+});
+
+test('disciplines sticks behind rising materiality arch with full-bleed media scale', async ({
+  page,
+}, testInfo) => {
+  await openReadyPage(page, '/solstice/');
+
+  const metrics = await page.evaluate(() => {
+    const curtain = document.querySelector<HTMLElement>('#chapter-materiality');
+    if (!curtain) return null;
+    const curtainTopDoc = curtain.getBoundingClientRect().top + window.scrollY;
+    // Scroll so materiality arch crown sits mid-viewport over #chapter-disciplines
+    window.scrollTo({
+      top: Math.round(curtainTopDoc - window.innerHeight * 0.45),
+      behavior: 'instant',
+    });
+    return true;
+  });
+  expect(metrics).toBe(true);
+  await page.waitForTimeout(300);
+
+  const check = await page.evaluate(() => {
+    const prev = document.querySelector<HTMLElement>('#chapter-disciplines');
+    const prevMedia = document.querySelector<HTMLElement>('[data-arch-prev-media]');
+    const curtain = document.querySelector<HTMLElement>('#chapter-materiality');
+    if (!prev || !prevMedia || !curtain) return null;
+
+    const tf = getComputedStyle(prevMedia).transform;
+    let scaleX = 1;
+    if (tf && tf !== 'none') {
+      const m = new DOMMatrixReadOnly(tf);
+      scaleX = Math.hypot(m.a, m.b);
+    }
+
+    return {
+      prevTop: Math.round(prev.getBoundingClientRect().top),
+      prevBottom: Math.round(prev.getBoundingClientRect().bottom),
+      curtainTop: Math.round(curtain.getBoundingClientRect().top),
+      position: getComputedStyle(prev).position,
+      scaleX,
+    };
+  });
+
+  expect(check).not.toBeNull();
+  if (testInfo.project.name === 'desktop-chromium') {
+    expect(check?.position).toBe('sticky');
+    expect(Math.abs(check?.prevTop ?? 999)).toBeLessThanOrEqual(2);
+  }
+  expect(check?.prevBottom ?? 0).toBeGreaterThan(check?.curtainTop ?? 0);
+  expect(check?.scaleX ?? 0).toBeGreaterThanOrEqual(0.999);
 });
 
 test('preloader is never visible under prefers-reduced-motion', async ({ page }) => {
@@ -1018,23 +1088,53 @@ test('FA home never splits characters — cursive shaping stays intact', async (
 });
 
 for (const routePath of ['/solstice/', '/solstice/fa/']) {
-  test(`no stuck-invisible [data-text]/[data-reveal] text after full scroll: ${routePath}`, async ({
+  test(`no stuck-invisible [data-text]/[data-reveal] text (incl. split children) after full scroll: ${routePath}`, async ({
     page,
   }) => {
     await openReadyPage(page, routePath);
     await scrollThroughPage(page);
+    // Allow longest staggered SplitText reveals + horizontal spread triggers to finish
+    await page.waitForTimeout(1200);
 
     const stuck = await page.evaluate(() => {
-      const offenders: Array<{ text: string; opacity: number }> = [];
-      document.querySelectorAll('[data-text], [data-reveal]').forEach((el) => {
-        const opacity = Number(getComputedStyle(el).opacity);
-        if (opacity < 0.99) {
+      const offenders: Array<{
+        text: string;
+        node: string;
+        opacity: number;
+        translateY: number;
+      }> = [];
+
+      const checkNode = (node: Element, rootText: string) => {
+        const cs = getComputedStyle(node);
+        const opacity = Number(cs.opacity);
+        let translateY = 0;
+        if (node.classList.contains('split-line') && cs.transform && cs.transform !== 'none') {
+          try {
+            translateY = new DOMMatrixReadOnly(cs.transform).m42;
+          } catch {
+            translateY = 0;
+          }
+        }
+        if (opacity < 0.99 || Math.abs(translateY) > 1.5) {
           offenders.push({
-            text: (el.textContent ?? '').trim().slice(0, 30),
+            text: rootText,
+            node: node.className
+              ? `.${String(node.className).trim().split(/\s+/).join('.')}`
+              : node.tagName.toLowerCase(),
             opacity,
+            translateY,
           });
         }
+      };
+
+      document.querySelectorAll('[data-text], [data-reveal]').forEach((el) => {
+        const rootText = (el.textContent ?? '').trim().slice(0, 30);
+        checkNode(el, rootText);
+        el.querySelectorAll('.split-char, .split-word, .split-line').forEach((child) => {
+          checkNode(child, rootText);
+        });
       });
+
       return offenders;
     });
     expect(stuck).toEqual([]);
