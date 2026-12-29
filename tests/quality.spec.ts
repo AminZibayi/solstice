@@ -1213,3 +1213,38 @@ for (const routePath of ['/solstice/', '/solstice/fa/']) {
     expect(stuck).toEqual([]);
   });
 }
+
+test('SplitText lines are pre-hidden before scroll and quote line-height is not clobbered', async ({
+  page,
+}) => {
+  await openReadyPage(page, '/solstice/');
+
+  const before = await page.evaluate(() => {
+    const quote = document.querySelector<HTMLElement>(
+      '#chapter-location blockquote p[data-text="p"]',
+    );
+    if (!quote) return null;
+    const cs = getComputedStyle(quote);
+    const lines = Array.from(quote.querySelectorAll('.split-line')).map((line) => {
+      const tf = getComputedStyle(line).transform;
+      if (!tf || tf === 'none') return 0;
+      return new DOMMatrixReadOnly(tf).m42;
+    });
+    return {
+      ready: quote.dataset.textReady ?? null,
+      fontSize: Number.parseFloat(cs.fontSize),
+      lineHeight: Number.parseFloat(cs.lineHeight),
+      lines,
+    };
+  });
+
+  expect(before).not.toBeNull();
+  expect(before?.ready).toBe('true');
+  // Tailwind leading-[1.3] must not be clobbered to .font-display's 1.04
+  expect((before?.lineHeight ?? 0) / (before?.fontSize ?? 1)).toBeGreaterThan(1.2);
+  expect(before?.lines.length).toBeGreaterThan(0);
+  // Every line must already be tucked beneath its mask before scrolling into view
+  for (const ty of before?.lines ?? []) {
+    expect(ty).toBeGreaterThan(10);
+  }
+});
