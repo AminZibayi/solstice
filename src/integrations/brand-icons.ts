@@ -123,15 +123,12 @@ export async function generateBrandIcons(rootDir: string): Promise<void> {
 }
 
 export function brandIconsIntegration(): AstroIntegration {
-  let rootDir = process.cwd();
   return {
     name: 'solstice-brand-icons',
     hooks: {
-      'astro:config:setup': async ({ config }) => {
-        rootDir = fileURLToPath(config.root);
-        await generateBrandIcons(rootDir);
-      },
-      'astro:build:start': async () => {
+      'astro:config:setup': async ({ command, config }) => {
+        if (command !== 'dev' && command !== 'build') return;
+        const rootDir = fileURLToPath(config.root);
         await generateBrandIcons(rootDir);
       },
     },
