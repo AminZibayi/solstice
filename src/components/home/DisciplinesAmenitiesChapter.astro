@@ -72,9 +72,11 @@ const { locale, data } = Astro.props;
 
   <!-- Dedicated 100svh floating stage so content breathes freely while the arch-rise runway waits below the fold -->
   <div
-    class="disc-stage relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:ps-12 lg:pe-14 flex flex-col justify-center"
+    class="disc-stage relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:ps-12 lg:pe-14 flex flex-col"
   >
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start lg:items-center">
+    <div
+      class="my-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start lg:items-center"
+    >
       <!-- Start: Active editorial quote, detail, metric & magnetic BOOK A CALL arc -->
       <div class="disc-left lg:col-span-6 order-2 lg:order-1">
         <p
@@ -226,17 +228,17 @@ const { locale, data } = Astro.props;
   padding-bottom: calc(clamp(4.5rem, 7vh, 6.5rem) + var(--arch-rise));
 }
 .disc-stage {
-  padding-top: clamp(6.5rem, 11svh, 8.5rem);
+  padding-top: clamp(6.75rem, 12.5svh, 8.5rem);
 }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .disc-section {
     min-height: calc(114svh + var(--arch-rise));
     padding-bottom: calc(14svh + var(--arch-rise));
   }
   .disc-stage {
     min-height: 100svh;
-    padding-top: clamp(5.75rem, 10svh, 7.5rem);
-    padding-bottom: clamp(2rem, 5svh, 3.5rem);
+    padding-top: clamp(6.75rem, 12.5svh, 8rem);
+    padding-bottom: clamp(1rem, 3svh, 2.5rem);
   }
 }
 
@@ -263,11 +265,6 @@ const { locale, data } = Astro.props;
 @media (min-width: 640px) {
   .disc-quote {
     font-size: 2.25rem;
-  }
-}
-@media (min-width: 1024px) {
-  .disc-quote {
-    font-size: 2.8rem;
   }
 }
 .disc-detail {
@@ -322,71 +319,56 @@ const { locale, data } = Astro.props;
   color: #f8bbcb;
 }
 
-/* Moderate desktop height (<= 740px): drop fixed min-height & trim stage padding ONLY — preserve full monumental typography and 9rem BOOK A CALL */
-@media (min-width: 768px) and (max-height: 740px) {
-  .disc-stage {
-    padding-top: 5.25rem;
-    padding-bottom: 1.25rem;
-  }
+/* Continuous fluid 2-column stage on lg+ (>= 1024px): monumental at 1440x900 & 1440x700, smoothly proportional on every laptop DPR/aspect ratio without cliff jumps */
+@media (min-width: 1024px) {
   .disc-left {
-    gap: 1.25rem;
+    gap: clamp(0.6rem, 1.85svh, 1.5rem);
   }
   .disc-panel-wrap {
     min-height: 0;
   }
   .disc-panel {
-    gap: 1rem;
-  }
-  .disc-cta-wrap {
-    padding-top: 0.4rem;
-  }
-}
-
-/* Short laptop/desktop heights (<= 650px, e.g. 1280x620): gently scale while keeping editorial grandeur */
-@media (min-width: 768px) and (max-height: 650px) {
-  .disc-stage {
-    padding-top: 5rem;
-    padding-bottom: 1rem;
-  }
-  .disc-left {
-    gap: 0.9rem;
-  }
-  .disc-panel {
-    gap: 0.75rem;
+    gap: clamp(0.5rem, 1.55svh, 1.25rem);
   }
   .disc-quote {
-    font-size: clamp(1.75rem, 5.2svh, 2.3rem);
+    font-size: clamp(1.45rem, min(3.15vw, 5.2svh), 2.8rem);
   }
   .disc-detail {
-    font-size: 0.9rem;
+    font-size: clamp(0.8125rem, 2.05svh, 1rem);
+  }
+  .disc-metric-row {
+    padding-top: clamp(0.35rem, 1svh, 0.75rem);
   }
   .disc-metric-value {
-    font-size: clamp(2.2rem, 5.6svh, 2.75rem);
+    font-size: clamp(1.85rem, 5.4svh, 3rem);
+  }
+  .disc-cta-wrap {
+    padding-top: clamp(0.15rem, 0.9svh, 0.75rem);
   }
   .disc-arc-cta {
-    width: 8rem;
-    height: 8rem;
+    width: clamp(6.75rem, 19.5svh, 9rem);
+    height: clamp(6.75rem, 19.5svh, 9rem);
   }
   .disc-tab {
-    font-size: clamp(2rem, min(5vw, 9.6svh), 4rem);
-    padding-block: 0.2rem;
+    font-size: clamp(1.85rem, min(5.2vw, 9.8svh), 4.8rem);
+    padding-block: clamp(0.15rem, 0.5svh, 0.375rem);
   }
 }
 
-/* RTL line-height adjustments placed last to satisfy CSS specificity ordering */
+/* RTL line-height & fluid height balance placed last to satisfy CSS specificity ordering */
 :global(:root[dir="rtl"]) .disc-quote {
-  line-height: 1.42;
+  line-height: 1.4;
 }
 :global(:root[dir="rtl"]) .disc-tab {
   line-height: 1.28;
 }
-@media (min-width: 768px) and (max-height: 650px) {
+@media (min-width: 1024px) {
   :global(:root[dir="rtl"]) .disc-quote {
-    font-size: clamp(1.55rem, 4.4svh, 2rem);
-    line-height: 1.36;
+    font-size: clamp(1.35rem, min(2.9vw, 4.4svh), 2.6rem);
+    line-height: 1.38;
   }
   :global(:root[dir="rtl"]) .disc-tab {
-    font-size: clamp(1.85rem, min(4.6vw, 8.4svh), 3.6rem);
+    font-size: clamp(1.7rem, min(4.8vw, 8.2svh), 4.4rem);
   }
 }
 .arc-ring {

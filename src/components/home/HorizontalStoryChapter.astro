@@ -651,97 +651,68 @@ const petals = [
 [data-horizontal-chapter][data-horizontal-mode="static"] [data-h-spread] {
   scroll-snap-align: start;
 }
-/* Keep spreads monumental and floating; remove wasted dead padding and ease only when height genuinely clips */
+/* Size container on the pinned spread viewport so 100cqh equals the exact clip box above the progress bar */
+[data-horizontal-viewport] {
+  container-type: size;
+  container-name: story-stage;
+}
+
+/* Keep spreads monumental and floating; fluidly adapt to exact container height (cqh) so nothing clips at any DPR or laptop aspect ratio */
 .story-spread {
-  padding-top: clamp(4.75rem, 8.5svh, 6.25rem);
-  padding-bottom: clamp(0.75rem, 2.2svh, 1.75rem);
+  padding-top: clamp(4.75rem, 11cqh, 6.5rem);
+  padding-bottom: clamp(0.5rem, 2.2cqh, 1.5rem);
 }
 .story-spread1-inner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  gap: clamp(0.45rem, 1.8cqh, 1rem);
 }
 .story-spread1-title {
-  font-size: clamp(2.55rem, 7.2vw, 6.8rem);
+  font-size: clamp(1.75rem, min(7.2vw, 15.8cqh), 6.8rem);
   line-height: 0.88;
 }
 .story-spread-script {
-  font-size: clamp(1.9rem, 4.2vw, 3.3rem);
-  line-height: 1.32;
+  font-size: clamp(1.4rem, min(4.2vw, 8cqh), 3.3rem);
+  line-height: 1.3;
 }
 .story-spread-title {
-  font-size: clamp(2.3rem, 5.6vw, 5rem);
+  font-size: clamp(1.85rem, min(5.6vw, 11.5cqh), 5rem);
   line-height: 0.9;
 }
 .story-spread3-col {
-  gap: 1.5rem;
+  gap: clamp(0.6rem, 2.5cqh, 1.5rem);
 }
 .story-spread3-script {
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  line-height: 1.3;
+  font-size: clamp(1.4rem, min(4vw, 7.8cqh), 3.2rem);
+  line-height: 1.28;
 }
 .story-spread3-title {
-  font-size: clamp(2.2rem, 5vw, 4.4rem);
+  font-size: clamp(1.6rem, min(5vw, 9.5cqh), 4.4rem);
   line-height: 0.92;
 }
 .story-arc-cta {
-  width: 9rem;
-  height: 9rem;
+  width: clamp(7rem, 24cqh, 9rem);
+  height: clamp(7rem, 24cqh, 9rem);
 }
 @media (min-width: 640px) {
   .story-arc-cta {
-    width: 11rem;
-    height: 11rem;
+    width: clamp(7.5rem, 26.5cqh, 11rem);
+    height: clamp(7.5rem, 26.5cqh, 11rem);
   }
 }
 .story-spread4-inner {
   display: flex;
   flex-direction: column;
-  gap: clamp(2.5rem, 5.5svh, 4rem);
+  gap: clamp(1.25rem, 5cqh, 4rem);
 }
 .story-spread4-title {
-  font-size: clamp(2.6rem, 7.8vw, 7.4rem);
+  font-size: clamp(1.9rem, min(7.8vw, 17cqh), 7.4rem);
   line-height: 0.86;
 }
 .story-spread4-script {
-  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-size: clamp(1.4rem, min(5vw, 9.8cqh), 4rem);
   line-height: 1.3;
-}
-
-/* Genuine short viewports (<= 600px height): gentle fluid scaling so READ ALL WORKS and headlines never clip */
-@media (max-height: 600px) {
-  .story-spread1-inner {
-    gap: 0.65rem;
-  }
-  .story-spread1-title {
-    font-size: clamp(2.1rem, min(7.2vw, 11.8svh), 5.6rem);
-  }
-  .story-spread-script {
-    font-size: clamp(1.5rem, min(4vw, 6.2svh), 2.75rem);
-  }
-  .story-spread3-col {
-    gap: 1rem;
-  }
-  .story-spread3-script {
-    font-size: clamp(1.5rem, min(4vw, 6svh), 2.6rem);
-  }
-  .story-spread3-title {
-    font-size: clamp(1.9rem, min(4.8vw, 8.2svh), 3.6rem);
-  }
-  .story-arc-cta {
-    width: clamp(8.25rem, 26svh, 10rem);
-    height: clamp(8.25rem, 26svh, 10rem);
-  }
-  .story-spread4-inner {
-    gap: clamp(1.5rem, 4.2svh, 2.75rem);
-  }
-  .story-spread4-title {
-    font-size: clamp(2.1rem, min(7.6vw, 12.2svh), 5.8rem);
-  }
-  .story-spread4-script {
-    font-size: clamp(1.65rem, min(4.6vw, 6.8svh), 3rem);
-  }
 }
 
 /* Stacked mobile/tablet (< 1024px) on genuinely short screens keeps photo & copy balanced without clipping */
@@ -749,46 +720,64 @@ const petals = [
   .story-spread {
     padding-top: 4.5rem;
     padding-bottom: 0.75rem;
-    gap: 0.85rem;
+    gap: 0.75rem;
   }
   .story-spread-img {
-    max-height: 34svh;
+    max-height: 34cqh;
   }
   .story-spread-horizon {
-    max-height: 30svh;
+    max-height: 30cqh;
   }
   .story-arc-cta {
-    width: 7.5rem;
-    height: 7.5rem;
+    width: clamp(6.75rem, 22cqh, 7.75rem);
+    height: clamp(6.75rem, 22cqh, 7.75rem);
   }
 }
 
-/* RTL typography line-heights & Spread 1 short-height guard (Parastoo is taller vertically than Bodoni) */
+/* Ultra-short landscape phones (<= 420px height): keep Spread 1 & Spread 4 crisp and unclipped */
+@container story-stage (max-height: 380px) {
+  .story-spread {
+    padding-top: 4.25rem;
+    padding-bottom: 0.35rem;
+  }
+  .story-spread1-inner {
+    gap: 0.35rem;
+  }
+  .story-spread1-title {
+    font-size: clamp(1.45rem, 13.5cqh, 3rem);
+  }
+  .story-spread-script {
+    font-size: clamp(1.15rem, 7cqh, 1.8rem);
+    padding-block: 0;
+  }
+  .story-spread4-inner {
+    gap: 0.65rem;
+  }
+}
+
+/* RTL typography line-heights & fluid cqh guards (Parastoo is taller vertically than Bodoni) */
 :global(:root[dir="rtl"]) .story-spread1-title {
-  line-height: 1.22;
-}
-:global(:root[dir="rtl"]) .story-spread-title {
-  line-height: 1.25;
-}
-:global(:root[dir="rtl"]) .story-spread4-title {
+  font-size: clamp(1.5rem, min(6.6vw, 11.8cqh), 6.2rem);
   line-height: 1.2;
 }
-@media (max-height: 740px) {
-  :global(:root[dir="rtl"]) .story-spread1-title {
-    font-size: clamp(2.1rem, min(6.6vw, 11.4svh), 5.2rem);
-    line-height: 1.18;
-  }
-  :global(:root[dir="rtl"]) .story-spread3-title {
-    font-size: clamp(1.9rem, min(4.6vw, 8.6svh), 3.9rem);
-  }
+:global(:root[dir="rtl"]) .story-spread-title {
+  line-height: 1.24;
 }
-@media (max-height: 600px) {
+:global(:root[dir="rtl"]) .story-spread3-title {
+  font-size: clamp(1.5rem, min(4.6vw, 8.2cqh), 4.2rem);
+}
+:global(:root[dir="rtl"]) .story-spread4-title {
+  font-size: clamp(1.7rem, min(7vw, 13.5cqh), 6.6rem);
+  line-height: 1.18;
+}
+@container story-stage (max-height: 380px) {
   :global(:root[dir="rtl"]) .story-spread1-title {
-    font-size: clamp(1.85rem, min(6.2vw, 9.4svh), 4.2rem);
-    line-height: 1.16;
+    font-size: clamp(1.3rem, 10.5cqh, 2.4rem);
+    line-height: 1.14;
   }
-  :global(:root[dir="rtl"]) .story-spread3-title {
-    font-size: clamp(1.7rem, min(4.2vw, 7svh), 3.2rem);
+  :global(:root[dir="rtl"]) .story-spread4-title {
+    font-size: clamp(1.3rem, 10.5cqh, 2.4rem);
+    line-height: 1.12;
   }
 }
 </style>
