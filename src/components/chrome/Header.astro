@@ -204,15 +204,13 @@ const isActive = (href: string, key: string) => {
           <LunarEclipseIcon maskId="header-eclipse-drawer" size={26} />
         </button>
 
-        <a
+        <LocaleSubDial
           href={localeSwitchHref}
-          hreflang={otherLocale}
-          aria-label={ui.nav.switchLocale}
-          class="inline-flex items-center justify-center px-2.5 sm:px-3.5 h-10 sm:h-11 rounded-full border border-[var(--c-on-plum)]/25 bg-[var(--c-plum)]/70 backdrop-blur-sm text-xs font-medium text-[var(--c-on-plum)] hover:bg-[var(--c-on-plum)]/15 transition-colors whitespace-nowrap shrink-0"
-        >
-          <span class="sm:hidden">{otherLocale === 'fa' ? 'فا' : 'EN'}</span>
-          <span class="hidden sm:inline">{ui.nav.switchLocale}</span>
-        </a>
+          currentLocale={locale}
+          targetLocale={otherLocale}
+          ariaLabel={ui.nav.switchLocale}
+          variant="drawer"
+        />
 
         <form method="dialog" class="shrink-0">
           <button

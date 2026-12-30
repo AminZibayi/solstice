@@ -1517,6 +1517,30 @@ test.describe('Header LocaleSubDial (Study II — Diagonal Sub-Dial Monogram)', 
     const faDial = page.locator('header [data-locale-dial]').first();
     await expect(faDial).toHaveAttribute('hreflang', 'en');
   });
+
+  test('replaces legacy switcher in mobile menu drawer with matching circular parity', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'Mobile drawer menu trigger is shown below md breakpoint');
+    await openReadyPage(page, '/solstice/');
+
+    await page.locator('#menu-open-btn').click();
+    const drawer = page.locator('#nav-drawer');
+    await expect(drawer).toBeVisible();
+
+    const drawerThemeBtn = drawer.locator('.theme-toggle').first();
+    const drawerDial = drawer.locator('[data-locale-dial]').first();
+    await expect(drawerDial).toBeVisible();
+    await expect(drawerDial).toHaveAttribute('hreflang', 'fa');
+
+    const themeBox = await drawerThemeBtn.boundingBox();
+    const dialBox = await drawerDial.boundingBox();
+    expect(themeBox).not.toBeNull();
+    expect(dialBox).not.toBeNull();
+    expect(Math.abs((dialBox?.width ?? 0) - (themeBox?.width ?? 0))).toBeLessThanOrEqual(1);
+    expect(Math.abs((dialBox?.height ?? 0) - (themeBox?.height ?? 0))).toBeLessThanOrEqual(1);
+  });
 });
 
 for (const routePath of ['/solstice/', '/solstice/fa/'] as const) {

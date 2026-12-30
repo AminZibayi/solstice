@@ -6,13 +6,25 @@ interface Props {
   currentLocale: Locale;
   targetLocale: Locale;
   ariaLabel: string;
+  variant?: 'header' | 'drawer';
   class?: string;
 }
 
-const { href, currentLocale, targetLocale, ariaLabel, class: className = '' } = Astro.props;
+const {
+  href,
+  currentLocale,
+  targetLocale,
+  ariaLabel,
+  variant = 'header',
+  class: className = '',
+} = Astro.props;
 
 const enActive = targetLocale === 'en';
 const faActive = targetLocale === 'fa';
+const variantClasses =
+  variant === 'drawer'
+    ? 'w-10 h-10 sm:w-11 sm:h-11 border-[var(--c-on-plum)]/25 bg-[var(--c-plum)]/70 backdrop-blur-sm text-[var(--c-on-plum)] hover:bg-[var(--c-on-plum)]/15'
+    : 'corner-btn w-10 h-10';
 ---
 
 <a
@@ -24,7 +36,8 @@ const faActive = targetLocale === 'fa';
   data-current-locale={currentLocale}
   data-target-locale={targetLocale}
   class:list={[
-    'corner-btn locale-subdial inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-full border transition-colors duration-200 cursor-pointer',
+    'locale-subdial inline-flex items-center justify-center shrink-0 rounded-full border transition-colors duration-200 cursor-pointer',
+    variantClasses,
     className,
   ]}
 >
