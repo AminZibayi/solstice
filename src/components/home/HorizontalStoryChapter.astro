@@ -268,7 +268,7 @@ const petals = [
         muted
         playsinline
         preload="none"
-        class="story-flower story-flower--left story-flower--a w-[clamp(140px,19vw,265px)] h-auto object-contain"
+        class="story-flower story-flower--left story-flower--a w-[clamp(172px,22vw,265px)] h-auto object-contain"
       >
         <source src={withBase('/era-assets/flowers/bougainvillea-01.webm')} type="video/webm">
       </video>
@@ -281,7 +281,7 @@ const petals = [
         muted
         playsinline
         preload="none"
-        class="story-flower story-flower--left story-flower--b w-[clamp(145px,21vw,285px)] h-auto object-contain"
+        class="story-flower story-flower--left story-flower--b w-[clamp(176px,23vw,285px)] h-auto object-contain"
       >
         <source src={withBase('/era-assets/flowers/bougainvillea-04.webm')} type="video/webm">
       </video>
@@ -604,15 +604,26 @@ const petals = [
 }
 .story-flower {
   position: absolute;
-  top: -18px;
+  top: -8px;
   will-change: opacity, transform;
   transition: opacity 650ms cubic-bezier(0.25, 1, 0.5, 1);
 }
 .story-flower--left {
-  left: -26px;
+  left: -14px;
 }
 .story-flower--right {
-  right: -26px;
+  right: -14px;
+}
+@media (min-width: 640px) {
+  .story-flower {
+    top: -18px;
+  }
+  .story-flower--left {
+    left: -26px;
+  }
+  .story-flower--right {
+    right: -26px;
+  }
 }
 @media (min-width: 1024px) {
   .story-flower--left {
