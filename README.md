@@ -18,6 +18,44 @@ npm run preview   # Preview production build
 
 ---
 
+## Branch Review with sidebranch
+
+[sidebranch](https://sidebranch.dev/) previews other branches in isolated git worktrees on their own dev servers, then compares them side by side or as blend/onion diffs without touching your current working tree. Project settings live in `.sidebranch.json`.
+
+### Setup
+
+1. Install the [sidebranch browser extension](https://chromewebstore.google.com/detail/sidebranch/ljgndbomggclpkejggdhocihphhhdhig) in Chrome or Edge (or serve the widget yourself in dev-only markup with `<script src="http://localhost:49400/widget.js" defer></script>`).
+2. Start the daemon from the repository root:
+
+   ```bash
+   pnpm dlx sidebranch start
+   ```
+
+3. Open the compare view at <http://localhost:49400/shell>, or open your own dev server on `localhost` and use the bottom-right pill to pick a branch for pane A or B.
+
+The first time a pane loads a branch, sidebranch runs `pnpm install` inside that pane's worktree; later switches reuse it until the lockfile changes.
+
+### Configuration notes
+
+`.sidebranch.json` is written around how sidebranch spawns child processes:
+
+- Astro ignores `PORT`, so `dev` runs `astro.mjs` directly with `--port {port} --host 127.0.0.1`, giving each pane its own port.
+- sidebranch spawns commands without a shell, so on Windows `pnpm` / `pnpm.cmd` cannot be launched directly. `install` uses Node's `spawnSync` with `shell: true` to run `pnpm install`, which works on Windows, macOS, and Linux.
+- Keep `"ready": { "path": "/" }` unless the app needs another route to report readiness.
+
+### Commands
+
+```bash
+pnpm dlx sidebranch start     # daemon + compare view at http://127.0.0.1:49400
+pnpm dlx sidebranch doctor    # check config, environment, and daemon status
+pnpm dlx sidebranch stop      # stop daemon and pane dev servers
+pnpm dlx sidebranch clean     # remove pane worktrees (stored in ~/.sidebranch)
+```
+
+Panes live outside the repo under `~/.sidebranch/`. Git cannot check out a branch in a pane while it is already checked out in your main working tree, so keep your current branch on your normal dev server and use the panes for the branches you want to compare it with.
+
+---
+
 ## White-Label Rebranding Guide
 
 ### 1. Rebrand via Sveltia CMS (`/admin/`)
