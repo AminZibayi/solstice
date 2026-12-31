@@ -32,39 +32,20 @@ const { locale, brandName, subtitle, skipLabel, enabled = true } = Astro.props;
       <defs>
         <mask id="solstice-arch-mask">
           <rect width="1200" height="680" fill="white" />
-          <rect
-            data-portal-cutout
-            x="456"
-            y="720"
-            width="288"
-            height="1400"
-            rx="144"
-            ry="144"
-            fill="black"
-          />
+          <path data-portal-cutout d="M456 2120V864a144 144 0 0 1 288 0V2120Z" fill="black" />
         </mask>
       </defs>
       <rect width="1200" height="680" fill="#240a19" mask="url(#solstice-arch-mask)" />
-      <rect
+      <path
         data-petal-ring="1"
-        x="448"
-        y="712"
-        width="304"
-        height="1420"
-        rx="152"
-        ry="152"
+        d="M448 2120V864a152 152 0 0 1 304 0V2120"
         fill="none"
         stroke="rgba(248, 187, 203, 0.42)"
         stroke-width="1.2"
       />
-      <rect
+      <path
         data-petal-ring="2"
-        x="430"
-        y="700"
-        width="340"
-        height="1444"
-        rx="170"
-        ry="170"
+        d="M430 2120V870a170 170 0 0 1 340 0V2120"
         fill="none"
         stroke="rgba(248, 187, 203, 0.2)"
         stroke-width="1"

@@ -1133,6 +1133,74 @@ test('preloader blooms, completes within 4500ms, and unlocks scroll on first vis
   expect(scrollY).toBeGreaterThan(0);
 });
 
+test('preloader portal widens monotonically without bottom corner crescents', async ({ page }) => {
+  await page.addInitScript(() => {
+    const samples: Array<{
+      xL: number;
+      xR: number;
+      bottomY: number;
+      springY: number;
+      r: number;
+    }> = [];
+    (window as unknown as Record<string, unknown>).__portalSamples = samples;
+
+    const parseArch = (d: string | null) => {
+      if (!d) return null;
+      const m = d.match(
+        /^M(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)V(-?\d+(?:\.\d+)?)a(\d+(?:\.\d+)?)\s+\d+(?:\.\d+)?\s+0\s+0\s+1\s+(\d+(?:\.\d+)?)/,
+      );
+      if (!m) return null;
+      const xL = Number(m[1]);
+      const bottomY = Number(m[2]);
+      const springY = Number(m[3]);
+      const r = Number(m[4]);
+      const w = Number(m[5]);
+      return { xL, xR: xL + w, bottomY, springY, r };
+    };
+
+    const tick = () => {
+      const cutout = document.querySelector('[data-portal-cutout]');
+      if (cutout) {
+        const parsed = parseArch(cutout.getAttribute('d'));
+        if (parsed) samples.push(parsed);
+        requestAnimationFrame(tick);
+      }
+    };
+    requestAnimationFrame(tick);
+  });
+
+  await page.goto('/solstice/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !document.getElementById('solstice-preloader'), undefined, {
+    timeout: 4500,
+  });
+
+  const samples = await page.evaluate(
+    () =>
+      (
+        window as unknown as Record<
+          string,
+          Array<{
+            xL: number;
+            xR: number;
+            bottomY: number;
+            springY: number;
+            r: number;
+          }>
+        >
+      ).__portalSamples ?? [],
+  );
+
+  expect(samples.length).toBeGreaterThan(5);
+  for (let i = 1; i < samples.length; i++) {
+    expect(samples[i].xL).toBeLessThanOrEqual(samples[i - 1].xL + 0.01);
+    expect(samples[i].xR).toBeGreaterThanOrEqual(samples[i - 1].xR - 0.01);
+    expect(samples[i].bottomY).toBeGreaterThan(680);
+  }
+  const last = samples[samples.length - 1];
+  expect(last.xL).toBeLessThanOrEqual(0);
+  expect(last.xR).toBeGreaterThanOrEqual(1200);
+});
+
 test('preloader skip clears heroMedia inline transform and transformOrigin', async ({ page }) => {
   await page.goto('/solstice/', { waitUntil: 'domcontentloaded' });
   await page.keyboard.press('Escape');
