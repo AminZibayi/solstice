@@ -1691,3 +1691,109 @@ test('Obsidian Iwan hero CTA respects prefers-reduced-motion', async ({ browser 
     await context.close();
   }
 });
+
+test.describe('Contact page interactive MapLibre map', () => {
+  test('does not load MapLibre or PMTiles bundles on home route', async ({ page }) => {
+    const mapRequests: string[] = [];
+    page.on('request', (req) => {
+      const url = req.url().toLowerCase();
+      if (url.includes('maplibre') || url.includes('pmtiles')) {
+        mapRequests.push(req.url());
+      }
+    });
+
+    await openReadyPage(page, '/solstice/');
+    expect(mapRequests).toEqual([]);
+  });
+
+  for (const localeCase of [
+    {
+      path: '/solstice/contact/',
+      dir: 'ltr',
+      compass: 'N',
+      hasNeshan: false,
+      landmarkTwoText: '2',
+    },
+    {
+      path: '/solstice/fa/contact/',
+      dir: 'rtl',
+      compass: 'ش',
+      hasNeshan: true,
+      landmarkTwoText: '۲',
+    },
+  ] as const) {
+    test(`renders chrome, external map links, landmark coupling & WCAG 2.2 AA: ${localeCase.path}`, async ({
+      page,
+    }) => {
+      const pageErrors: string[] = [];
+      page.on('pageerror', (err) => pageErrors.push(err.message));
+
+      // Keep external tile traffic deterministic in headless/offline CI
+      await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
+
+      await openReadyPage(page, localeCase.path);
+
+      const section = page.locator('[data-map-section]');
+      const mapCard = section.locator('[data-studio-map]');
+      await section.scrollIntoViewIfNeeded();
+
+      await expect(page.locator('html')).toHaveAttribute('dir', localeCase.dir);
+      await expect(mapCard).toBeVisible();
+
+      // Compass glyph matches locale (N / ش) and controls are present
+      await expect(mapCard.locator('[data-map-compass]')).toContainText(localeCase.compass);
+      await expect(mapCard.locator('[data-map-zoom-in]')).toBeVisible();
+      await expect(mapCard.locator('[data-map-zoom-out]')).toBeVisible();
+      await expect(mapCard.locator('[data-map-recenter]')).toBeVisible();
+
+      // External map links: Google & Apple always; Neshan only on fa
+      await expect(mapCard.locator('a[href*="google.com/maps"]')).toBeVisible();
+      await expect(mapCard.locator('a[href*="maps.apple.com"]')).toBeVisible();
+      await expect(mapCard.locator('a[href*="neshan.org"]')).toHaveCount(
+        localeCase.hasNeshan ? 1 : 0,
+      );
+
+      // Clean degradation to fallback card when vector tiles cannot load
+      await expect
+        .poll(() => mapCard.getAttribute('data-map-state'), { timeout: 6000 })
+        .toBe('fallback');
+      await expect(mapCard.locator('[data-map-fallback]')).toBeVisible();
+
+      // Landmarks Ledger (1-4) couples cleanly with active pressed state
+      const landmarks = section.locator('[data-landmark-btn]');
+      await expect(landmarks).toHaveCount(4);
+      await expect(landmarks.nth(0)).toHaveAttribute('aria-pressed', 'true');
+      await expect(landmarks.nth(1)).toContainText(localeCase.landmarkTwoText);
+
+      await landmarks.nth(1).click();
+      await expect(landmarks.nth(0)).toHaveAttribute('aria-pressed', 'false');
+      await expect(landmarks.nth(1)).toHaveAttribute('aria-pressed', 'true');
+
+      // Zero horizontal overflow
+      const hasOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
+      expect(hasOverflow).toBe(false);
+
+      // Automated WCAG 2.2 AA scan in Dawn and Dusk
+      const dawnAxe = await new AxeBuilder({ page })
+        .include('[data-map-section]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .analyze();
+      expect(dawnAxe.violations).toEqual([]);
+
+      await page.evaluate(() => {
+        document.documentElement.dataset.theme = 'dusk';
+      });
+      await page.waitForTimeout(150);
+
+      const duskAxe = await new AxeBuilder({ page })
+        .include('[data-map-section]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .analyze();
+      expect(duskAxe.violations).toEqual([]);
+
+      expect(pageErrors).toEqual([]);
+    });
+  }
+});

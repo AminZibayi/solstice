@@ -27,6 +27,10 @@
     "lat": 35.792,
     "lng": 51.425
   },
+  "map": {
+    "tileSource": "openfreemap",
+    "pmtilesUrl": ""
+  },
   "license": {
     "en": "Grade 1 Architectural Practice · Tehran",
     "fa": "پایه یک معماری · سازمان نظام مهندسی تهران"
