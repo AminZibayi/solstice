@@ -33,7 +33,7 @@ const { locale, data } = Astro.props;
   data-surface="dark"
   data-disciplines
   data-arch-prev
-  class="relative z-10 arch-prev-sticky arch-prev-bleed bg-[#14050E] text-[#FAF9F4] min-h-[92svh] flex flex-col justify-between overflow-hidden pt-[clamp(7rem,11vh,8.5rem)]"
+  class="disc-section relative z-10 arch-prev-sticky bg-[#14050E] text-[#FAF9F4] overflow-hidden"
 >
   <!-- Full-bleed crossfading photography layers -->
   <div class="absolute inset-0 z-0" data-arch-prev-media>
@@ -70,19 +70,22 @@ const { locale, data } = Astro.props;
     ></div>
   </div>
 
+  <!-- Dedicated 100svh floating stage so content breathes freely while the arch-rise runway waits below the fold -->
   <div
-    class="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 flex-1 flex flex-col justify-between gap-12"
+    class="disc-stage relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:ps-12 lg:pe-14 flex flex-col"
   >
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+    <div
+      class="my-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start lg:items-center"
+    >
       <!-- Start: Active editorial quote, detail, metric & magnetic BOOK A CALL arc -->
-      <div class="lg:col-span-6 space-y-6 order-2 lg:order-1">
+      <div class="disc-left lg:col-span-6 order-2 lg:order-1">
         <p
           class="text-[11px] uppercase tracking-[0.24em] text-[var(--c-blush)] rtl:tracking-normal rtl:normal-case"
         >
           {data.eyebrow}
         </p>
 
-        <div class="relative min-h-[210px]">
+        <div class="disc-panel-wrap relative">
           {data.items.map((item, idx) => (
             <div
               role="tabpanel"
@@ -90,16 +93,12 @@ const { locale, data } = Astro.props;
               aria-labelledby={`disc-tab-${item.id}`}
               data-disc-panel={item.id}
               hidden={idx !== 0}
-              class="space-y-5"
+              class="disc-panel"
             >
-              <p class="font-display text-3xl sm:text-4xl lg:text-[2.8rem] leading-[1.14] text-[#FAF9F4] rtl:leading-[1.42]">
-                “{item.quote}”
-              </p>
-              <p class="max-w-lg text-sm sm:text-base text-[#FAF9F4]/85 leading-relaxed">
-                {item.detail}
-              </p>
-              <div class="flex items-baseline gap-4 pt-3 border-t border-[#FAF9F4]/18">
-                <span class="font-condensed-serif text-4xl sm:text-5xl text-[var(--c-blush)] tabular-nums">
+              <p class="disc-quote font-display text-[#FAF9F4]">“{item.quote}”</p>
+              <p class="disc-detail max-w-lg text-[#FAF9F4]/85 leading-relaxed">{item.detail}</p>
+              <div class="disc-metric-row flex items-baseline gap-4 border-t border-[#FAF9F4]/18">
+                <span class="disc-metric-value font-condensed-serif text-[var(--c-blush)] tabular-nums">
                   {item.metricValue}
                 </span>
                 <span class="text-xs uppercase tracking-[0.18em] text-[#FAF9F4]/75 rtl:tracking-normal rtl:normal-case">
@@ -110,12 +109,12 @@ const { locale, data } = Astro.props;
           ))}
         </div>
 
-        <div class="pt-4">
+        <div class="disc-cta-wrap">
           <button
             type="button"
             data-open-inquiry
             data-arc-cta
-            class="btn-circle-arc relative inline-flex flex-col items-center justify-center w-32 h-32 sm:w-36 sm:h-36 rounded-full text-[#FAF9F4] cursor-pointer group"
+            class="disc-arc-cta btn-circle-arc relative inline-flex flex-col items-center justify-center rounded-full text-[#FAF9F4] cursor-pointer group shrink-0"
           >
             <svg
               viewBox="0 0 160 160"
@@ -158,7 +157,7 @@ const { locale, data } = Astro.props;
       <div
         role="tablist"
         aria-label={data.eyebrow}
-        class="lg:col-span-6 order-1 lg:order-2 flex flex-col items-start lg:items-end gap-1 sm:gap-2"
+        class="lg:col-span-6 order-1 lg:order-2 flex flex-col items-start lg:items-end gap-0.5 sm:gap-1.5"
       >
         {data.items.map((item, idx) => (
           <button
@@ -169,7 +168,7 @@ const { locale, data } = Astro.props;
             aria-selected={idx === 0 ? 'true' : 'false'}
             data-disc-tab={item.id}
             tabindex={idx === 0 ? '0' : '-1'}
-            class="disc-tab font-condensed-serif text-[clamp(2.2rem,5.2vw,4.8rem)] leading-[0.95] text-start lg:text-end py-1.5 transition-all cursor-pointer rtl:leading-[1.28]"
+            class="disc-tab font-condensed-serif text-start lg:text-end transition-all cursor-pointer"
           >
             {item.title}
           </button>
@@ -223,6 +222,84 @@ const { locale, data } = Astro.props;
 </section>
 
 <style>
+/* Full-screen stage + arch-curtain runway below the fold so #chapter-materiality rises only after scrolling past */
+.disc-section {
+  min-height: calc(100svh + var(--arch-rise));
+  padding-bottom: calc(clamp(4.5rem, 7vh, 6.5rem) + var(--arch-rise));
+}
+.disc-stage {
+  padding-top: clamp(6.75rem, 12.5svh, 8.5rem);
+}
+@media (min-width: 1024px) {
+  .disc-section {
+    min-height: calc(114svh + var(--arch-rise));
+    padding-bottom: calc(14svh + var(--arch-rise));
+  }
+  .disc-stage {
+    min-height: 100svh;
+    padding-top: clamp(6.75rem, 12.5svh, 8rem);
+    padding-bottom: clamp(1rem, 3svh, 2.5rem);
+  }
+}
+
+.disc-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.disc-panel-wrap {
+  min-height: 210px;
+}
+.disc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.disc-panel[hidden] {
+  display: none;
+}
+.disc-quote {
+  font-size: 1.875rem;
+  line-height: 1.14;
+}
+@media (min-width: 640px) {
+  .disc-quote {
+    font-size: 2.25rem;
+  }
+}
+.disc-detail {
+  font-size: 0.875rem;
+}
+@media (min-width: 640px) {
+  .disc-detail {
+    font-size: 1rem;
+  }
+}
+.disc-metric-row {
+  padding-top: 0.75rem;
+}
+.disc-metric-value {
+  font-size: 2.25rem;
+  line-height: 1;
+}
+@media (min-width: 640px) {
+  .disc-metric-value {
+    font-size: 3rem;
+  }
+}
+.disc-cta-wrap {
+  padding-top: 0.75rem;
+}
+.disc-arc-cta {
+  width: 8rem;
+  height: 8rem;
+}
+@media (min-width: 640px) {
+  .disc-arc-cta {
+    width: 9rem;
+    height: 9rem;
+  }
+}
 .disc-bg {
   opacity: 0;
 }
@@ -231,13 +308,68 @@ const { locale, data } = Astro.props;
 }
 .disc-tab {
   color: rgba(250, 249, 244, 0.72);
-  line-height: 1.08;
+  font-size: clamp(2.2rem, 5.2vw, 4.8rem);
+  line-height: 1.06;
+  padding-block: 0.375rem;
 }
 .disc-tab:hover {
   color: rgba(250, 249, 244, 0.96);
 }
 .disc-tab[aria-selected="true"] {
   color: #f8bbcb;
+}
+
+/* Continuous fluid 2-column stage on lg+ (>= 1024px): monumental at 1440x900 & 1440x700, smoothly proportional on every laptop DPR/aspect ratio without cliff jumps */
+@media (min-width: 1024px) {
+  .disc-left {
+    gap: clamp(0.6rem, 1.85svh, 1.5rem);
+  }
+  .disc-panel-wrap {
+    min-height: 0;
+  }
+  .disc-panel {
+    gap: clamp(0.5rem, 1.55svh, 1.25rem);
+  }
+  .disc-quote {
+    font-size: clamp(1.45rem, min(3.15vw, 5.2svh), 2.8rem);
+  }
+  .disc-detail {
+    font-size: clamp(0.8125rem, 2.05svh, 1rem);
+  }
+  .disc-metric-row {
+    padding-top: clamp(0.35rem, 1svh, 0.75rem);
+  }
+  .disc-metric-value {
+    font-size: clamp(1.85rem, 5.4svh, 3rem);
+  }
+  .disc-cta-wrap {
+    padding-top: clamp(0.15rem, 0.9svh, 0.75rem);
+  }
+  .disc-arc-cta {
+    width: clamp(6.75rem, 19.5svh, 9rem);
+    height: clamp(6.75rem, 19.5svh, 9rem);
+  }
+  .disc-tab {
+    font-size: clamp(1.85rem, min(5.2vw, 9.8svh), 4.8rem);
+    padding-block: clamp(0.15rem, 0.5svh, 0.375rem);
+  }
+}
+
+/* RTL line-height & fluid height balance placed last to satisfy CSS specificity ordering */
+:global(:root[dir="rtl"]) .disc-quote {
+  line-height: 1.4;
+}
+:global(:root[dir="rtl"]) .disc-tab {
+  line-height: 1.28;
+}
+@media (min-width: 1024px) {
+  :global(:root[dir="rtl"]) .disc-quote {
+    font-size: clamp(1.35rem, min(2.9vw, 4.4svh), 2.6rem);
+    line-height: 1.38;
+  }
+  :global(:root[dir="rtl"]) .disc-tab {
+    font-size: clamp(1.7rem, min(4.8vw, 8.2svh), 4.4rem);
+  }
 }
 .arc-ring {
   opacity: 0;

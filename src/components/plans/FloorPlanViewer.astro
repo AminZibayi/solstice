@@ -99,7 +99,7 @@ const hintSelectLabel = locale === 'fa' ? 'پین‌های روی نقشه' : 'D
                   </div>
 
                   <div class="flex flex-wrap items-center gap-2">
-                    <fieldset class="m-0 inline-flex items-center rounded-full border border-line bg-canvas p-1">
+                    <fieldset class="m-0 inline-flex max-w-full flex-wrap items-center justify-center rounded-3xl sm:rounded-full border border-line bg-canvas p-1">
                       <legend class="sr-only">
                         {locale === 'fa' ? 'کنترل بزرگ‌نمایی' : 'Zoom controls'}
                       </legend>
@@ -107,7 +107,7 @@ const hintSelectLabel = locale === 'fa' ? 'پین‌های روی نقشه' : 'D
                         type="button"
                         data-zoom-out
                         aria-label={ui.floorPlans.zoomOut}
-                        class="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface disabled:opacity-40"
+                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface disabled:opacity-40"
                       >
                         <svg
                           viewBox="0 0 24 24"
@@ -122,7 +122,7 @@ const hintSelectLabel = locale === 'fa' ? 'پین‌های روی نقشه' : 'D
                       </button>
                       <span
                         data-zoom-readout
-                        class="min-w-[5rem] text-center text-xs font-medium text-ink tabular-nums"
+                        class="min-w-[4.5rem] whitespace-nowrap px-1 text-center text-xs font-medium text-ink tabular-nums"
                         aria-live="polite"
                       >
                         {locale === 'fa' ? 'بزرگ‌نمایی' : 'Zoom'} {formatNumber(100, locale)}%
@@ -131,7 +131,7 @@ const hintSelectLabel = locale === 'fa' ? 'پین‌های روی نقشه' : 'D
                         type="button"
                         data-zoom-in
                         aria-label={ui.floorPlans.zoomIn}
-                        class="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface disabled:opacity-40"
+                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface disabled:opacity-40"
                       >
                         <svg
                           viewBox="0 0 24 24"
@@ -148,7 +148,7 @@ const hintSelectLabel = locale === 'fa' ? 'پین‌های روی نقشه' : 'D
                         type="button"
                         data-zoom-reset
                         aria-label={ui.floorPlans.resetZoom}
-                        class="inline-flex h-10 items-center justify-center rounded-full px-3 text-xs font-medium text-ink transition-colors hover:bg-surface"
+                        class="inline-flex min-h-[40px] shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2.5 sm:px-3 text-xs font-medium text-ink transition-colors hover:bg-surface"
                       >
                         {ui.floorPlans.resetZoom}
                       </button>
@@ -157,14 +157,14 @@ const hintSelectLabel = locale === 'fa' ? 'پین‌های روی نقشه' : 'D
                     <a
                       href={withBase(plan.svgPath)}
                       download
-                      class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-plum bg-plum px-4 text-xs font-medium text-on-plum transition-opacity hover:opacity-90"
+                      class="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-plum bg-plum px-4 text-xs font-medium text-on-plum transition-opacity hover:opacity-90"
                     >
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
                         stroke-width="1.6"
-                        class="h-4 w-4"
+                        class="h-4 w-4 shrink-0"
                         aria-hidden="true"
                       >
                         <path
