@@ -325,6 +325,33 @@ const labelPin = isFa ? 'استودیو سولستیس' : 'SOLSTICE STUDIO';
             mapConfig={site.map}
             theme={{ dawn: theme.dawn, dusk: theme.dusk }}
           />
+          <p data-map-caption class="mt-2 text-end text-[11px] leading-normal text-muted">
+            {isFa ? 'نقشه: ' : ''}©{' '}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              class="underline decoration-line underline-offset-2 transition-colors hover:text-ink hover:decoration-ink"
+            >
+              OpenStreetMap
+            </a>
+            {usesOpenFreeMap && (
+              <>
+                {' '}
+                ·{' '}
+                <a
+                  href="https://openfreemap.org"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  class="underline decoration-line underline-offset-2 transition-colors hover:text-ink hover:decoration-ink"
+                >
+                  OpenFreeMap
+                </a>
+              </>
+            )}
+          </p>
         </div>
       </div>
 
@@ -339,62 +366,6 @@ const labelPin = isFa ? 'استودیو سولستیس' : 'SOLSTICE STUDIO';
         <div id="terms">
           <h3 class="font-medium text-ink">{labelTerms}</h3>
           <p class="mt-1.5">{pageData.legalSections.terms}</p>
-          <p class="mt-2 text-xs text-muted">
-            {isFa ? (
-              <>
-                داده‌های نقشه:{' '}
-                <a
-                  href="https://www.openstreetmap.org/copyright"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="underline decoration-line underline-offset-2 transition-colors hover:text-ink hover:decoration-ink"
-                >
-                  OpenStreetMap
-                </a>
-                {usesOpenFreeMap && (
-                  <>
-                    {' '}
-                    · میزبانی:{' '}
-                    <a
-                      href="https://openfreemap.org"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="underline decoration-line underline-offset-2 transition-colors hover:text-ink hover:decoration-ink"
-                    >
-                      OpenFreeMap
-                    </a>
-                  </>
-                )}
-              </>
-            ) : (
-              <>
-                Map data ©{' '}
-                <a
-                  href="https://www.openstreetmap.org/copyright"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="underline decoration-line underline-offset-2 transition-colors hover:text-ink hover:decoration-ink"
-                >
-                  OpenStreetMap
-                </a>{' '}
-                contributors
-                {usesOpenFreeMap && (
-                  <>
-                    , tiles via{' '}
-                    <a
-                      href="https://openfreemap.org"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="underline decoration-line underline-offset-2 transition-colors hover:text-ink hover:decoration-ink"
-                    >
-                      OpenFreeMap
-                    </a>
-                  </>
-                )}
-                .
-              </>
-            )}
-          </p>
         </div>
       </div>
     </div>

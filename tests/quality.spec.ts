@@ -1766,9 +1766,12 @@ test.describe('Contact page interactive MapLibre map', () => {
       await expect(mapCard.locator('[data-map-zoom-out]')).toBeVisible();
       await expect(mapCard.locator('[data-map-recenter]')).toBeVisible();
 
-      // Corner attribution pill is hidden on the map canvas; single credit lives in #terms
+      // Attribution pill stays off the map canvas and #terms; short caption sits under the frame
       await expect(mapCard.locator('a[href*="openstreetmap.org/copyright"]')).toHaveCount(0);
-      await expect(section.locator('#terms a[href*="openstreetmap.org/copyright"]')).toHaveCount(1);
+      await expect(section.locator('#terms a[href*="openstreetmap.org/copyright"]')).toHaveCount(0);
+      await expect(
+        section.locator('[data-map-caption] a[href*="openstreetmap.org/copyright"]'),
+      ).toHaveCount(1);
 
       // Single OS-smart Get Directions link: geo: on Android (mobile-chromium), Google Maps on desktop
       const directionsLink = atelierCard.locator('[data-directions-link]');
