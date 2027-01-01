@@ -1,6 +1,7 @@
 import type {
   DataDrivenPropertyValueSpecification,
   ExpressionSpecification,
+  FilterSpecification,
   LayerSpecification,
   StyleSpecification,
 } from 'maplibre-gl';
@@ -26,6 +27,7 @@ export interface ThemePalette {
 export interface MapSourceConfig {
   tileSource: MapTileSource;
   pmtilesUrl?: string;
+  glyphsUrl?: string;
   attribution?: string;
 }
 
@@ -41,6 +43,13 @@ export interface ExternalMapLink {
   id: 'google' | 'apple' | 'neshan';
   label: string;
   href: string;
+}
+
+export interface SmartDirectionsLinks {
+  google: string;
+  apple: string;
+  geo: string;
+  neshan: string;
 }
 
 interface Rgb {
@@ -152,15 +161,9 @@ export function buildGraticuleGeoJson(lat: number, lng: number): GraticuleFeatur
 
 function localizedNameExpression(locale: Locale): ExpressionSpecification {
   if (locale === 'fa') {
-    return ['coalesce', ['get', 'name:fa'], ['get', 'name_fa'], ['get', 'name']];
+    return ['coalesce', ['get', 'name:fa'], ['get', 'name_fa'], ['get', 'name'], ''];
   }
-  return [
-    'coalesce',
-    ['get', 'name:en'],
-    ['get', 'name_en'],
-    ['get', 'name:latin'],
-    ['get', 'name'],
-  ];
+  return ['coalesce', ['get', 'name:en'], ['get', 'name:latin'], ''];
 }
 
 /**
@@ -174,6 +177,12 @@ export function buildSolsticeMapStyle(options: StudioMapStyleOptions): StyleSpec
   const isDusk = themeMode === 'dusk';
   const isFa = locale === 'fa';
   const nameExpr = localizedNameExpression(locale);
+  const glyphsUrl = source.glyphsUrl?.trim() || OPENFREEMAP_GLYPHS_URL;
+  const labelFilter = (base?: ExpressionSpecification): FilterSpecification => {
+    if (isFa) return base ?? true;
+    const hasLatinName: ExpressionSpecification = ['!=', nameExpr, ''];
+    return base ? ['all', base, hasLatinName] : hasLatinName;
+  };
 
   // Derived architectural ink/paper tones computed directly from theme.json
   const landBg = palette.surface;
@@ -544,11 +553,11 @@ export function buildSolsticeMapStyle(options: StudioMapStyleOptions): StyleSpec
       source: 'openmaptiles',
       'source-layer': 'transportation_name',
       minzoom: 13.2,
-      filter: [
+      filter: labelFilter([
         'in',
         ['get', 'class'],
         ['literal', ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor']],
-      ],
+      ]),
       layout: {
         'symbol-placement': 'line',
         'symbol-spacing': 320,
@@ -575,6 +584,7 @@ export function buildSolsticeMapStyle(options: StudioMapStyleOptions): StyleSpec
       source: 'openmaptiles',
       'source-layer': 'water_name',
       minzoom: 11,
+      ...(isFa ? {} : { filter: labelFilter() }),
       layout: {
         'text-field': nameExpr,
         'text-font': ['Noto Sans Italic'],
@@ -597,7 +607,11 @@ export function buildSolsticeMapStyle(options: StudioMapStyleOptions): StyleSpec
       'source-layer': 'place',
       minzoom: 12,
       maxzoom: 16.5,
-      filter: ['in', ['get', 'class'], ['literal', ['neighbourhood', 'quarter', 'suburb']]],
+      filter: labelFilter([
+        'in',
+        ['get', 'class'],
+        ['literal', ['neighbourhood', 'quarter', 'suburb']],
+      ]),
       layout: {
         'text-field': nameExpr,
         'text-font': ['Noto Sans Bold'],
@@ -620,7 +634,7 @@ export function buildSolsticeMapStyle(options: StudioMapStyleOptions): StyleSpec
       'source-layer': 'place',
       minzoom: 5,
       maxzoom: 14,
-      filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]],
+      filter: labelFilter(['in', ['get', 'class'], ['literal', ['city', 'town']]]),
       layout: {
         'text-field': nameExpr,
         'text-font': ['Noto Sans Bold'],
@@ -641,7 +655,7 @@ export function buildSolsticeMapStyle(options: StudioMapStyleOptions): StyleSpec
   return {
     version: 8,
     name: `Solstice Architectural (${themeMode})`,
-    glyphs: OPENFREEMAP_GLYPHS_URL,
+    glyphs: glyphsUrl,
     sources: {
       openmaptiles: {
         type: 'vector',
@@ -656,27 +670,43 @@ export function buildSolsticeMapStyle(options: StudioMapStyleOptions): StyleSpec
   };
 }
 
+export function buildSmartDirectionsLinks(params: {
+  lat: number;
+  lng: number;
+  label: string;
+}): SmartDirectionsLinks {
+  const { lat, lng, label } = params;
+  const latStr = lat.toFixed(6);
+  const lngStr = lng.toFixed(6);
+  const encodedLabel = encodeURIComponent(label);
+
+  return {
+    google: `https://www.google.com/maps/search/?api=1&query=${latStr},${lngStr}`,
+    apple: `https://maps.apple.com/?ll=${latStr},${lngStr}&q=${encodedLabel}`,
+    geo: `geo:${latStr},${lngStr}?q=${latStr},${lngStr}(${encodedLabel})`,
+    neshan: `https://neshan.org/maps/share/${latStr},${lngStr}`,
+  };
+}
+
 export function buildExternalMapLinks(params: {
   lat: number;
   lng: number;
   label: string;
   locale: Locale;
 }): ExternalMapLink[] {
-  const { lat, lng, label, locale } = params;
-  const latStr = lat.toFixed(6);
-  const lngStr = lng.toFixed(6);
-  const encodedLabel = encodeURIComponent(label);
+  const { locale } = params;
+  const urls = buildSmartDirectionsLinks(params);
 
   const links: ExternalMapLink[] = [
     {
       id: 'google',
       label: locale === 'fa' ? 'گوگل‌مپ' : 'Google Maps',
-      href: `https://www.google.com/maps/search/?api=1&query=${latStr},${lngStr}`,
+      href: urls.google,
     },
     {
       id: 'apple',
       label: locale === 'fa' ? 'اپل‌مپ' : 'Apple Maps',
-      href: `https://maps.apple.com/?ll=${latStr},${lngStr}&q=${encodedLabel}`,
+      href: urls.apple,
     },
   ];
 
@@ -684,7 +714,7 @@ export function buildExternalMapLinks(params: {
     links.push({
       id: 'neshan',
       label: 'نشان',
-      href: `https://neshan.org/maps/share/${latStr},${lngStr}`,
+      href: urls.neshan,
     });
   }
 

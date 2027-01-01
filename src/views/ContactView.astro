@@ -1,9 +1,9 @@
 ---
 import { getEntry } from 'astro:content';
 import InquiryForm from '@/components/chrome/InquiryForm.astro';
-import StudioMap, { type StudioMapLandmark } from '@/components/contact/StudioMap.astro';
+import StudioMap from '@/components/contact/StudioMap.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { formatNumber, type Locale, localizePath, withBase } from '@/lib/i18n';
+import { type Locale, localizePath, withBase } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -29,7 +29,6 @@ const pageData = pageEntry.data as unknown as {
   subtitle: string;
   scriptAccent?: string;
   studioHours: { days: string; hours: string }[];
-  mapLandmarks: StudioMapLandmark[];
   whatsappCta: { label: string; note: string };
   legalSections: { privacy: string; terms: string };
 };
@@ -93,11 +92,6 @@ const labelSocials = locale === 'fa' ? 'شبکه‌های اجتماعی' : 'Fol
 const labelPrivacy = locale === 'fa' ? 'حریم خصوصی' : 'Privacy Policy';
 const labelTerms = locale === 'fa' ? 'شرایط استفاده' : 'Terms of Practice';
 const labelPin = locale === 'fa' ? 'استودیو سولستیس' : 'SOLSTICE STUDIO';
-const labelLandmarksTitle = locale === 'fa' ? 'نشانه‌های پیرامون' : 'Nearby Landmarks';
-const labelLandmarksHint =
-  locale === 'fa'
-    ? 'برای هدایت نقشه، یکی از نشانه‌ها را انتخاب کنید.'
-    : 'Select a landmark to glide the map to its coordinates.';
 ---
 
 <BaseLayout
@@ -317,9 +311,9 @@ const labelLandmarksHint =
         </p>
       </div>
 
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
-        <!-- MapLibre GL JS Architectural Vector Map -->
-        <div class="lg:col-span-8">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Full-Width 12-Column Architectural Vector Map (Study I) -->
+        <div class="lg:col-span-12">
           <StudioMap
             locale={locale}
             mapTitle={labelMapTitle}
@@ -328,68 +322,7 @@ const labelLandmarksHint =
             coordinates={site.coordinates}
             mapConfig={site.map}
             theme={{ dawn: theme.dawn, dusk: theme.dusk }}
-            landmarks={pageData.mapLandmarks}
           />
-        </div>
-
-        <!-- Coupled Landmarks Ledger (1-4) -->
-        <div class="flex flex-col border border-line bg-surface p-6 lg:col-span-4">
-          <div class="mb-4 border-b border-line pb-3 text-start">
-            <h3 class="font-display text-xl text-ink">{labelLandmarksTitle}</h3>
-            <p class="mt-1 text-xs text-muted">{labelLandmarksHint}</p>
-          </div>
-          <ol class="flex flex-1 flex-col divide-y divide-line">
-            {pageData.mapLandmarks.map((mark, idx) => {
-              const hasCoords = typeof mark.lat === 'number' && typeof mark.lng === 'number';
-              return (
-                <li class="py-2 first:pt-0 last:pb-0">
-                  {hasCoords ? (
-                    <button
-                      type="button"
-                      data-landmark-btn
-                      data-landmark-index={String(idx)}
-                      aria-pressed={idx === 0 ? 'true' : 'false'}
-                      class="landmark-row group flex min-h-[56px] w-full items-start gap-3.5 rounded-sm px-2.5 py-2.5 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                    >
-                      <span class="landmark-badge inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-soft font-display text-sm text-ink tabular-nums transition-colors">
-                        {formatNumber(idx + 1, locale)}
-                      </span>
-                      <span class="min-w-0 flex-1">
-                        <span class="block font-medium text-ink">{mark.label}</span>
-                        <span class="mt-0.5 block text-sm text-muted">{mark.note}</span>
-                      </span>
-                      <svg
-                        viewBox="0 0 16 16"
-                        width="14"
-                        height="14"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        class="mt-2 shrink-0 text-muted opacity-0 transition-opacity group-hover:opacity-100 group-aria-pressed:opacity-100 rtl:rotate-180"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M3 8h10M9 4l4 4-4 4"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
-                    </button>
-                  ) : (
-                    <div class="flex items-start gap-3.5 px-2.5 py-2.5 text-start">
-                      <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-soft font-display text-sm text-ink tabular-nums">
-                        {formatNumber(idx + 1, locale)}
-                      </span>
-                      <div>
-                        <p class="font-medium text-ink">{mark.label}</p>
-                        <p class="mt-0.5 text-sm text-muted">{mark.note}</p>
-                      </div>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
         </div>
       </div>
 
@@ -416,27 +349,5 @@ const labelLandmarksHint =
 }
 :global(:root[data-theme="dusk"]) .themed-accent {
   color: var(--c-blush);
-}
-
-.landmark-row:hover {
-  background-color: color-mix(in srgb, var(--c-sky-soft) 55%, transparent);
-}
-
-.landmark-row[aria-pressed="true"] {
-  background-color: color-mix(in srgb, var(--c-sky-soft) 72%, transparent);
-}
-
-.landmark-row[aria-pressed="true"] .landmark-badge {
-  background-color: var(--c-plum);
-  color: var(--c-on-plum);
-}
-
-:global(:root[data-theme="dusk"]) .landmark-row[aria-pressed="true"] {
-  background-color: color-mix(in srgb, var(--c-blush) 14%, transparent);
-}
-
-:global(:root[data-theme="dusk"]) .landmark-row[aria-pressed="true"] .landmark-badge {
-  background-color: var(--c-blush);
-  color: #14050e;
 }
 </style>

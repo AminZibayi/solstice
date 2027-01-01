@@ -41,8 +41,15 @@ const siteSettings = defineCollection({
       .object({
         tileSource: z.enum(['openfreemap', 'pmtiles']).default('openfreemap'),
         pmtilesUrl: z.string().optional(),
+        glyphsUrl: z.string().optional(),
         defaultZoom: z.number().min(2).max(20).optional(),
-        bounds: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(),
+        bounds: z.preprocess(
+          (val) =>
+            val === null || val === '' || (Array.isArray(val) && val.length === 0)
+              ? undefined
+              : val,
+          z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(),
+        ),
       })
       .optional(),
     license: localizedString,

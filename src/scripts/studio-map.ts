@@ -2,22 +2,13 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import * as maplibregl from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type { Protocol as PmtilesProtocol } from 'pmtiles';
-import { formatNumber, type Locale } from '@/lib/i18n';
+import type { Locale } from '@/lib/i18n';
 import {
   buildSolsticeMapStyle,
   type MapThemeMode,
   type MapTileSource,
   type ThemePalette,
 } from '@/lib/map-style';
-
-export interface LandmarkPoint {
-  index: number;
-  label: string;
-  note: string;
-  lat?: number;
-  lng?: number;
-  zoom?: number;
-}
 
 export interface StudioMapConfig {
   locale: Locale;
@@ -27,6 +18,7 @@ export interface StudioMapConfig {
   bounds?: [number, number, number, number];
   tileSource: MapTileSource;
   pmtilesUrl?: string;
+  glyphsUrl?: string;
   studioPinLabel: string;
   studioAriaLabel: string;
   recenterLabel: string;
@@ -36,11 +28,9 @@ export interface StudioMapConfig {
     dawn: ThemePalette;
     dusk: ThemePalette;
   };
-  landmarks: LandmarkPoint[];
 }
 
 export interface StudioMapInstance {
-  flyToLandmark: (index: number) => void;
   recenter: () => void;
   destroy: () => void;
 }
@@ -78,10 +68,20 @@ function resolvePmtilesUrl(rawUrl: string): string {
   if (!trimmed) return '';
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   try {
-    return new URL(trimmed, window.location.href).href;
+    const rootRelative = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    return new URL(rootRelative, window.location.origin).href;
   } catch {
     return trimmed;
   }
+}
+
+function resolveGlyphsUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  // Preserve MapLibre `{fontstack}` and `{range}` placeholders without URL-encoding braces
+  const rootRelative = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return `${window.location.origin}${rootRelative}`;
 }
 
 async function ensurePmtilesProtocol(url: string): Promise<boolean> {
@@ -104,8 +104,7 @@ function createStudioMarkerElement(label: string, ariaLabel: string): HTMLButton
   btn.type = 'button';
   btn.className = 'solstice-studio-pin';
   btn.setAttribute('aria-label', ariaLabel);
-  btn.setAttribute('aria-pressed', 'true');
-  btn.dataset.mapPinIndex = '0';
+  btn.dataset.studioPin = 'true';
 
   const pill = document.createElement('span');
   pill.className = 'solstice-studio-pin__pill';
@@ -126,48 +125,26 @@ function createStudioMarkerElement(label: string, ariaLabel: string): HTMLButton
   return btn;
 }
 
-function createLandmarkMarkerElement(
-  index: number,
-  landmark: LandmarkPoint,
-  locale: Locale,
-): HTMLButtonElement {
-  const num = formatNumber(index + 1, locale);
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'solstice-landmark-pin';
-  btn.setAttribute('aria-label', `${num}: ${landmark.label}`);
-  btn.setAttribute('aria-pressed', 'false');
-  btn.dataset.mapPinIndex = String(index);
-
-  const span = document.createElement('span');
-  span.className = 'tabular-nums';
-  span.textContent = num;
-  btn.append(span);
-  return btn;
-}
-
-function isSamePoint(latA: number, lngA: number, latB: number, lngB: number): boolean {
-  return Math.abs(latA - latB) < 0.00025 && Math.abs(lngA - lngB) < 0.00025;
-}
-
 function isFatalTileError(event: unknown): boolean {
   if (!event || typeof event !== 'object') return false;
-  const record = event as { error?: { message?: string; status?: number }; sourceId?: string };
-  if (record.sourceId === 'openmaptiles') return true;
+  const record = event as {
+    error?: { message?: string; status?: number };
+    sourceId?: string;
+    tile?: unknown;
+  };
   const msg = record.error?.message?.toLowerCase() ?? '';
-  if (
-    msg.includes('failed to fetch') ||
-    msg.includes('networkerror') ||
-    msg.includes('err_name_not_resolved') ||
-    msg.includes('webgl') ||
-    msg.includes('pmtiles') ||
-    msg.includes('cors') ||
-    msg.includes('404') ||
-    msg.includes('500')
-  ) {
+  if (msg.includes('webgl') || msg.includes('worker failed')) {
     return true;
   }
-  if (typeof record.error?.status === 'number' && record.error.status >= 400) {
+  // Single vector tile failures are transient/non-fatal; never replace the map over one tile.
+  if (record.tile) {
+    return false;
+  }
+  // Non-tile errors on the primary vector source indicate TileJSON or PMTiles archive init failure.
+  if (record.sourceId === 'openmaptiles') {
+    return true;
+  }
+  if (msg.includes('pmtiles')) {
     return true;
   }
   return false;
@@ -176,9 +153,7 @@ function isFatalTileError(event: unknown): boolean {
 export async function mountStudioMap(
   root: HTMLElement,
   config: StudioMapConfig,
-  initialLandmarkIndex?: number,
 ): Promise<StudioMapInstance> {
-  const section = root.closest<HTMLElement>('[data-map-section]') ?? root;
   const canvasHost = root.querySelector<HTMLElement>('[data-map-canvas]');
   const statusEl = root.querySelector<HTMLElement>('[data-map-status]');
   const fallbackNoteEl = root.querySelector<HTMLElement>('[data-map-fallback-note]');
@@ -187,11 +162,7 @@ export async function mountStudioMap(
   const btnRecenter = root.querySelector<HTMLButtonElement>('[data-map-recenter]');
   const btnCompass = root.querySelector<HTMLButtonElement>('[data-map-compass]');
   const compassNeedle = root.querySelector<HTMLElement>('[data-map-compass-needle]');
-  const ledgerButtons = Array.from(
-    section.querySelectorAll<HTMLButtonElement>('[data-landmark-btn]'),
-  );
 
-  const pinButtons = new Map<number, HTMLButtonElement>();
   const markers: maplibregl.Marker[] = [];
   const abort = new AbortController();
   const { signal } = abort;
@@ -203,25 +174,11 @@ export async function mountStudioMap(
   let destroyed = false;
   let isFallback = false;
   let hasReadySignal = false;
+  let hasRenderedTiles = false;
+  let hasFatalSourceError = false;
   let activeTheme: MapThemeMode = getCurrentThemeMode();
-  let activeLandmark = initialLandmarkIndex ?? 0;
 
-  const setActiveLandmarkUi = (index: number, announce = false) => {
-    activeLandmark = index;
-    ledgerButtons.forEach((btn) => {
-      const idx = Number(btn.dataset.landmarkIndex ?? '-1');
-      btn.setAttribute('aria-pressed', idx === index ? 'true' : 'false');
-    });
-    pinButtons.forEach((btn, idx) => {
-      btn.setAttribute('aria-pressed', idx === index ? 'true' : 'false');
-    });
-    if (announce && statusEl) {
-      const mark = config.landmarks[index];
-      if (mark) {
-        statusEl.textContent = `${formatNumber(index + 1, config.locale)}: ${mark.label}`;
-      }
-    }
-  };
+  const resolvedGlyphsUrl = config.glyphsUrl ? resolveGlyphsUrl(config.glyphsUrl) : undefined;
 
   const setState = (state: 'loading' | 'ready' | 'fallback', note?: string) => {
     root.dataset.mapState = state;
@@ -253,7 +210,6 @@ export async function mountStudioMap(
       m.remove();
     });
     markers.length = 0;
-    pinButtons.clear();
     if (map) {
       try {
         map.remove();
@@ -278,19 +234,10 @@ export async function mountStudioMap(
     }
   };
 
-  const flyToLandmark = (index: number) => {
-    const landmark = config.landmarks[index];
-    if (!landmark) return;
-    setActiveLandmarkUi(index, true);
-    if (typeof landmark.lat === 'number' && typeof landmark.lng === 'number') {
-      const targetZoom =
-        typeof landmark.zoom === 'number' ? landmark.zoom : Math.max(config.defaultZoom, 15.2);
-      moveCamera(landmark.lng, landmark.lat, targetZoom, 0);
-    }
-  };
-
   const recenter = () => {
-    setActiveLandmarkUi(0, true);
+    if (statusEl) {
+      statusEl.textContent = config.recenterLabel;
+    }
     moveCamera(config.lng, config.lat, config.defaultZoom, 0);
   };
 
@@ -308,6 +255,7 @@ export async function mountStudioMap(
           config.tileSource === 'pmtiles' && config.pmtilesUrl
             ? resolvePmtilesUrl(config.pmtilesUrl)
             : undefined,
+        glyphsUrl: resolvedGlyphsUrl,
       },
     });
     try {
@@ -328,7 +276,6 @@ export async function mountStudioMap(
       m.remove();
     });
     markers.length = 0;
-    pinButtons.clear();
     if (map) {
       try {
         map.remove();
@@ -340,7 +287,7 @@ export async function mountStudioMap(
   // Pre-flight WebGL2 capability check (MapLibre GL v6 requires WebGL2)
   if (!canvasHost || !hasWebGL2()) {
     activateFallback(config.fallbackNote);
-    return { flyToLandmark, recenter, destroy };
+    return { recenter, destroy };
   }
 
   let resolvedPmtilesUrl = '';
@@ -348,21 +295,21 @@ export async function mountStudioMap(
     resolvedPmtilesUrl = resolvePmtilesUrl(config.pmtilesUrl ?? '');
     if (!resolvedPmtilesUrl) {
       activateFallback(config.fallbackNote);
-      return { flyToLandmark, recenter, destroy };
+      return { recenter, destroy };
     }
     try {
       ensureWorker();
       await ensurePmtilesProtocol(resolvedPmtilesUrl);
     } catch {
       activateFallback(config.fallbackNote);
-      return { flyToLandmark, recenter, destroy };
+      return { recenter, destroy };
     }
   } else {
     ensureWorker();
   }
 
   if (destroyed) {
-    return { flyToLandmark, recenter, destroy };
+    return { recenter, destroy };
   }
 
   try {
@@ -374,6 +321,7 @@ export async function mountStudioMap(
       source: {
         tileSource: config.tileSource,
         pmtilesUrl: config.tileSource === 'pmtiles' ? resolvedPmtilesUrl : undefined,
+        glyphsUrl: resolvedGlyphsUrl,
       },
     });
 
@@ -385,6 +333,7 @@ export async function mountStudioMap(
       minZoom: 4,
       maxZoom: 18.5,
       scrollZoom: false,
+      touchZoomRotate: true,
       pitchWithRotate: false,
       attributionControl: false,
       dragRotate: true,
@@ -402,10 +351,70 @@ export async function mountStudioMap(
     map = new maplibregl.Map(mapOptions);
   } catch {
     activateFallback(config.fallbackNote);
-    return { flyToLandmark, recenter, destroy };
+    return { recenter, destroy };
   }
 
   const instance = map;
+
+  // Enable trackpad pinch-to-zoom (ctrlKey) and Cmd/Ctrl+wheel zoom without
+  // hijacking regular mouse-wheel page scrolling (managed by Lenis / native scroll).
+  const onWheelCapture = (e: WheelEvent) => {
+    if (!map || isFallback) return;
+    if (e.ctrlKey || e.metaKey) {
+      map.scrollZoom.enable();
+    } else {
+      map.scrollZoom.disable();
+    }
+  };
+  const onWheelBubble = (e: WheelEvent) => {
+    if (e.ctrlKey || e.metaKey) {
+      e.stopPropagation();
+    }
+  };
+  canvasHost.addEventListener('wheel', onWheelCapture, { capture: true, passive: true, signal });
+  canvasHost.addEventListener('wheel', onWheelBubble, { passive: true, signal });
+
+  // Safari desktop trackpad pinch emits non-standard gesture* events instead of ctrl+wheel.
+  interface SafariGestureEvent extends Event {
+    scale: number;
+    clientX: number;
+    clientY: number;
+  }
+  let gestureLastScale = 1;
+  let gestureZoomActive = false;
+  const onGestureStart = (raw: Event) => {
+    if (!map || isFallback) return;
+    raw.preventDefault();
+    if (map.touchZoomRotate.isActive()) return;
+    const e = raw as SafariGestureEvent;
+    gestureLastScale = e.scale || 1;
+    gestureZoomActive = true;
+  };
+  const onGestureChange = (raw: Event) => {
+    if (!map || isFallback) return;
+    raw.preventDefault();
+    if (!gestureZoomActive || map.touchZoomRotate.isActive()) return;
+    const e = raw as SafariGestureEvent;
+    const nextScale = e.scale || gestureLastScale;
+    if (nextScale > 0 && gestureLastScale > 0) {
+      const rect = canvasHost.getBoundingClientRect();
+      const around = map.unproject([e.clientX - rect.left, e.clientY - rect.top]);
+      const zoomDelta = Math.log2(nextScale / gestureLastScale);
+      const nextZoom = Math.max(
+        map.getMinZoom(),
+        Math.min(map.getMaxZoom(), map.getZoom() + zoomDelta),
+      );
+      map.zoomTo(nextZoom, { around, duration: 0 });
+      gestureLastScale = nextScale;
+    }
+  };
+  const onGestureEnd = () => {
+    gestureZoomActive = false;
+    gestureLastScale = 1;
+  };
+  canvasHost.addEventListener('gesturestart', onGestureStart, { passive: false, signal });
+  canvasHost.addEventListener('gesturechange', onGestureChange, { passive: false, signal });
+  canvasHost.addEventListener('gestureend', onGestureEnd, { passive: true, signal });
 
   // Bind custom Solstice chrome buttons
   btnZoomIn?.addEventListener(
@@ -447,15 +456,9 @@ export async function mountStudioMap(
   };
   instance.on('rotate', syncCompass);
 
-  // Mount Studio Concentric Halo Marker (couples with landmark 0)
+  // Mount the single Solstice studio pin (concentric halo)
   const studioPinEl = createStudioMarkerElement(config.studioPinLabel, config.studioAriaLabel);
-  studioPinEl.addEventListener(
-    'click',
-    () => {
-      flyToLandmark(0);
-    },
-    { signal },
-  );
+  studioPinEl.addEventListener('click', recenter, { signal });
   const studioMarker = new maplibregl.Marker({
     element: studioPinEl,
     anchor: 'center',
@@ -463,34 +466,6 @@ export async function mountStudioMap(
     .setLngLat([config.lng, config.lat])
     .addTo(instance);
   markers.push(studioMarker);
-  pinButtons.set(0, studioPinEl);
-
-  // Mount Numbered Landmark Pins (skip duplicates sharing exact studio coordinate)
-  config.landmarks.forEach((landmark, idx) => {
-    if (typeof landmark.lat !== 'number' || typeof landmark.lng !== 'number') return;
-    if (isSamePoint(landmark.lat, landmark.lng, config.lat, config.lng)) {
-      if (idx !== 0) {
-        pinButtons.set(idx, studioPinEl);
-      }
-      return;
-    }
-    const pinEl = createLandmarkMarkerElement(idx, landmark, config.locale);
-    pinEl.addEventListener(
-      'click',
-      () => {
-        flyToLandmark(idx);
-      },
-      { signal },
-    );
-    const marker = new maplibregl.Marker({
-      element: pinEl,
-      anchor: 'center',
-    })
-      .setLngLat([landmark.lng, landmark.lat])
-      .addTo(instance);
-    markers.push(marker);
-    pinButtons.set(idx, pinEl);
-  });
 
   // React to both custom theme event and direct data-theme attribute mutations
   document.addEventListener(
@@ -510,38 +485,42 @@ export async function mountStudioMap(
     attributeFilter: ['data-theme'],
   });
 
-  // Reveal map only once style & initial tiles are ready; fail cleanly if unreachable
-  let sourceErrorCount = 0;
+  // Reveal map once style & tiles are ready; only fall back on TileJSON/PMTiles init failure,
+  // WebGL loss, or load timeout with zero rendered tiles.
+  const markReady = () => {
+    if (hasReadySignal || isFallback || hasFatalSourceError || destroyed) return;
+    hasReadySignal = true;
+    clearLoadTimer();
+    setState('ready');
+  };
+
   instance.on('sourcedata', (ev) => {
-    if (ev.sourceId === 'openmaptiles' && ev.isSourceLoaded && !hasReadySignal && !isFallback) {
-      hasReadySignal = true;
-      clearLoadTimer();
-      setState('ready');
+    if (ev.sourceId !== 'openmaptiles' || isFallback || hasFatalSourceError) return;
+    if (ev.tile) {
+      hasRenderedTiles = true;
+    }
+    if (ev.isSourceLoaded && (ev.sourceDataType === 'content' || hasRenderedTiles)) {
+      markReady();
     }
   });
 
   instance.on('load', () => {
-    if (destroyed || isFallback) return;
-    if (instance.isSourceLoaded('openmaptiles') || sourceErrorCount === 0) {
-      // Wait briefly if TileJSON is still resolving; otherwise flip to ready on next frame
-      if (instance.isSourceLoaded('openmaptiles')) {
-        hasReadySignal = true;
-        clearLoadTimer();
-        setState('ready');
-      }
-    }
-    if (typeof initialLandmarkIndex === 'number' && initialLandmarkIndex > 0) {
-      flyToLandmark(initialLandmarkIndex);
-    } else {
-      setActiveLandmarkUi(activeLandmark, false);
+    if (destroyed || isFallback || hasFatalSourceError) return;
+    if (instance.isSourceLoaded('openmaptiles')) {
+      markReady();
     }
   });
 
   instance.on('error', (ev) => {
     if (destroyed || isFallback) return;
     if (isFatalTileError(ev)) {
-      sourceErrorCount += 1;
-      if (!hasReadySignal) {
+      const msg =
+        typeof ev === 'object' && ev !== null && 'error' in ev
+          ? String((ev as { error?: { message?: string } }).error?.message ?? '').toLowerCase()
+          : '';
+      const isHardRuntimeFailure = msg.includes('webgl') || msg.includes('worker failed');
+      hasFatalSourceError = true;
+      if (!hasReadySignal || isHardRuntimeFailure) {
         activateFallback(config.fallbackNote);
       }
     }
@@ -551,15 +530,17 @@ export async function mountStudioMap(
     activateFallback(config.fallbackNote);
   });
 
-  // Safety timeout: if neither tiles nor error arrive within 12s, reveal fallback card
+  // Safety timeout: only fall back if no tiles rendered within 12s
   loadTimer = window.setTimeout(() => {
-    if (!hasReadySignal && !destroyed && !isFallback) {
+    if (destroyed || isFallback || hasReadySignal) return;
+    if (hasRenderedTiles) {
+      markReady();
+    } else {
       activateFallback(config.fallbackNote);
     }
   }, 12_000);
 
   return {
-    flyToLandmark,
     recenter,
     destroy,
   };

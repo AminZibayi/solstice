@@ -82,6 +82,11 @@ collections:
                 widget: string
                 required: false
                 hint: Absolute URL or site-relative path to a .pmtiles archive (used when Tile Source is PMTiles).
+              - label: Glyphs URL Template
+                name: glyphsUrl
+                widget: string
+                required: false
+                hint: Optional self-hosted font PBF template (e.g. /fonts/{fontstack}/{range}.pbf). Defaults to OpenFreeMap fonts.
               - label: Default Zoom
                 name: defaultZoom
                 widget: number

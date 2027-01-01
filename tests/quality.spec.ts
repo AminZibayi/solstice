@@ -1712,18 +1712,19 @@ test.describe('Contact page interactive MapLibre map', () => {
       dir: 'ltr',
       compass: 'N',
       hasNeshan: false,
-      landmarkTwoText: '2',
+      copiedLabel: 'Copied',
     },
     {
       path: '/solstice/fa/contact/',
       dir: 'rtl',
       compass: 'ش',
       hasNeshan: true,
-      landmarkTwoText: '۲',
+      copiedLabel: 'کپی شد',
     },
   ] as const) {
-    test(`renders chrome, external map links, landmark coupling & WCAG 2.2 AA: ${localeCase.path}`, async ({
+    test(`renders Study I canvas, Atelier card, smart directions & WCAG 2.2 AA: ${localeCase.path}`, async ({
       page,
+      isMobile,
     }) => {
       const pageErrors: string[] = [];
       page.on('pageerror', (err) => pageErrors.push(err.message));
@@ -1735,10 +1736,29 @@ test.describe('Contact page interactive MapLibre map', () => {
 
       const section = page.locator('[data-map-section]');
       const mapCard = section.locator('[data-studio-map]');
+      const stage = mapCard.locator('.studio-map-stage');
+      const atelierCard = mapCard.locator('[data-atelier-card]');
       await section.scrollIntoViewIfNeeded();
 
       await expect(page.locator('html')).toHaveAttribute('dir', localeCase.dir);
       await expect(mapCard).toBeVisible();
+      await expect(atelierCard).toBeVisible();
+
+      // Study I: landmarks card, landmark pins, and bottom "Open in..." bar are removed
+      await expect(section.locator('[data-landmark-btn]')).toHaveCount(0);
+      await expect(section.locator('.solstice-landmark-pin')).toHaveCount(0);
+      await expect(section).not.toContainText('Nearby Landmarks');
+      await expect(section).not.toContainText('نشانه‌های پیرامون');
+      await expect(section).not.toContainText('Open in');
+      await expect(section).not.toContainText('باز کردن در');
+
+      // Full-width ~470px architectural canvas on desktop
+      if (!isMobile) {
+        const stageBox = await stage.boundingBox();
+        expect(stageBox).not.toBeNull();
+        expect(stageBox?.height ?? 0).toBeGreaterThanOrEqual(450);
+        expect(stageBox?.height ?? 0).toBeLessThanOrEqual(490);
+      }
 
       // Compass glyph matches locale (N / ش) and controls are present
       await expect(mapCard.locator('[data-map-compass]')).toContainText(localeCase.compass);
@@ -1746,28 +1766,37 @@ test.describe('Contact page interactive MapLibre map', () => {
       await expect(mapCard.locator('[data-map-zoom-out]')).toBeVisible();
       await expect(mapCard.locator('[data-map-recenter]')).toBeVisible();
 
-      // External map links: Google & Apple always; Neshan only on fa
-      await expect(mapCard.locator('a[href*="google.com/maps"]')).toBeVisible();
-      await expect(mapCard.locator('a[href*="maps.apple.com"]')).toBeVisible();
-      await expect(mapCard.locator('a[href*="neshan.org"]')).toHaveCount(
+      // Corner attribution pill is hidden on the map canvas
+      await expect(mapCard.locator('a[href*="openstreetmap.org/copyright"]')).toHaveCount(0);
+
+      // Single OS-smart Get Directions link: geo: on Android (mobile-chromium), Google Maps on desktop
+      const directionsLink = atelierCard.locator('[data-directions-link]');
+      await expect(directionsLink).toBeVisible();
+      if (isMobile) {
+        await expect(directionsLink).toHaveAttribute('href', /^geo:35\.792000,51\.425000/);
+        await expect(directionsLink).not.toHaveAttribute('target', '_blank');
+      } else {
+        await expect(directionsLink).toHaveAttribute('href', /google\.com\/maps/);
+        await expect(directionsLink).toHaveAttribute('target', '_blank');
+      }
+
+      // Quiet secondary نشان link appears on fa only
+      await expect(atelierCard.locator('a[href*="neshan.org"]')).toHaveCount(
         localeCase.hasNeshan ? 1 : 0,
       );
 
-      // Clean degradation to fallback card when vector tiles cannot load
+      // Copy Coords button updates state and label on click
+      const copyBtn = atelierCard.locator('[data-copy-coords]');
+      await expect(copyBtn).toBeVisible();
+      await copyBtn.click();
+      await expect(copyBtn).toHaveAttribute('data-copied', 'true');
+      await expect(copyBtn).toContainText(localeCase.copiedLabel);
+
+      // Clean degradation to fallback overlay when TileJSON cannot load
       await expect
         .poll(() => mapCard.getAttribute('data-map-state'), { timeout: 6000 })
         .toBe('fallback');
       await expect(mapCard.locator('[data-map-fallback]')).toBeVisible();
-
-      // Landmarks Ledger (1-4) couples cleanly with active pressed state
-      const landmarks = section.locator('[data-landmark-btn]');
-      await expect(landmarks).toHaveCount(4);
-      await expect(landmarks.nth(0)).toHaveAttribute('aria-pressed', 'true');
-      await expect(landmarks.nth(1)).toContainText(localeCase.landmarkTwoText);
-
-      await landmarks.nth(1).click();
-      await expect(landmarks.nth(0)).toHaveAttribute('aria-pressed', 'false');
-      await expect(landmarks.nth(1)).toHaveAttribute('aria-pressed', 'true');
 
       // Zero horizontal overflow
       const hasOverflow = await page.evaluate(
@@ -1796,4 +1825,115 @@ test.describe('Contact page interactive MapLibre map', () => {
       expect(pageErrors).toEqual([]);
     });
   }
+
+  test('smart Get Directions uses Apple Maps on iOS user agents', async ({ browser }) => {
+    const context = await browser.newContext({
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+      viewport: { width: 390, height: 844 },
+    });
+    const page = await context.newPage();
+    try {
+      await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
+      await openReadyPage(page, '/solstice/contact/');
+      const directionsLink = page.locator('[data-directions-link]');
+      await expect(directionsLink).toHaveAttribute('href', /maps\.apple\.com/);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('allows pinch zoom (ctrl+wheel & touchZoomRotate) while keeping normal wheel page scroll', async ({
+    page,
+  }) => {
+    await page.route('https://tiles.openfreemap.org/planet', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          tilejson: '3.0.0',
+          name: 'mock',
+          minzoom: 0,
+          maxzoom: 14,
+          tiles: [],
+        }),
+      }),
+    );
+
+    await openReadyPage(page, '/solstice/contact/');
+    const section = page.locator('[data-map-section]');
+    const mapCard = section.locator('[data-studio-map]');
+    await section.scrollIntoViewIfNeeded();
+
+    await expect
+      .poll(() => mapCard.getAttribute('data-map-state'), { timeout: 6000 })
+      .toBe('ready');
+
+    const canvasContainer = mapCard.locator('.maplibregl-canvas-container');
+    await expect(canvasContainer).toHaveClass(/maplibregl-touch-zoom-rotate/);
+    const touchAction = await canvasContainer.evaluate((el) => getComputedStyle(el).touchAction);
+    expect(touchAction).toBe('none');
+
+    // Verify wheel handling right at [data-map-canvas] (before Lenis's window listener):
+    // - plain wheel must NOT be defaultPrevented by MapLibre (bubbles to Lenis / native page scroll),
+    // - ctrl+wheel pinch MUST be defaultPrevented by MapLibre (zooms the map instead of the page).
+    const wheelResult = await page.evaluate(() => {
+      const host = document.querySelector<HTMLElement>('[data-map-canvas]');
+      const target = document.querySelector<HTMLElement>('[data-studio-map] .maplibregl-canvas');
+      if (!host || !target) return null;
+      const rect = target.getBoundingClientRect();
+      const clientX = rect.left + rect.width / 2;
+      const clientY = rect.top + rect.height / 2;
+
+      const observed: boolean[] = [];
+      const observer = (e: WheelEvent) => {
+        observed.push(e.defaultPrevented);
+      };
+      host.addEventListener('wheel', observer, { once: false });
+
+      const plainWheel = new WheelEvent('wheel', {
+        bubbles: true,
+        cancelable: true,
+        deltaY: 120,
+        clientX,
+        clientY,
+        ctrlKey: false,
+      });
+      target.dispatchEvent(plainWheel);
+
+      const pinchStart = new WheelEvent('wheel', {
+        bubbles: true,
+        cancelable: true,
+        deltaY: -10,
+        clientX,
+        clientY,
+        ctrlKey: true,
+      });
+      target.dispatchEvent(pinchStart);
+
+      const pinchMove = new WheelEvent('wheel', {
+        bubbles: true,
+        cancelable: true,
+        deltaY: -2,
+        clientX,
+        clientY,
+        ctrlKey: true,
+      });
+      target.dispatchEvent(pinchMove);
+
+      host.removeEventListener('wheel', observer);
+
+      return {
+        plainPreventedByMap: observed[0],
+        pinchStartPrevented: pinchStart.defaultPrevented,
+        pinchMovePrevented: pinchMove.defaultPrevented,
+      };
+    });
+
+    expect(wheelResult).toEqual({
+      plainPreventedByMap: false,
+      pinchStartPrevented: true,
+      pinchMovePrevented: true,
+    });
+  });
 });

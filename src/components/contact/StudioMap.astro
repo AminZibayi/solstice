@@ -1,14 +1,6 @@
 ---
-import type { Locale } from '@/lib/i18n';
-import { buildExternalMapLinks, type MapTileSource, type ThemePalette } from '@/lib/map-style';
-
-export interface StudioMapLandmark {
-  label: string;
-  note: string;
-  lat?: number;
-  lng?: number;
-  zoom?: number;
-}
+import { type Locale, withBase } from '@/lib/i18n';
+import { buildSmartDirectionsLinks, type MapTileSource, type ThemePalette } from '@/lib/map-style';
 
 interface Props {
   locale: Locale;
@@ -22,6 +14,7 @@ interface Props {
   mapConfig?: {
     tileSource?: MapTileSource;
     pmtilesUrl?: string;
+    glyphsUrl?: string;
     defaultZoom?: number;
     bounds?: [number, number, number, number];
   };
@@ -29,22 +22,18 @@ interface Props {
     dawn: ThemePalette;
     dusk: ThemePalette;
   };
-  landmarks: StudioMapLandmark[];
 }
 
-const {
-  locale,
-  mapTitle,
-  studioAddress,
-  studioPinLabel,
-  coordinates,
-  mapConfig,
-  theme,
-  landmarks,
-} = Astro.props;
+const { locale, mapTitle, studioAddress, studioPinLabel, coordinates, mapConfig, theme } =
+  Astro.props;
+
+const rawPmtilesUrl = mapConfig?.pmtilesUrl?.trim() ?? '';
+const resolvedPmtilesUrl = rawPmtilesUrl ? withBase(rawPmtilesUrl) : '';
+const rawGlyphsUrl = mapConfig?.glyphsUrl?.trim() ?? '';
+const resolvedGlyphsUrl = rawGlyphsUrl ? withBase(rawGlyphsUrl) : '';
 
 const tileSource: MapTileSource =
-  mapConfig?.tileSource === 'pmtiles' && mapConfig.pmtilesUrl ? 'pmtiles' : 'openfreemap';
+  mapConfig?.tileSource === 'pmtiles' && resolvedPmtilesUrl ? 'pmtiles' : 'openfreemap';
 const defaultZoom = mapConfig?.defaultZoom ?? 14.8;
 
 const isFa = locale === 'fa';
@@ -54,24 +43,27 @@ const labelRecenter = isFa ? 'بازگشت به موقعیت استودیو' : '
 const labelNorth = isFa ? 'شمال — بازنشانی جهت نقشه' : 'North — reset map bearing';
 const northGlyph = isFa ? 'ش' : 'N';
 const labelControlsGroup = isFa ? 'کنترل‌های نقشه' : 'Map controls';
-const labelOpenIn = isFa ? 'باز کردن در' : 'Open in';
+const labelAtelierEyebrow = isFa ? 'آتلیه' : 'Atelier';
+const labelGetDirections = isFa ? 'مسیریابی' : 'Get Directions';
+const labelCopyCoords = isFa ? 'کپی مختصات' : 'Copy Coords';
+const labelCopied = isFa ? 'کپی شد' : 'Copied';
+const labelCopiedStatus = isFa ? 'مختصات استودیو کپی شد.' : 'Studio coordinates copied.';
+const labelNeshanLink = 'نشان';
+const labelNeshanAria = 'مسیریابی در نقشه نشان';
 const labelFallbackTitle = isFa ? 'نقشه تعاملی در دسترس نیست' : 'Interactive map unavailable';
 const labelFallbackNote = isFa
   ? 'مختصات و نشانی آتلیه برای مسیریابی مستقیم در دسترس است.'
-  : 'Live vector tiles could not load. Studio coordinates and direct map links remain available below.';
+  : 'Live vector tiles could not load. Use the Atelier card to open directions or copy coordinates.';
 const labelLoading = isFa ? 'در حال بارگذاری نقشه معماری…' : 'Loading architectural map…';
-const labelScrollHint = isFa
-  ? 'برای بزرگ‌نمایی از دکمه‌ها استفاده کنید'
-  : 'Use + / − buttons to zoom';
-const attributionText =
-  tileSource === 'pmtiles' ? '© OpenStreetMap' : '© OpenFreeMap · © OpenStreetMap';
 
-const externalLinks = buildExternalMapLinks({
+const directionsUrls = buildSmartDirectionsLinks({
   lat: coordinates.lat,
   lng: coordinates.lng,
   label: studioPinLabel,
-  locale,
 });
+
+const coordsDisplay = `${coordinates.lat.toFixed(4)}° N, ${coordinates.lng.toFixed(4)}° E`;
+const coordsClipboard = `${coordinates.lat.toFixed(6)}, ${coordinates.lng.toFixed(6)}`;
 
 const serializedConfig = JSON.stringify({
   locale,
@@ -80,32 +72,25 @@ const serializedConfig = JSON.stringify({
   defaultZoom,
   bounds: mapConfig?.bounds,
   tileSource,
-  pmtilesUrl: mapConfig?.pmtilesUrl || '',
+  pmtilesUrl: resolvedPmtilesUrl,
+  glyphsUrl: resolvedGlyphsUrl,
   studioPinLabel,
   studioAriaLabel: `${studioPinLabel} — ${studioAddress}`,
   recenterLabel: labelRecenter,
   fallbackTitle: labelFallbackTitle,
   fallbackNote: labelFallbackNote,
   theme,
-  landmarks: landmarks.map((mark, index) => ({
-    index,
-    label: mark.label,
-    note: mark.note,
-    lat: mark.lat,
-    lng: mark.lng,
-    zoom: mark.zoom,
-  })),
 });
 ---
 
 <div
-  class="studio-map-card relative flex h-full flex-col overflow-hidden border border-line bg-surface"
+  class="studio-map-card relative flex flex-col overflow-hidden border border-line bg-surface"
   data-studio-map
   data-map-state="loading"
   data-map-config={serializedConfig}
 >
-  <!-- Interactive Map Viewport -->
-  <div class="studio-map-stage relative flex-1 overflow-hidden">
+  <!-- Full-Width Architectural Map Viewport -->
+  <div class="studio-map-stage relative w-full overflow-hidden">
     <!-- Accessible live announcement region -->
     <p class="sr-only" role="status" aria-live="polite" data-map-status></p>
 
@@ -117,9 +102,9 @@ const serializedConfig = JSON.stringify({
       aria-label={`${mapTitle} — ${studioAddress}`}
     ></section>
 
-    <!-- Editorial Architectural Placeholder / Fallback Card -->
+    <!-- Editorial Architectural Placeholder / Fallback Overlay -->
     <div
-      class="studio-map-fallback absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center sm:p-8"
+      class="studio-map-fallback absolute inset-0 z-10 flex flex-col items-center justify-center p-6 pb-8 text-center sm:p-8 sm:pb-28 lg:pb-8"
       data-map-fallback
     >
       <!-- Subtle drafting contour motif (decorative) -->
@@ -145,21 +130,17 @@ const serializedConfig = JSON.stringify({
       </svg>
 
       <div
-        class="relative z-10 max-w-md border border-line bg-surface/92 px-6 py-5 backdrop-blur-sm"
+        class="relative z-10 max-w-sm border border-line bg-surface/92 px-6 py-5 backdrop-blur-sm"
       >
         <div
-          class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-ink/25 bg-sky-soft/70"
+          class="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-dashed border-ink/25 bg-sky-soft/70"
         >
-          <span class="h-3.5 w-3.5 rounded-full bg-plum ring-2 ring-on-plum"></span>
+          <span class="h-3 w-3 rounded-full bg-plum ring-2 ring-on-plum"></span>
         </div>
-        <p class="text-xs font-medium text-muted tabular-nums" dir="ltr">
-          {coordinates.lat.toFixed(4)}° N, {coordinates.lng.toFixed(4)}° E
-        </p>
-        <p class="mt-1.5 font-display text-xl text-ink" data-map-fallback-title>
+        <p class="font-display text-xl text-ink" data-map-fallback-title>
           {studioPinLabel}
         </p>
-        <p class="mt-1 text-sm text-ink/85">{studioAddress}</p>
-        <p class="mt-2.5 text-xs text-muted" data-map-fallback-note>
+        <p class="mt-2 text-xs text-muted" data-map-fallback-note>
           {labelLoading}
         </p>
         <noscript>
@@ -178,7 +159,7 @@ const serializedConfig = JSON.stringify({
         type="button"
         data-map-compass
         aria-label={labelNorth}
-        class="studio-map-control pointer-events-auto inline-flex h-10 w-10 flex-col items-center justify-center rounded-full border border-line bg-surface/92 text-ink backdrop-blur-sm transition-colors hover:border-ink/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-45 sm:h-10 sm:w-10"
+        class="studio-map-control pointer-events-auto inline-flex h-10 w-10 flex-col items-center justify-center rounded-full border border-line bg-surface/92 text-ink backdrop-blur-sm transition-colors hover:border-ink/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-45"
       >
         <span class="text-[9px] font-semibold leading-none" aria-hidden="true">{northGlyph}</span>
         <svg
@@ -258,79 +239,146 @@ const serializedConfig = JSON.stringify({
     </fieldset>
   </div>
 
-  <!-- Quiet "Open in Maps" Micro-Bar + Attribution -->
+  <!-- Floating Frosted-Glass Atelier Card (Bottom-Start on sm+, stacked below map on mobile) -->
   <div
-    class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line bg-canvas/85 px-4 py-2.5 text-xs text-muted"
+    data-atelier-card
+    class="studio-atelier-card relative z-20 border-t border-line p-5 text-start sm:absolute sm:bottom-4 sm:start-4 sm:w-[23rem] sm:max-w-[calc(100%-13.5rem)] sm:border sm:border-line sm:p-5"
   >
-    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <span class="font-medium text-muted">{labelOpenIn}</span>
-      <ul class="flex flex-wrap items-center gap-1.5">
-        {externalLinks.map((link) => (
-          <li>
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-line bg-surface px-3 py-1 font-medium text-ink transition-colors hover:border-ink/45 hover:bg-sky-soft/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              <span>{link.label}</span>
-              <svg
-                viewBox="0 0 16 16"
-                width="11"
-                height="11"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                class="opacity-70 rtl:-scale-x-100"
-                aria-hidden="true"
-              >
-                <path d="M5 11L11 5M6.5 5H11V9.5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </a>
-          </li>
-        ))}
-      </ul>
+    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <p class="text-[11px] font-medium uppercase tracking-[0.18em] text-muted rtl:normal-case">
+        {labelAtelierEyebrow}
+      </p>
+      <p class="text-[11px] text-muted tabular-nums" dir="ltr">
+        {coordsDisplay}
+      </p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
-      <span class="hidden sm:inline">{labelScrollHint}</span>
-      <span class="hidden h-3 w-px bg-line sm:inline" aria-hidden="true"></span>
+    <p class="mt-2 font-display text-lg leading-snug text-ink sm:text-[1.2rem]">
+      {studioAddress}
+    </p>
+
+    <div class="mt-4 flex flex-wrap items-center gap-2">
       <a
-        href="https://www.openstreetmap.org/copyright"
+        href={directionsUrls.google}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex min-h-[28px] items-center underline decoration-line underline-offset-2 transition-colors hover:text-ink hover:decoration-ink"
-        dir="ltr"
+        data-directions-link
+        data-directions-google={directionsUrls.google}
+        data-directions-apple={directionsUrls.apple}
+        data-directions-geo={directionsUrls.geo}
+        class="atelier-directions-btn inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-medium transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
-        {attributionText}
+        <span>{labelGetDirections}</span>
+        <svg
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          class="shrink-0 rtl:-scale-x-100"
+          aria-hidden="true"
+        >
+          <path d="M5 11L11 5M6.5 5H11V9.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </a>
+
+      <button
+        type="button"
+        data-copy-coords
+        data-coords-value={coordsClipboard}
+        data-label-default={labelCopyCoords}
+        data-label-copied={labelCopied}
+        data-status-copied={labelCopiedStatus}
+        data-copied="false"
+        class="atelier-copy-btn inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-line px-4 py-2 text-xs font-medium text-ink transition-colors hover:border-ink/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      >
+        <svg
+          data-copy-icon="copy"
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          class="shrink-0"
+          aria-hidden="true"
+        >
+          <rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.2" />
+          <path
+            d="M10.5 5.5V4a1.2 1.2 0 0 0-1.2-1.2H4A1.2 1.2 0 0 0 2.8 4v5.3A1.2 1.2 0 0 0 4 10.5h1.5"
+          />
+        </svg>
+        <svg
+          data-copy-icon="check"
+          viewBox="0 0 16 16"
+          width="13"
+          height="13"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          class="hidden shrink-0"
+          aria-hidden="true"
+        >
+          <path d="M3 8.5L6.5 12L13 4.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span data-copy-label>{labelCopyCoords}</span>
+      </button>
     </div>
+
+    {isFa && (
+      <div class="mt-3 flex items-center justify-start border-t border-line/70 pt-2.5">
+        <a
+          href={directionsUrls.neshan}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={labelNeshanAria}
+          class="inline-flex min-h-[28px] items-center gap-1 text-xs font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-ink hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          <span>{labelNeshanLink}</span>
+          <svg
+            viewBox="0 0 16 16"
+            width="11"
+            height="11"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            class="opacity-75 rtl:-scale-x-100"
+            aria-hidden="true"
+          >
+            <path d="M5 11L11 5M6.5 5H11V9.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+    )}
   </div>
 </div>
 
 <style>
 .studio-map-stage {
-  min-block-size: 320px;
-  aspect-ratio: 16 / 10;
+  min-block-size: 300px;
+  aspect-ratio: 4 / 3;
   background-color: var(--c-surface);
 }
 
 @media (min-width: 640px) {
   .studio-map-stage {
-    aspect-ratio: 2 / 1;
-    min-block-size: 360px;
+    aspect-ratio: auto;
+    height: 430px;
+    min-block-size: 430px;
   }
 }
 
 @media (min-width: 1024px) {
   .studio-map-stage {
-    aspect-ratio: auto;
-    min-block-size: 430px;
+    height: 470px;
+    min-block-size: 470px;
   }
 }
 
 .studio-map-canvas {
   opacity: 0;
+  touch-action: none;
   transition: opacity 420ms var(--ease-editorial);
 }
 
@@ -355,6 +403,46 @@ const serializedConfig = JSON.stringify({
   transition: transform 180ms ease-out;
 }
 
+.studio-atelier-card {
+  background-color: var(--c-surface);
+}
+
+@media (min-width: 640px) {
+  .studio-atelier-card {
+    background-color: color-mix(in srgb, var(--c-surface) 86%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 12px 36px rgba(20, 5, 14, 0.14);
+  }
+
+  :global(:root[data-theme="dusk"]) .studio-atelier-card {
+    background-color: color-mix(in srgb, var(--c-surface) 84%, transparent);
+    box-shadow: 0 14px 40px rgba(8, 2, 6, 0.45);
+  }
+}
+
+.atelier-directions-btn {
+  background-color: var(--c-plum);
+  color: var(--c-on-plum);
+}
+
+:global(:root[data-theme="dusk"]) .atelier-directions-btn {
+  background-color: var(--c-blush);
+  color: #14050e;
+}
+
+.atelier-copy-btn {
+  background-color: color-mix(in srgb, var(--c-canvas) 88%, transparent);
+}
+
+.atelier-copy-btn[data-copied="true"] [data-copy-icon="copy"] {
+  display: none;
+}
+
+.atelier-copy-btn[data-copied="true"] [data-copy-icon="check"] {
+  display: block;
+}
+
 @media (pointer: coarse) {
   .studio-map-control {
     height: 44px;
@@ -362,7 +450,7 @@ const serializedConfig = JSON.stringify({
   }
 }
 
-/* Custom MapLibre DOM Markers — styled via theme CSS vars for instant Dawn/Dusk sync */
+/* Custom MapLibre Studio Pin — styled via theme CSS vars for instant Dawn/Dusk sync */
 :global(.solstice-studio-pin) {
   position: relative;
   display: inline-flex;
@@ -372,6 +460,7 @@ const serializedConfig = JSON.stringify({
   border: 0;
   background: transparent;
   cursor: pointer;
+  touch-action: none;
   color: var(--c-plum);
   outline: none;
 }
@@ -461,55 +550,6 @@ const serializedConfig = JSON.stringify({
   transform: translateX(-50%) translateY(-2px);
 }
 
-:global(.solstice-landmark-pin) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 30px;
-  min-height: 30px;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border-radius: 9999px;
-  border: 1.25px solid var(--c-ink);
-  background-color: var(--c-surface);
-  color: var(--c-ink);
-  font-family: var(--f-display);
-  font-size: 0.8rem;
-  font-weight: 500;
-  line-height: 1;
-  cursor: pointer;
-  box-shadow: 0 3px 10px rgba(20, 5, 14, 0.14);
-  transition:
-    transform 220ms var(--ease-editorial),
-    background-color 220ms var(--ease-editorial),
-    color 220ms var(--ease-editorial),
-    border-color 220ms var(--ease-editorial);
-}
-
-:global(.solstice-landmark-pin:hover),
-:global(.solstice-landmark-pin:focus-visible) {
-  transform: scale(1.12);
-}
-
-:global(.solstice-landmark-pin:focus-visible) {
-  outline: 2px solid var(--c-ink);
-  outline-offset: 2px;
-}
-
-:global(.solstice-landmark-pin[aria-pressed="true"]) {
-  background-color: var(--c-plum);
-  border-color: var(--c-plum);
-  color: var(--c-on-plum);
-  transform: scale(1.16);
-}
-
-:global(:root[data-theme="dusk"] .solstice-landmark-pin[aria-pressed="true"]) {
-  background-color: var(--c-blush);
-  border-color: var(--c-blush);
-  color: #14050e;
-}
-
 /* Clean MapLibre wrapper defaults */
 :global(.studio-map-canvas .maplibregl-canvas:focus-visible) {
   outline: 2px solid var(--c-ink);
@@ -524,8 +564,7 @@ const serializedConfig = JSON.stringify({
   .studio-map-canvas,
   .studio-map-fallback,
   .studio-map-compass-needle,
-  :global(.solstice-studio-pin__pill),
-  :global(.solstice-landmark-pin) {
+  :global(.solstice-studio-pin__pill) {
     transition: none;
   }
 }
@@ -537,6 +576,7 @@ import type { StudioMapConfig, StudioMapInstance } from '@/scripts/studio-map';
 const activeInstances = new WeakMap<HTMLElement, StudioMapInstance>();
 const activeObservers = new WeakMap<HTMLElement, IntersectionObserver>();
 const pendingLoads = new WeakMap<HTMLElement, Promise<StudioMapInstance | null>>();
+const copyTimers = new WeakMap<HTMLButtonElement, number>();
 
 function parseConfig(root: HTMLElement): StudioMapConfig | null {
   const raw = root.dataset.mapConfig;
@@ -548,26 +588,95 @@ function parseConfig(root: HTMLElement): StudioMapConfig | null {
   }
 }
 
-async function loadMap(
-  root: HTMLElement,
-  initialLandmarkIndex?: number,
-): Promise<StudioMapInstance | null> {
-  const existing = activeInstances.get(root);
-  if (existing) {
-    if (typeof initialLandmarkIndex === 'number') {
-      existing.flyToLandmark(initialLandmarkIndex);
-    }
-    return existing;
+function initDirectionsLink(root: HTMLElement): void {
+  const link = root.querySelector<HTMLAnchorElement>('[data-directions-link]');
+  if (!link) return;
+
+  const ua = navigator.userAgent || '';
+  const isAndroid = /Android/i.test(ua);
+  const isIOS =
+    /iPhone|iPad|iPod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  if (isAndroid && link.dataset.directionsGeo) {
+    link.href = link.dataset.directionsGeo;
+    link.removeAttribute('target');
+    link.removeAttribute('rel');
+  } else if (isIOS && link.dataset.directionsApple) {
+    link.href = link.dataset.directionsApple;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  } else if (link.dataset.directionsGoogle) {
+    link.href = link.dataset.directionsGoogle;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
   }
+}
+
+async function copyText(text: string): Promise<boolean> {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to execCommand fallback
+    }
+  }
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    textarea.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function initCopyCoords(root: HTMLElement): void {
+  const btn = root.querySelector<HTMLButtonElement>('[data-copy-coords]');
+  if (!btn) return;
+  const labelEl = btn.querySelector<HTMLElement>('[data-copy-label]');
+  const statusEl = root.querySelector<HTMLElement>('[data-map-status]');
+
+  btn.addEventListener('click', async () => {
+    const value = btn.dataset.coordsValue ?? '';
+    if (!value) return;
+    await copyText(value);
+
+    const prevTimer = copyTimers.get(btn);
+    if (prevTimer) window.clearTimeout(prevTimer);
+
+    btn.dataset.copied = 'true';
+    if (labelEl && btn.dataset.labelCopied) {
+      labelEl.textContent = btn.dataset.labelCopied;
+    }
+    if (statusEl && btn.dataset.statusCopied) {
+      statusEl.textContent = btn.dataset.statusCopied;
+    }
+
+    const timer = window.setTimeout(() => {
+      btn.dataset.copied = 'false';
+      if (labelEl && btn.dataset.labelDefault) {
+        labelEl.textContent = btn.dataset.labelDefault;
+      }
+      copyTimers.delete(btn);
+    }, 2000);
+    copyTimers.set(btn, timer);
+  });
+}
+
+async function loadMap(root: HTMLElement): Promise<StudioMapInstance | null> {
+  const existing = activeInstances.get(root);
+  if (existing) return existing;
 
   const inflight = pendingLoads.get(root);
-  if (inflight) {
-    const inst = await inflight;
-    if (inst && typeof initialLandmarkIndex === 'number') {
-      inst.flyToLandmark(initialLandmarkIndex);
-    }
-    return inst;
-  }
+  if (inflight) return inflight;
 
   const config = parseConfig(root);
   if (!config) return null;
@@ -581,7 +690,7 @@ async function loadMap(
   const promise = import('@/scripts/studio-map')
     .then(async ({ mountStudioMap }) => {
       if (!root.isConnected) return null;
-      const inst = await mountStudioMap(root, config, initialLandmarkIndex);
+      const inst = await mountStudioMap(root, config);
       if (!root.isConnected) {
         inst.destroy();
         return null;
@@ -614,6 +723,14 @@ function teardownAllMaps() {
       inst.destroy();
       activeInstances.delete(root);
     }
+    const copyBtn = root.querySelector<HTMLButtonElement>('[data-copy-coords]');
+    if (copyBtn) {
+      const timer = copyTimers.get(copyBtn);
+      if (timer) {
+        window.clearTimeout(timer);
+        copyTimers.delete(copyBtn);
+      }
+    }
     pendingLoads.delete(root);
     delete root.dataset.mapBooted;
   });
@@ -624,21 +741,8 @@ function initStudioMaps() {
     if (root.dataset.mapBooted === 'true') return;
     root.dataset.mapBooted = 'true';
 
-    const section = root.closest<HTMLElement>('[data-map-section]') ?? root;
-    const ledgerButtons = Array.from(
-      section.querySelectorAll<HTMLButtonElement>('[data-landmark-btn]'),
-    );
-
-    // Couple right-hand Landmarks Ledger (1-4) with map (even before lazy load completes)
-    ledgerButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.landmarkIndex ?? '0');
-        ledgerButtons.forEach((b) => {
-          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-        });
-        loadMap(root, idx);
-      });
-    });
+    initDirectionsLink(root);
+    initCopyCoords(root);
 
     if (typeof IntersectionObserver === 'undefined') {
       loadMap(root);
