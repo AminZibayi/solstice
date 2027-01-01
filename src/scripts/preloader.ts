@@ -36,9 +36,9 @@ export function runPreloaderBloom({
     gsap.set(heroMedia, { scale: 0.78, transformOrigin: 'center top' });
   }
 
-  const cutout = preloader.querySelector<SVGRectElement>('[data-portal-cutout]');
-  const ring1 = preloader.querySelector<SVGRectElement>('[data-petal-ring="1"]');
-  const ring2 = preloader.querySelector<SVGRectElement>('[data-petal-ring="2"]');
+  const cutout = preloader.querySelector<SVGPathElement>('[data-portal-cutout]');
+  const ring1 = preloader.querySelector<SVGPathElement>('[data-petal-ring="1"]');
+  const ring2 = preloader.querySelector<SVGPathElement>('[data-petal-ring="2"]');
   const track = preloader.querySelector<HTMLElement>('[data-preloader-track]');
   const ui = preloader.querySelector<HTMLElement>('[data-preloader-ui]');
   const skipBtn = preloader.querySelector<HTMLElement>('[data-preloader-skip]');
@@ -141,29 +141,19 @@ export function runPreloaderBloom({
 
     const proxy = { w: 288, y: 720 };
 
+    // True arch paths (semicircular crown + straight vertical jambs) so bottom
+    // corners never curve back into the viewport as the portal widens.
+    const archPath = (topY: number, r: number, close = false): string => {
+      const springY = topY + r;
+      const bottomY = Math.max(2120, springY + 100);
+      return `M${600 - r} ${bottomY}V${springY}a${r} ${r} 0 0 1 ${r * 2} 0V${bottomY}${close ? 'Z' : ''}`;
+    };
+
     const applyPortal = () => {
       const half = proxy.w / 2;
-      if (cutout) {
-        cutout.setAttribute('x', String(600 - half));
-        cutout.setAttribute('y', String(proxy.y));
-        cutout.setAttribute('width', String(proxy.w));
-        cutout.setAttribute('rx', String(half));
-        cutout.setAttribute('ry', String(half));
-      }
-      if (ring1) {
-        ring1.setAttribute('x', String(600 - half - 8));
-        ring1.setAttribute('y', String(proxy.y - 8));
-        ring1.setAttribute('width', String(proxy.w + 16));
-        ring1.setAttribute('rx', String(half + 8));
-        ring1.setAttribute('ry', String(half + 8));
-      }
-      if (ring2) {
-        ring2.setAttribute('x', String(600 - half - 26));
-        ring2.setAttribute('y', String(proxy.y - 20));
-        ring2.setAttribute('width', String(proxy.w + 52));
-        ring2.setAttribute('rx', String(half + 26));
-        ring2.setAttribute('ry', String(half + 26));
-      }
+      cutout?.setAttribute('d', archPath(proxy.y, half, true));
+      ring1?.setAttribute('d', archPath(proxy.y - 8, half + 8));
+      ring2?.setAttribute('d', archPath(proxy.y - 20, half + 26));
     };
 
     applyPortal();

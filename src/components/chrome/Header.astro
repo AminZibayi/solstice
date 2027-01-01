@@ -163,17 +163,23 @@ const isActive = (href: string, key: string) => {
   <div
     class="nav-drawer-inner relative flex flex-col min-h-full w-full justify-between px-5 sm:px-10 lg:px-16 py-4 sm:py-8"
   >
-    <!-- Subtle botanical drape inside drawer (isolated so it never expands scrollWidth) -->
+    <!-- Subtle botanical drape inside drawer (logical end + RTL mirror so it never covers the logo) -->
     <div
       class="pointer-events-none select-none absolute inset-0 overflow-hidden"
       aria-hidden="true"
     >
-      <img
-        src={withBase('/botanicals/bougainvillea-right.webp')}
-        alt=""
-        aria-hidden="true"
-        class="botanical-sway-b pointer-events-none select-none absolute -top-6 right-[-2.5rem] w-[200px] sm:w-[300px] opacity-55"
+      <div
+        class="absolute -top-8 end-[-1rem] w-[150px] sm:-top-6 sm:end-[-2rem] sm:w-[290px] rtl:scale-x-[-1]"
       >
+        <img
+          src={withBase('/botanicals/bougainvillea-right.webp')}
+          alt=""
+          width="640"
+          height="580"
+          aria-hidden="true"
+          class="botanical-sway-b block h-auto w-full opacity-40 sm:opacity-55"
+        >
+      </div>
     </div>
 
     <!-- Drawer Header -->

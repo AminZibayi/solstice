@@ -14,15 +14,19 @@ import { localizePath, withBase } from '@/lib/i18n';
     class="relative flex min-h-[82svh] items-center justify-center overflow-hidden bg-sky-soft/45 px-4 pt-32 pb-16 sm:px-6 sm:pt-36 lg:pt-40"
   >
     <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-      <img
-        src={withBase('/botanicals/bougainvillea-sprig.webp')}
-        alt=""
-        width="390"
-        height="803"
-        loading="eager"
-        decoding="async"
-        class="botanical-sway-sprig absolute -top-6 end-4 w-[clamp(110px,15vw,210px)] select-none opacity-75 sm:end-10 sm:opacity-85"
+      <div
+        class="absolute -top-3 -end-1 w-[108px] rtl:scale-x-[-1] sm:-top-8 sm:-end-8 sm:w-[clamp(155px,17vw,240px)] lg:-top-6 lg:-end-6"
       >
+        <img
+          src={withBase('/botanicals/bougainvillea-branch.webp')}
+          alt=""
+          width="480"
+          height="779"
+          loading="eager"
+          decoding="async"
+          class="botanical-sway-b block h-auto w-full select-none opacity-60 sm:opacity-85"
+        >
+      </div>
     </div>
     <div
       class="arch-top relative z-10 w-full max-w-2xl border border-line bg-surface px-6 pt-20 pb-14 text-center sm:px-14 sm:pt-24 sm:pb-16"

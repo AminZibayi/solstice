@@ -64,6 +64,43 @@ collections:
             fields:
               - { label: Latitude, name: lat, widget: number, value_type: float }
               - { label: Longitude, name: lng, widget: number, value_type: float }
+          - label: Map Configuration
+            name: map
+            widget: object
+            required: false
+            collapsed: true
+            fields:
+              - label: Tile Source
+                name: tileSource
+                widget: select
+                options:
+                  - { label: OpenFreeMap (Keyless Global), value: openfreemap }
+                  - { label: Self-Hosted PMTiles, value: pmtiles }
+                default: openfreemap
+              - label: PMTiles Archive URL
+                name: pmtilesUrl
+                widget: string
+                required: false
+                hint: Absolute URL or site-relative path to a .pmtiles archive (used when Tile Source is PMTiles).
+              - label: Glyphs URL Template
+                name: glyphsUrl
+                widget: string
+                required: false
+                hint: Optional self-hosted font PBF template (e.g. /fonts/{fontstack}/{range}.pbf). Defaults to OpenFreeMap fonts.
+              - label: Default Zoom
+                name: defaultZoom
+                widget: number
+                value_type: float
+                min: 2
+                max: 20
+                required: false
+              - label: Max Bounds [west, south, east, north]
+                name: bounds
+                widget: list
+                required: false
+                min: 4
+                max: 4
+                field: { label: Coordinate, name: value, widget: number, value_type: float }
           - label: License
             name: license
             widget: object

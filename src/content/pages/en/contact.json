@@ -26,19 +26,31 @@
   "mapLandmarks": [
     {
       "label": "Solstice Studio · Arghavan Alley",
-      "note": "No. 14, 4th Floor"
+      "note": "No. 14, 4th Floor",
+      "lat": 35.792,
+      "lng": 51.425,
+      "zoom": 15.8
     },
     {
       "label": "Fereshteh Main Axis",
-      "note": "2 min walk"
+      "note": "2 min walk",
+      "lat": 35.7928,
+      "lng": 51.4189,
+      "zoom": 15.6
     },
     {
       "label": "Modarres / Valiasr Corridor",
-      "note": "6 min drive"
+      "note": "6 min drive",
+      "lat": 35.7753,
+      "lng": 51.4097,
+      "zoom": 14.4
     },
     {
       "label": "Tochal Foothills",
-      "note": "12 min north"
+      "note": "12 min north",
+      "lat": 35.8197,
+      "lng": 51.4073,
+      "zoom": 13.4
     }
   ],
   "whatsappCta": {

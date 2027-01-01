@@ -1,8 +1,9 @@
 ---
 import { getEntry } from 'astro:content';
 import InquiryForm from '@/components/chrome/InquiryForm.astro';
+import StudioMap from '@/components/contact/StudioMap.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { formatNumber, type Locale, localizePath, withBase } from '@/lib/i18n';
+import { type Locale, localizePath, withBase } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -11,14 +12,16 @@ interface Props {
 const { locale } = Astro.props;
 
 const siteEntry = await getEntry('siteSettings', 'site');
+const themeEntry = await getEntry('themeSettings', 'theme');
 const pageEntry = await getEntry('pages', `${locale}/contact`);
 const uiEntry = await getEntry('uiStrings', locale);
 
-if (!siteEntry || !pageEntry || !uiEntry) {
+if (!siteEntry || !themeEntry || !pageEntry || !uiEntry) {
   throw new Error(`Missing content entries for ${locale}/contact`);
 }
 
 const site = siteEntry.data;
+const theme = themeEntry.data;
 const pageData = pageEntry.data as unknown as {
   seo: { title: string; description: string };
   eyebrow: string;
@@ -26,7 +29,6 @@ const pageData = pageEntry.data as unknown as {
   subtitle: string;
   scriptAccent?: string;
   studioHours: { days: string; hours: string }[];
-  mapLandmarks: { label: string; note: string }[];
   whatsappCta: { label: string; note: string };
   legalSections: { privacy: string; terms: string };
 };
@@ -89,10 +91,9 @@ const labelMapTitle =
 const labelSocials = locale === 'fa' ? 'شبکه‌های اجتماعی' : 'Follow the Monograph';
 const labelPrivacy = locale === 'fa' ? 'حریم خصوصی' : 'Privacy Policy';
 const labelTerms = locale === 'fa' ? 'شرایط استفاده' : 'Terms of Practice';
-const labelAlborz = locale === 'fa' ? 'دامنه‌های البرز · توچال' : 'ALBORZ FOOTHILLS · TOCHAL';
-const labelFereshteh = locale === 'fa' ? 'خیابان فرشته' : 'FERESHTEH ST.';
-const labelPin = locale === 'fa' ? 'استودیو سولستیس' : 'SOLSTICE STUDIO';
-const labelValiasr = locale === 'fa' ? 'محور ولیعصر' : 'VALIASR AVE.';
+const isFa = locale === 'fa';
+const usesOpenFreeMap = !(site.map?.tileSource === 'pmtiles' && site.map?.pmtilesUrl?.trim());
+const labelPin = isFa ? 'استودیو سولستیس' : 'SOLSTICE STUDIO';
 ---
 
 <BaseLayout
@@ -107,15 +108,19 @@ const labelValiasr = locale === 'fa' ? 'محور ولیعصر' : 'VALIASR AVE.';
     class="relative overflow-x-clip bg-sky-soft pt-32 pb-16 sm:pt-36 sm:pb-24 lg:pt-40"
   >
     <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-      <img
-        src={withBase('/botanicals/bougainvillea-sprig.webp')}
-        alt=""
-        width="390"
-        height="803"
-        loading="eager"
-        decoding="async"
-        class="botanical-sway-sprig absolute -top-8 end-2 w-[clamp(96px,13vw,175px)] select-none opacity-65 rtl:scale-x-[-1] sm:end-6 sm:opacity-80"
+      <div
+        class="absolute -top-3 -end-1 w-[100px] rtl:scale-x-[-1] sm:-top-8 sm:-end-8 sm:w-[clamp(145px,15vw,210px)] lg:-top-6 lg:-end-6"
       >
+        <img
+          src={withBase('/botanicals/bougainvillea-branch.webp')}
+          alt=""
+          width="480"
+          height="779"
+          loading="eager"
+          decoding="async"
+          class="botanical-sway-b block h-auto w-full select-none opacity-55 sm:opacity-80"
+        >
+      </div>
     </div>
     <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <!-- Intro Header -->
@@ -287,8 +292,12 @@ const labelValiasr = locale === 'fa' ? 'محور ولیعصر' : 'VALIASR AVE.';
     </div>
   </section>
 
-  <!-- Stylized Architectural SVG Location Map (Tehran Fereshteh / Alborz Foothills) -->
-  <section data-surface="light" class="border-t border-line bg-canvas py-16 sm:py-20">
+  <!-- Interactive Architectural MapLibre Location Map -->
+  <section
+    data-surface="light"
+    data-map-section
+    class="border-t border-line bg-canvas py-16 sm:py-20"
+  >
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div class="text-start">
@@ -304,142 +313,45 @@ const labelValiasr = locale === 'fa' ? 'محور ولیعصر' : 'VALIASR AVE.';
         </p>
       </div>
 
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
-        <!-- Custom Architectural Vector Map -->
-        <div class="relative overflow-hidden border border-line bg-surface lg:col-span-8">
-          <svg
-            viewBox="0 0 800 400"
-            role="img"
-            aria-label={`${labelMapTitle} — ${site.officeAddress[locale]}`}
-            class="block h-full w-full"
-          >
-            <!-- Soft architectural background -->
-            <rect width="800" height="400" fill="var(--c-surface)" />
-
-            <!-- Alborz Foothills Topographic Contour Motif -->
-            <g fill="none" stroke="var(--c-sky)" stroke-width="1.25" opacity="0.85">
-              <path d="M-20,96 Q160,34 340,78 T720,42 T840,70" />
-              <path d="M-20,120 Q180,60 360,104 T740,68 T840,96" />
-              <path d="M-20,146 Q200,88 380,130 T760,96 T840,122" opacity="0.65" />
-            </g>
-            <!-- Soft Mountain Wash -->
-            <path
-              d="M0,0 H800 V72 Q650,28 500,66 T220,48 T0,84 Z"
-              fill="var(--c-sky-soft)"
-              opacity="0.72"
-            />
-
-            <!-- Subtle drafting grid -->
-            <g stroke="var(--c-line)" stroke-width="0.75">
-              <line x1="160" y1="0" x2="160" y2="400" stroke-dasharray="4 6" />
-              <line x1="320" y1="0" x2="320" y2="400" stroke-dasharray="4 6" />
-              <line x1="480" y1="0" x2="480" y2="400" stroke-dasharray="4 6" />
-              <line x1="640" y1="0" x2="640" y2="400" stroke-dasharray="4 6" />
-              <line x1="0" y1="200" x2="800" y2="200" stroke-dasharray="4 6" />
-              <line x1="0" y1="300" x2="800" y2="300" stroke-dasharray="4 6" />
-            </g>
-
-            <!-- City Blocks (Minimal architectural parcels) -->
-            <g fill="var(--c-sky-soft)" opacity="0.55">
-              <rect x="70" y="218" width="120" height="58" rx="2" />
-              <rect x="220" y="218" width="135" height="58" rx="2" />
-              <rect x="405" y="160" width="90" height="44" rx="2" />
-              <rect x="520" y="158" width="110" height="48" rx="2" />
-              <rect x="405" y="232" width="150" height="62" rx="2" />
-              <rect x="580" y="232" width="145" height="62" rx="2" />
-              <rect x="70" y="302" width="285" height="54" rx="2" />
-              <rect x="405" y="316" width="320" height="40" rx="2" />
-            </g>
-
-            <!-- Primary Roads: Valiasr Corridor & Fereshteh Axis -->
-            <g fill="none" stroke="var(--c-ink)" stroke-linecap="round">
-              <!-- Valiasr diagonal axis -->
-              <path
-                d="M120,405 C140,320 205,235 280,155 L340,92"
-                stroke-width="5.5"
-                opacity="0.24"
-              />
-              <path
-                d="M120,405 C140,320 205,235 280,155 L340,92"
-                stroke-width="1.2"
-                opacity="0.6"
-              />
-              <!-- Fereshteh horizontal axis -->
-              <path d="M-10,214 C210,210 420,218 810,204" stroke-width="7" opacity="0.28" />
-              <path d="M-10,214 C210,210 420,218 810,204" stroke-width="1.3" opacity="0.72" />
-              <!-- Arghavan Alley -->
-              <path d="M498,216 L498,142" stroke-width="2.5" opacity="0.75" />
-            </g>
-
-            <!-- Landmark Arch Halo around Studio Pin -->
-            <g transform="translate(498, 174)">
-              <circle r="44" fill="var(--c-sky)" opacity="0.32" />
-              <circle
-                r="28"
-                fill="none"
-                stroke="var(--c-plum)"
-                stroke-width="1"
-                opacity="0.45"
-                stroke-dasharray="3 4"
-              />
-              <circle r="11" fill="var(--c-plum)" />
-              <circle r="4" fill="var(--c-on-plum)" />
-            </g>
-
-            <!-- Labels -->
-            <g fill="var(--c-muted)" font-family="var(--f-body)" font-size="11" font-weight="500">
-              <text x="640" y="34" text-anchor="middle">{labelAlborz}</text>
-              <text x="270" y="198" text-anchor="middle">{labelFereshteh}</text>
-              <text x="195" y="340" text-anchor="middle">{labelValiasr}</text>
-            </g>
-            <g transform="translate(498, 128)">
-              <rect x="-78" y="-14" width="156" height="24" rx="12" fill="var(--c-plum)" />
-              <text
-                x="0"
-                y="2"
-                text-anchor="middle"
-                fill="var(--c-on-plum)"
-                font-family="var(--f-body)"
-                font-size="10.5"
-                font-weight="600"
-              >
-                {labelPin}
-              </text>
-            </g>
-
-            <!-- Architectural North Compass -->
-            <g transform="translate(744, 342)" fill="var(--c-ink)" stroke="var(--c-ink)">
-              <circle r="20" fill="var(--c-canvas)" stroke="var(--c-line)" stroke-width="1" />
-              <path d="M0,-12 L4,4 L0,0 L-4,4 Z" stroke="none" />
-              <text
-                x="0"
-                y="-25"
-                text-anchor="middle"
-                stroke="none"
-                font-size="10"
-                font-weight="600"
-              >
-                {locale === 'fa' ? 'ش' : 'N'}
-              </text>
-            </g>
-          </svg>
-        </div>
-
-        <!-- Landmarks Ledger -->
-        <div class="border border-line bg-surface p-6 lg:col-span-4">
-          <ol class="divide-y divide-line">
-            {pageData.mapLandmarks.map((mark, idx) => (
-              <li class="flex items-start gap-4 py-4 first:pt-0 last:pb-0 text-start">
-                <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-soft font-display text-sm text-ink tabular-nums">
-                  {formatNumber(idx + 1, locale)}
-                </span>
-                <div>
-                  <p class="font-medium text-ink">{mark.label}</p>
-                  <p class="mt-0.5 text-sm text-muted">{mark.note}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Full-Width 12-Column Architectural Vector Map (Study I) -->
+        <div class="lg:col-span-12">
+          <StudioMap
+            locale={locale}
+            mapTitle={labelMapTitle}
+            studioAddress={site.officeAddress[locale]}
+            studioPinLabel={labelPin}
+            coordinates={site.coordinates}
+            mapConfig={site.map}
+            theme={{ dawn: theme.dawn, dusk: theme.dusk }}
+          />
+          <p data-map-caption class="mt-2 text-end text-[11px] leading-normal text-muted">
+            {isFa ? 'نقشه: ' : ''}©{' '}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              class="underline decoration-line underline-offset-2 transition-colors hover:text-ink hover:decoration-ink"
+            >
+              OpenStreetMap
+            </a>
+            {usesOpenFreeMap && (
+              <>
+                {' '}
+                ·{' '}
+                <a
+                  href="https://openfreemap.org"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  class="underline decoration-line underline-offset-2 transition-colors hover:text-ink hover:decoration-ink"
+                >
+                  OpenFreeMap
+                </a>
+              </>
+            )}
+          </p>
         </div>
       </div>
 

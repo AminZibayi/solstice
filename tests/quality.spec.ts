@@ -1133,6 +1133,74 @@ test('preloader blooms, completes within 4500ms, and unlocks scroll on first vis
   expect(scrollY).toBeGreaterThan(0);
 });
 
+test('preloader portal widens monotonically without bottom corner crescents', async ({ page }) => {
+  await page.addInitScript(() => {
+    const samples: Array<{
+      xL: number;
+      xR: number;
+      bottomY: number;
+      springY: number;
+      r: number;
+    }> = [];
+    (window as unknown as Record<string, unknown>).__portalSamples = samples;
+
+    const parseArch = (d: string | null) => {
+      if (!d) return null;
+      const m = d.match(
+        /^M(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)V(-?\d+(?:\.\d+)?)a(\d+(?:\.\d+)?)\s+\d+(?:\.\d+)?\s+0\s+0\s+1\s+(\d+(?:\.\d+)?)/,
+      );
+      if (!m) return null;
+      const xL = Number(m[1]);
+      const bottomY = Number(m[2]);
+      const springY = Number(m[3]);
+      const r = Number(m[4]);
+      const w = Number(m[5]);
+      return { xL, xR: xL + w, bottomY, springY, r };
+    };
+
+    const tick = () => {
+      const cutout = document.querySelector('[data-portal-cutout]');
+      if (cutout) {
+        const parsed = parseArch(cutout.getAttribute('d'));
+        if (parsed) samples.push(parsed);
+        requestAnimationFrame(tick);
+      }
+    };
+    requestAnimationFrame(tick);
+  });
+
+  await page.goto('/solstice/', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !document.getElementById('solstice-preloader'), undefined, {
+    timeout: 4500,
+  });
+
+  const samples = await page.evaluate(
+    () =>
+      (
+        window as unknown as Record<
+          string,
+          Array<{
+            xL: number;
+            xR: number;
+            bottomY: number;
+            springY: number;
+            r: number;
+          }>
+        >
+      ).__portalSamples ?? [],
+  );
+
+  expect(samples.length).toBeGreaterThan(5);
+  for (let i = 1; i < samples.length; i++) {
+    expect(samples[i].xL).toBeLessThanOrEqual(samples[i - 1].xL + 0.01);
+    expect(samples[i].xR).toBeGreaterThanOrEqual(samples[i - 1].xR - 0.01);
+    expect(samples[i].bottomY).toBeGreaterThan(680);
+  }
+  const last = samples[samples.length - 1];
+  expect(last.xL).toBeLessThanOrEqual(0);
+  expect(last.xR).toBeGreaterThanOrEqual(1200);
+});
+
 test('preloader skip clears heroMedia inline transform and transformOrigin', async ({ page }) => {
   await page.goto('/solstice/', { waitUntil: 'domcontentloaded' });
   await page.keyboard.press('Escape');
@@ -1622,4 +1690,254 @@ test('Obsidian Iwan hero CTA respects prefers-reduced-motion', async ({ browser 
   } finally {
     await context.close();
   }
+});
+
+test.describe('Contact page interactive MapLibre map', () => {
+  test('does not load MapLibre or PMTiles bundles on home route', async ({ page }) => {
+    const mapRequests: string[] = [];
+    page.on('request', (req) => {
+      const url = req.url().toLowerCase();
+      if (url.includes('maplibre') || url.includes('pmtiles')) {
+        mapRequests.push(req.url());
+      }
+    });
+
+    await openReadyPage(page, '/solstice/');
+    expect(mapRequests).toEqual([]);
+  });
+
+  for (const localeCase of [
+    {
+      path: '/solstice/contact/',
+      dir: 'ltr',
+      compass: 'N',
+      hasNeshan: false,
+      copiedLabel: 'Copied',
+    },
+    {
+      path: '/solstice/fa/contact/',
+      dir: 'rtl',
+      compass: 'ش',
+      hasNeshan: true,
+      copiedLabel: 'کپی شد',
+    },
+  ] as const) {
+    test(`renders Study I canvas, Atelier card, smart directions & WCAG 2.2 AA: ${localeCase.path}`, async ({
+      page,
+      isMobile,
+    }) => {
+      const pageErrors: string[] = [];
+      page.on('pageerror', (err) => pageErrors.push(err.message));
+
+      // Keep external tile traffic deterministic in headless/offline CI
+      await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
+
+      await openReadyPage(page, localeCase.path);
+
+      const section = page.locator('[data-map-section]');
+      const mapCard = section.locator('[data-studio-map]');
+      const stage = mapCard.locator('.studio-map-stage');
+      const atelierCard = mapCard.locator('[data-atelier-card]');
+      await section.scrollIntoViewIfNeeded();
+
+      await expect(page.locator('html')).toHaveAttribute('dir', localeCase.dir);
+      await expect(mapCard).toBeVisible();
+      await expect(atelierCard).toBeVisible();
+
+      // Study I: landmarks card, landmark pins, and bottom "Open in..." bar are removed
+      await expect(section.locator('[data-landmark-btn]')).toHaveCount(0);
+      await expect(section.locator('.solstice-landmark-pin')).toHaveCount(0);
+      await expect(section).not.toContainText('Nearby Landmarks');
+      await expect(section).not.toContainText('نشانه‌های پیرامون');
+      await expect(section).not.toContainText('Open in');
+      await expect(section).not.toContainText('باز کردن در');
+
+      // Full-width ~470px architectural canvas on desktop
+      if (!isMobile) {
+        const stageBox = await stage.boundingBox();
+        expect(stageBox).not.toBeNull();
+        expect(stageBox?.height ?? 0).toBeGreaterThanOrEqual(450);
+        expect(stageBox?.height ?? 0).toBeLessThanOrEqual(490);
+      }
+
+      // Compass glyph matches locale (N / ش) and controls are present
+      await expect(mapCard.locator('[data-map-compass]')).toContainText(localeCase.compass);
+      await expect(mapCard.locator('[data-map-zoom-in]')).toBeVisible();
+      await expect(mapCard.locator('[data-map-zoom-out]')).toBeVisible();
+      await expect(mapCard.locator('[data-map-recenter]')).toBeVisible();
+
+      // Attribution pill stays off the map canvas and #terms; short caption sits under the frame
+      await expect(mapCard.locator('a[href*="openstreetmap.org/copyright"]')).toHaveCount(0);
+      await expect(section.locator('#terms a[href*="openstreetmap.org/copyright"]')).toHaveCount(0);
+      await expect(
+        section.locator('[data-map-caption] a[href*="openstreetmap.org/copyright"]'),
+      ).toHaveCount(1);
+
+      // Single OS-smart Get Directions link: geo: on Android (mobile-chromium), Google Maps on desktop
+      const directionsLink = atelierCard.locator('[data-directions-link]');
+      await expect(directionsLink).toBeVisible();
+      if (isMobile) {
+        await expect(directionsLink).toHaveAttribute('href', /^geo:35\.792000,51\.425000/);
+        await expect(directionsLink).not.toHaveAttribute('target', '_blank');
+      } else {
+        await expect(directionsLink).toHaveAttribute('href', /google\.com\/maps/);
+        await expect(directionsLink).toHaveAttribute('target', '_blank');
+      }
+
+      // Quiet secondary نشان link appears on fa only
+      await expect(atelierCard.locator('a[href*="neshan.org"]')).toHaveCount(
+        localeCase.hasNeshan ? 1 : 0,
+      );
+
+      // Copy Coords button updates state and label on click
+      const copyBtn = atelierCard.locator('[data-copy-coords]');
+      await expect(copyBtn).toBeVisible();
+      await copyBtn.click();
+      await expect(copyBtn).toHaveAttribute('data-copied', 'true');
+      await expect(copyBtn).toContainText(localeCase.copiedLabel);
+
+      // Clean degradation to fallback overlay when TileJSON cannot load
+      await expect
+        .poll(() => mapCard.getAttribute('data-map-state'), { timeout: 6000 })
+        .toBe('fallback');
+      await expect(mapCard.locator('[data-map-fallback]')).toBeVisible();
+
+      // Zero horizontal overflow
+      const hasOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
+      expect(hasOverflow).toBe(false);
+
+      // Automated WCAG 2.2 AA scan in Dawn and Dusk
+      const dawnAxe = await new AxeBuilder({ page })
+        .include('[data-map-section]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .analyze();
+      expect(dawnAxe.violations).toEqual([]);
+
+      await page.evaluate(() => {
+        document.documentElement.dataset.theme = 'dusk';
+      });
+      await page.waitForTimeout(150);
+
+      const duskAxe = await new AxeBuilder({ page })
+        .include('[data-map-section]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .analyze();
+      expect(duskAxe.violations).toEqual([]);
+
+      expect(pageErrors).toEqual([]);
+    });
+  }
+
+  test('smart Get Directions uses Apple Maps on iOS user agents', async ({ browser }) => {
+    const context = await browser.newContext({
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+      viewport: { width: 390, height: 844 },
+    });
+    const page = await context.newPage();
+    try {
+      await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
+      await openReadyPage(page, '/solstice/contact/');
+      const directionsLink = page.locator('[data-directions-link]');
+      await expect(directionsLink).toHaveAttribute('href', /maps\.apple\.com/);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('allows pinch zoom (ctrl+wheel & touchZoomRotate) while keeping normal wheel page scroll', async ({
+    page,
+  }) => {
+    await page.route('https://tiles.openfreemap.org/planet', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          tilejson: '3.0.0',
+          name: 'mock',
+          minzoom: 0,
+          maxzoom: 14,
+          tiles: [],
+        }),
+      }),
+    );
+
+    await openReadyPage(page, '/solstice/contact/');
+    const section = page.locator('[data-map-section]');
+    const mapCard = section.locator('[data-studio-map]');
+    await section.scrollIntoViewIfNeeded();
+
+    await expect
+      .poll(() => mapCard.getAttribute('data-map-state'), { timeout: 6000 })
+      .toBe('ready');
+
+    const canvasContainer = mapCard.locator('.maplibregl-canvas-container');
+    await expect(canvasContainer).toHaveClass(/maplibregl-touch-zoom-rotate/);
+    const touchAction = await canvasContainer.evaluate((el) => getComputedStyle(el).touchAction);
+    expect(touchAction).toBe('none');
+
+    // Verify wheel handling right at [data-map-canvas] (before Lenis's window listener):
+    // - plain wheel must NOT be defaultPrevented by MapLibre (bubbles to Lenis / native page scroll),
+    // - ctrl+wheel pinch MUST be defaultPrevented by MapLibre (zooms the map instead of the page).
+    const wheelResult = await page.evaluate(() => {
+      const host = document.querySelector<HTMLElement>('[data-map-canvas]');
+      const target = document.querySelector<HTMLElement>('[data-studio-map] .maplibregl-canvas');
+      if (!host || !target) return null;
+      const rect = target.getBoundingClientRect();
+      const clientX = rect.left + rect.width / 2;
+      const clientY = rect.top + rect.height / 2;
+
+      const observed: boolean[] = [];
+      const observer = (e: WheelEvent) => {
+        observed.push(e.defaultPrevented);
+      };
+      host.addEventListener('wheel', observer, { once: false });
+
+      const plainWheel = new WheelEvent('wheel', {
+        bubbles: true,
+        cancelable: true,
+        deltaY: 120,
+        clientX,
+        clientY,
+        ctrlKey: false,
+      });
+      target.dispatchEvent(plainWheel);
+
+      const pinchStart = new WheelEvent('wheel', {
+        bubbles: true,
+        cancelable: true,
+        deltaY: -10,
+        clientX,
+        clientY,
+        ctrlKey: true,
+      });
+      target.dispatchEvent(pinchStart);
+
+      const pinchMove = new WheelEvent('wheel', {
+        bubbles: true,
+        cancelable: true,
+        deltaY: -2,
+        clientX,
+        clientY,
+        ctrlKey: true,
+      });
+      target.dispatchEvent(pinchMove);
+
+      host.removeEventListener('wheel', observer);
+
+      return {
+        plainPreventedByMap: observed[0],
+        pinchStartPrevented: pinchStart.defaultPrevented,
+        pinchMovePrevented: pinchMove.defaultPrevented,
+      };
+    });
+
+    expect(wheelResult).toEqual({
+      plainPreventedByMap: false,
+      pinchStartPrevented: true,
+      pinchMovePrevented: true,
+    });
+  });
 });

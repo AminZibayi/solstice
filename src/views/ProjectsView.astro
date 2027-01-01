@@ -117,15 +117,19 @@ const archiveMetricLabel = locale === 'fa' ? 'اثر ثبت‌شده در آرش
     class="relative overflow-hidden bg-sky-soft/55 pt-32 pb-14 sm:pt-36 sm:pb-20 lg:pt-40"
   >
     <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-      <img
-        src={withBase('/botanicals/bougainvillea-right.webp')}
-        alt=""
-        width="816"
-        height="740"
-        loading="eager"
-        decoding="async"
-        class="botanical-sway-b absolute -top-10 -end-10 w-[clamp(160px,24vw,330px)] select-none opacity-80 rtl:scale-x-[-1] sm:-top-12 sm:-end-8 sm:opacity-90"
+      <div
+        class="absolute -top-5 -end-4 w-[132px] rtl:scale-x-[-1] sm:-top-12 sm:-end-8 sm:w-[clamp(200px,24vw,330px)]"
       >
+        <img
+          src={withBase('/botanicals/bougainvillea-right.webp')}
+          alt=""
+          width="640"
+          height="580"
+          loading="eager"
+          decoding="async"
+          class="botanical-sway-b block h-auto w-full select-none opacity-60 sm:opacity-90"
+        >
+      </div>
     </div>
     <div
       class="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-line"

@@ -172,6 +172,7 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
   let cachedViewportHeight = document.documentElement.clientHeight || window.innerHeight;
   let cachedTrackHeight = FALLBACK_TRACK_HEIGHT;
   let cachedFooterTop: number | null = null;
+  let cachedStoryRange: { top: number; bottom: number } | null = null;
   let surfaceRegions: SurfaceRegion[] = [];
   let chapters: ChapterMetric[] = [];
   let tickEls: HTMLSpanElement[] = [];
@@ -188,13 +189,16 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
   let hasScrolledSinceLoad = false;
   let isScrollActive = false;
   let isFooterReached = false;
+  let isInStoryChapter = false;
   let isRootHovered = false;
   let isRootFocused = false;
   let isClickAwake = false;
   let idleTimerId: number | null = null;
   let clickAwakeTimerId: number | null = null;
-  let lastVisible: boolean | null = null;
+  let lastDesktopVisible: boolean | null = null;
+  let lastMobileVisible: boolean | null = null;
   let lastFooterNear: boolean | null = null;
+  let lastInStory: boolean | null = null;
 
   // Dirty-checking caches (avoid redundant DOM/style writes)
   let lastRenderedProgress = -1;
@@ -240,10 +244,19 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
   const syncVisibility = (force = false) => {
     const isInteracting = isRootHovered || isRootFocused || isDragging || isClickAwake;
     const pastTopThreshold = currentProgress >= SHOW_PROGRESS_THRESHOLD;
-    const visible =
+    const baseVisible =
       isScrollable &&
       (isInteracting ||
         (hasScrolledSinceLoad && isScrollActive && pastTopThreshold && !isFooterReached));
+    const desktopVisible = baseVisible;
+    const mobileVisible =
+      isScrollable &&
+      (isInteracting ||
+        (hasScrolledSinceLoad &&
+          isScrollActive &&
+          pastTopThreshold &&
+          !isFooterReached &&
+          !isInStoryChapter));
 
     if (isFooterReached !== lastFooterNear || force) {
       const footerVal = isFooterReached ? 'true' : 'false';
@@ -252,11 +265,19 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
       lastFooterNear = isFooterReached;
     }
 
-    if (visible !== lastVisible || force) {
-      const visVal = visible ? 'true' : 'false';
-      if (desktop) desktop.root.dataset.visible = visVal;
-      if (mobile) mobile.root.dataset.visible = visVal;
-      lastVisible = visible;
+    if (isInStoryChapter !== lastInStory || force) {
+      if (mobile) mobile.root.dataset.inStory = isInStoryChapter ? 'true' : 'false';
+      lastInStory = isInStoryChapter;
+    }
+
+    if (desktopVisible !== lastDesktopVisible || force) {
+      if (desktop) desktop.root.dataset.visible = desktopVisible ? 'true' : 'false';
+      lastDesktopVisible = desktopVisible;
+    }
+
+    if (mobileVisible !== lastMobileVisible || force) {
+      if (mobile) mobile.root.dataset.visible = mobileVisible ? 'true' : 'false';
+      lastMobileVisible = mobileVisible;
     }
   };
 
@@ -445,6 +466,7 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
       currentProgress = 0;
       currentScrollY = 0;
       isFooterReached = false;
+      isInStoryChapter = false;
       syncVisibility(force);
       return;
     }
@@ -479,6 +501,11 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
     isFooterReached =
       cachedFooterTop !== null &&
       scrollY + cachedViewportHeight - FOOTER_CLEARANCE_PX >= cachedFooterTop;
+    // Hide mobile dial while #chapter-story's bottom hairline progress row occupies the corner
+    isInStoryChapter =
+      cachedStoryRange !== null &&
+      scrollY + cachedViewportHeight > cachedStoryRange.top + 80 &&
+      scrollY < cachedStoryRange.bottom - cachedViewportHeight + 12;
     syncVisibility(force);
 
     const displayPct = progressToDisplayPercent(progress);
@@ -621,6 +648,16 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
     cachedFooterTop = footerEl
       ? getFlowMeasureTarget(footerEl).getBoundingClientRect().top + window.scrollY
       : null;
+    const storyEl = document.getElementById('chapter-story');
+    if (storyEl) {
+      const sRect = getFlowMeasureTarget(storyEl).getBoundingClientRect();
+      cachedStoryRange =
+        sRect.height > 0
+          ? { top: sRect.top + window.scrollY, bottom: sRect.bottom + window.scrollY }
+          : null;
+    } else {
+      cachedStoryRange = null;
+    }
     syncTickDom();
 
     // Keep Lenis's internal scroll limit synchronized when dynamic heights change
@@ -971,6 +1008,11 @@ export function initSunDialController(options: SunDialControllerOptions): SunDia
       (e: MouseEvent) => {
         e.preventDefault();
         if (!isScrollable) return;
+        // First tap while hidden inside #chapter-story wakes the dial instead of jumping to top
+        if (isInStoryChapter && !lastMobileVisible) {
+          wakeFromInteraction();
+          return;
+        }
         const y = currentScrollY || window.scrollY;
         if (y > 40) {
           resetWakeForTopButton(topBtn, e.detail > 0);
